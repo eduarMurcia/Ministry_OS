@@ -412,3 +412,25 @@ export interface Bien {
   ultimaRevision: string | null
   actualizadoEn: number
 }
+
+// ---------- Planeador del año ----------
+
+export const CATEGORIAS_PLAN = ['culto', 'reunion', 'campana', 'celebracion', 'ministerio', 'otro'] as const
+export type CategoriaPlan = (typeof CATEGORIAS_PLAN)[number]
+export const NOMBRE_CATEGORIA_PLAN: Record<CategoriaPlan, string> = {
+  culto: 'Culto especial', reunion: 'Reunión del equipo', campana: 'Campaña o evangelismo', celebracion: 'Celebración',
+  ministerio: 'Ministerio o grupo', otro: 'Otro'
+}
+
+/** plan/{id}: fecha importante del año para el equipo de trabajo (Santa Cena, aniversario, reuniones, campañas…). */
+export interface FechaPlan {
+  id: string
+  titulo: string
+  fecha: string // AAAA-MM-DD
+  fechaFin: string // igual a fecha si es de un día
+  categoria: CategoriaPlan
+  responsable: string
+  notas: string
+  creadoPor: string
+  actualizadoEn: number
+}

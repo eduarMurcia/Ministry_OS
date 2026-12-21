@@ -6,7 +6,7 @@ export const COLECCIONES = [
   'usuarios', 'personas', 'familias', 'cultos', 'himnos', 'sermones', 'avisos', 'archivos',
   'solicitudes', 'peticiones', 'seguimientos', 'grupos', 'asistencias',
   'movimientos', 'cierres', 'config', 'consecutivos', 'documentos', 'actas',
-  'eventos', 'bienes'
+  'eventos', 'bienes', 'plan'
 ] as const
 
 /** Las fechas de Firestore (Timestamp) pasan a texto ISO para que el JSON se pueda leer y guardar. */
