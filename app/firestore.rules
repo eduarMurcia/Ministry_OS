@@ -1,5 +1,5 @@
 rules_version = '2';
-// Reglas de la Fase 0. Cada rol ve solo lo que necesita.
+// Reglas de PIBB Central (Fases 0 a 3). Cada rol ve solo lo que necesita.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -131,6 +131,66 @@ service cloud.firestore {
     match /asistencias/{id} {
       allow read: if activo();
       allow write: if tieneRol(['bienvenida', 'secretaria']);
+    }
+
+    // ---------- Fase 3 ----------
+
+    function mesCerrado(fecha) {
+      return exists(/databases/$(database)/documents/cierres/$(fecha[0:7]));
+    }
+    function movimientoValido(m) {
+      return m.fecha is string && m.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && m.tipo in ['ingreso', 'egreso']
+        && m.medio in ['efectivo', 'nequi', 'banco']
+        && m.monto is int && m.monto > 0
+        && texto(m.categoria, 80) && texto(m.fondo, 80)
+        && texto(m.descripcion, 500) && texto(m.soporte, 500) && texto(m.tercero, 120)
+        && m.conciliado is bool;
+    }
+
+    // Tesorería: solo tesorería y pastor. Un mes cerrado ya no se puede cambiar.
+    match /movimientos/{id} {
+      allow read: if tieneRol(['tesoreria']);
+      allow create: if tieneRol(['tesoreria']) && movimientoValido(request.resource.data)
+        && !mesCerrado(request.resource.data.fecha);
+      allow update: if tieneRol(['tesoreria']) && movimientoValido(request.resource.data)
+        && !mesCerrado(resource.data.fecha) && !mesCerrado(request.resource.data.fecha);
+      allow delete: if tieneRol(['tesoreria']) && !mesCerrado(resource.data.fecha);
+    }
+
+    // Cierre de mes: tesorería cierra; solo el pastor reabre (borra) o corrige un cierre.
+    match /cierres/{mes} {
+      allow read: if tieneRol(['tesoreria']);
+      allow create: if tieneRol(['tesoreria']) && mes.matches('^[0-9]{4}-[0-9]{2}$');
+      allow update, delete: if esPastor();
+    }
+
+    // config/tesoreria (fondos, categorías, saldos iniciales) y config/iglesia (membrete).
+    match /config/{documento} {
+      allow read: if activo();
+      allow write: if esPastor() && documento in ['tesoreria', 'iglesia'];
+    }
+
+    // Consecutivos de cartas y constancias: cada escritura sube exactamente uno.
+    match /consecutivos/{serie} {
+      allow read: if tieneRol(['secretaria']);
+      allow write: if tieneRol(['secretaria']) && serie in ['carta', 'constancia']
+        && request.resource.data.keys().hasOnly(['ultimo'])
+        && request.resource.data.ultimo == (resource == null ? 0 : resource.data.ultimo) + 1;
+    }
+
+    // Cartas y constancias: no se editan después de emitidas.
+    match /documentos/{id} {
+      allow read: if tieneRol(['secretaria']);
+      allow create: if tieneRol(['secretaria']) && request.resource.data.consecutivo is int
+        && request.resource.data.tipo in ['carta', 'constancia'];
+      allow update: if false;
+      allow delete: if esPastor();
+    }
+
+    match /actas/{id} {
+      allow read, create, update: if tieneRol(['secretaria']);
+      allow delete: if esPastor();
     }
   }
 }

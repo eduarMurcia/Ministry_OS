@@ -1,27 +1,31 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc,
+  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
   where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
 import type {
+  Acta, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Movimiento,
   Archivo, Asistencia, Aviso, Culto, Familia, Grupo, Himno, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
 } from './tipos'
 
-export function useColeccion<T>(nombre: string, campoOrden: string): T[] {
+/** Toda una colección, ordenada. Con `activo` en false no lee nada (para roles que no tienen acceso). */
+export function useColeccion<T>(nombre: string, campoOrden: string, activo = true): T[] {
   const [items, setItems] = useState<T[]>([])
-  useEffect(
-    () => onSnapshot(query(collection(db, nombre), orderBy(campoOrden)), (s) =>
-      setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as T))
-    ),
-    [nombre, campoOrden]
-  )
+  useEffect(() => {
+    if (!activo) return
+    return onSnapshot(
+      query(collection(db, nombre), orderBy(campoOrden)),
+      (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as T)),
+      () => setItems([])
+    )
+  }, [nombre, campoOrden, activo])
   return items
 }
 
-export const usePersonas = () => useColeccion<Persona>('personas', 'apellidos')
+export const usePersonas = (activo = true) => useColeccion<Persona>('personas', 'apellidos', activo)
 export const useFamilias = () => useColeccion<Familia>('familias', 'nombre')
 export const useUsuarios = () =>
   useColeccion<Usuario & { id: string }>('usuarios', 'nombre').map((u) => ({ ...u, uid: u.id }))
@@ -221,3 +225,106 @@ export function enlaceWhatsApp(celular: string, texto: string): string | null {
 export async function actualizarDoc(coleccion: string, id: string, cambios: DocumentData): Promise<void> {
   await updateDoc(doc(db, coleccion, id), cambios)
 }
+
+// ---------- Fase 3 ----------
+
+export function useDocumento<T>(ruta: string, inicial: T): T {
+  const [valor, setValor] = useState<T>(inicial)
+  useEffect(
+    () => onSnapshot(doc(db, ruta), (d) => setValor(d.exists() ? ({ ...inicial, ...d.data() } as T) : inicial), () => setValor(inicial)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ruta]
+  )
+  return valor
+}
+
+export const CONFIG_TESORERIA_INICIAL: ConfigTesoreria = {
+  fondos: ['General', 'Construcción del templo'],
+  categoriasIngreso: ['Diezmo', 'Ofrenda', 'Ofrenda especial', 'Donación', 'Otro ingreso'],
+  categoriasEgreso: ['Servicios públicos', 'Arriendo', 'Mantenimiento', 'Materiales e impresión', 'Ayuda social',
+    'Honorarios y emolumentos', 'Construcción', 'Comisiones bancarias', 'Otro egreso'],
+  saldosIniciales: {}
+}
+
+export const IGLESIA_INICIAL: DatosIglesia = {
+  nombre: 'Primera Iglesia Bíblica Bautista de Montenegro', nit: '', direccion: '', ciudad: 'Montenegro, Quindío',
+  telefono: '', correo: '', pastor: ''
+}
+
+export const useConfigTesoreria = () => useDocumento<ConfigTesoreria>('config/tesoreria', CONFIG_TESORERIA_INICIAL)
+export const useDatosIglesia = () => useDocumento<DatosIglesia>('config/iglesia', IGLESIA_INICIAL)
+
+export async function guardarConfig(ruta: 'config/tesoreria' | 'config/iglesia', datos: object): Promise<void> {
+  await setDoc(doc(db, ruta), datos)
+}
+
+/** Movimientos entre dos fechas (AAAA-MM-DD, ambas incluidas). */
+export const useMovimientos = (desde: string, hasta: string, activo = true) =>
+  useConsulta<Movimiento>('movimientos', `${desde}_${hasta}`, activo ? [where('fecha', '>=', desde), where('fecha', '<=', hasta)] : null)
+
+/** Todos los movimientos hasta una fecha, para calcular saldos. */
+export const useMovimientosHasta = (hasta: string, activo = true) =>
+  useConsulta<Movimiento>('movimientos', `hasta_${hasta}`, activo ? [where('fecha', '<=', hasta)] : null)
+
+export const useCierres = (activo = true) => useColeccion<Cierre>('cierres', 'cerradoEn', activo)
+export const useActas = () => useColeccion<Acta>('actas', 'fecha')
+export const useDocumentos = () => useColeccion<DocumentoSecretaria>('documentos', 'creadoEn')
+
+export async function guardarMovimientos(lista: (Omit<Movimiento, 'id'> & { id?: string })[]): Promise<void> {
+  const lote = writeBatch(db)
+  for (const m of lista) {
+    const ref = m.id ? doc(db, 'movimientos', m.id) : doc(collection(db, 'movimientos'))
+    lote.set(ref, sinId(m))
+  }
+  await lote.commit()
+}
+
+export async function marcarConciliados(ids: string[], conciliado: boolean): Promise<void> {
+  for (let i = 0; i < ids.length; i += 400) {
+    const lote = writeBatch(db)
+    for (const id of ids.slice(i, i + 400)) lote.update(doc(db, 'movimientos', id), { conciliado })
+    await lote.commit()
+  }
+}
+
+export async function cerrarMes(cierre: Cierre): Promise<void> {
+  await setDoc(doc(db, 'cierres', cierre.id), sinId(cierre))
+}
+
+export async function reabrirMes(mes: string): Promise<void> {
+  await deleteDoc(doc(db, 'cierres', mes))
+}
+
+/** Toma el siguiente número de la serie (cartas o constancias) sin repetir, aunque dos PC lo pidan a la vez. */
+export async function siguienteConsecutivo(serie: 'carta' | 'constancia'): Promise<number> {
+  const ref = doc(db, 'consecutivos', serie)
+  return runTransaction(db, async (t) => {
+    const actual = (await t.get(ref)).data()?.ultimo ?? 0
+    t.set(ref, { ultimo: actual + 1 })
+    return actual + 1
+  })
+}
+
+export async function guardarDocumento(d: Omit<DocumentoSecretaria, 'id' | 'consecutivo' | 'creadoEn'>): Promise<DocumentoSecretaria> {
+  const consecutivo = await siguienteConsecutivo(d.tipo)
+  const datos = { ...d, consecutivo, creadoEn: Date.now() }
+  const ref = await addDoc(collection(db, 'documentos'), datos)
+  return { id: ref.id, ...datos }
+}
+
+export type { Acta }
+
+/** Un documento por id: undefined mientras carga, null si no existe o no hay permiso. */
+export function useFicha<T>(coleccion: string, id: string | undefined): T | null | undefined {
+  const [valor, setValor] = useState<T | null | undefined>(undefined)
+  useEffect(() => {
+    if (!id) { setValor(null); return }
+    setValor(undefined)
+    return onSnapshot(doc(db, coleccion, id), (d) => setValor(d.exists() ? ({ id: d.id, ...d.data() } as T) : null), () => setValor(null))
+  }, [coleccion, id])
+  return valor
+}
+
+/** Aportes con nombre de una persona (para la constancia anual). */
+export const useAportesDe = (personaId: string | undefined) =>
+  useConsulta<Movimiento>('movimientos', `aportes-${personaId}`, personaId ? [where('personaId', '==', personaId)] : null)

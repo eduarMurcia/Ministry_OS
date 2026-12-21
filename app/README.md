@@ -8,7 +8,7 @@ App principal de la Primera Iglesia Bíblica Bautista de Montenegro. Se instala 
 
 Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https://claude.ai/artifact/QetzAGJR1NTGFSZV4B95X4). Decisiones 5 a 7 en `../GOV-001_Metodologia_de_Ingenieria.md`.
 
-## Estado: Fases 0, 1 y 2
+## Estado: Fases 0 a 3
 
 | Listo | Qué hace |
 | --- | --- |
@@ -32,6 +32,12 @@ Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https:/
 | Asistencia | Conteo de adultos, niños y visitantes por culto; lista por grupo |
 | Importar de ChMeetings | Personas desde un CSV exportado, sin repetir celulares ni correos |
 | Señales de sonido (salón) | El celular de atrás manda señales por el wifi del templo y el PC del salón las muestra en grande hasta que alguien toca Entendido |
+| Tesorería (oficina) | Ingresos y egresos en pesos por fondo, categoría y medio (efectivo, Nequi, banco); saldo de cada fondo; las ofrendas de un culto se registran de una vez; enlace al soporte en Drive |
+| Cierre de mes | Totales por categoría y medio, saldos al final del mes, conciliación con el extracto en CSV del banco o Nequi, y cierre: un mes cerrado ya no se puede cambiar y solo el pastor lo reabre |
+| Para el contador | Movimientos del mes en CSV (se abre en Excel) e informe mensual para imprimir |
+| Informes | Personas por estado y nuevas por mes, promedio de asistencia, seguimientos vencidos por responsable e ingresos y egresos por mes, según el rol |
+| Impresión de documentos | Boletín del culto, certificado de bautismo, constancia de membresía, carnés, recibo de aporte, constancia anual de aportes, lista de un grupo |
+| Secretaría | Actas, cartas y constancias con número consecutivo que no se repite; el membrete se llena en Datos de la iglesia |
 
 ## Tecnología
 
@@ -85,7 +91,7 @@ Deja el instalador en `dist/`. En cada PC: instalar, entrar, elegir Oficina o Sa
 
 ## Versión web para el celular y formularios del QR
 
-Los formularios de bienvenida y oración, y la app en el celular, viven en Firebase Hosting:
+Los formularios de bienvenida y oración, y la app en el celular, viven en Firebase Hosting. Antes de `npm run build:web` debe existir `app/.env` con la configuración de Firebase (copie `.env.example` y llénelo); sin ese archivo la página publicada no puede conectarse.
 
 ```
 npm install -g firebase-tools
@@ -107,6 +113,15 @@ src/renderer    Interfaz React, la misma para PC y celular
 firestore.rules Permisos por rol
 ```
 
+## Tesorería: cómo empezar
+
+1. El pastor abre Tesorería > Fondos y categorías, revisa los fondos y escribe el saldo inicial de cada uno con la fecha de ese saldo.
+2. El pastor llena Secretaría > Datos de la iglesia (NIT, dirección, teléfono, nombre del pastor) para el membrete.
+3. Después de cada culto, tesorería usa "Ofrendas del culto".
+4. Cada mes: Cierre de mes > abrir el extracto del banco o Nequi en CSV > marcar conciliados > cerrar el mes > descargar el CSV y el informe para el contador.
+
+Los recibos y constancias de aportes son internos; no son certificados tributarios.
+
 ## Próxima fase
 
-Fase 3, oficina: tesorería, cierre de mes, informes, impresión de documentos y secretaría.
+Fase 4, salón: proyección con FreeShow controlada desde la app, pistas y control remoto desde el celular.

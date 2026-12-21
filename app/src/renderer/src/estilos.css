@@ -134,3 +134,61 @@ a.boton.mini { padding: 0.2rem 0.6rem; font-size: 0.8rem; margin-left: 0.4rem; }
 .formulario.publico { max-width: 560px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .publico h1 { color: var(--acento); }
 .enlace-qr { word-break: break-all; font-size: 0.75rem; }
+
+/* ---------- Fase 3: oficina ---------- */
+.cifra { font-size: 1.6rem; font-weight: 700; margin: 0.2rem 0; }
+.derecha, .tabla th.derecha, .tabla td.derecha { text-align: right; }
+.centrado { text-align: center; }
+td.egreso, .egreso { color: #b3261e; }
+.tabla tr.sin-hover { cursor: default; }
+.tabla tr.sin-hover:hover { background: transparent; }
+.tabla.compacta td { padding: 0.3rem 0.4rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+.lista-marcar.alta { max-height: 240px; grid-template-columns: 1fr; }
+.barras { display: flex; flex-direction: column; gap: 0.35rem; }
+.barra-fila { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 0.6rem; align-items: center; font-size: 0.9rem; }
+.barra-fondo { background: #eef2f6; border-radius: 4px; height: 0.9rem; overflow: hidden; }
+.barra-valor { background: var(--acento); height: 100%; border-radius: 4px; }
+
+/* Hoja tamaño carta para imprimir */
+.hoja {
+  background: #fff; color: #111; width: 21.59cm; min-height: 27.94cm; margin: 1rem auto; padding: 2cm 2.2cm;
+  box-shadow: 0 2px 14px rgba(0,0,0,.12); font-family: Georgia, 'Times New Roman', serif; font-size: 12pt; line-height: 1.5;
+  display: flex; flex-direction: column;
+}
+.hoja h1 { text-align: center; font-size: 18pt; margin: 0.8rem 0 0.4rem; }
+.hoja h2 { font-size: 13pt; margin: 1rem 0 0.3rem; border-bottom: 1px solid #ccc; }
+.membrete { display: flex; flex-direction: column; align-items: center; border-bottom: 2px solid #1d2733; padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 10pt; }
+.membrete strong { font-size: 14pt; }
+.grande { font-size: 13pt; }
+.firmas { display: flex; justify-content: space-around; gap: 2rem; margin-top: auto; padding-top: 3rem; }
+.firma { display: flex; flex-direction: column; align-items: center; min-width: 6cm; font-size: 11pt; }
+.linea-firma { border-top: 1px solid #111; width: 100%; margin-bottom: 0.2rem; }
+.pie { font-size: 9pt; color: #444; border-top: 1px solid #ccc; padding-top: 0.4rem; margin-top: 1.5rem; }
+.tabla-doc { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+.tabla-doc th, .tabla-doc td { border: 1px solid #bbb; padding: 0.3rem 0.5rem; text-align: left; }
+.tabla-doc th { background: #f3f3f3; font-weight: 600; }
+.tabla-doc td.derecha, .tabla-doc th.derecha { text-align: right; }
+.lista-asistencia .casilla { width: 1.6cm; text-align: center; }
+.cuerpo { white-space: pre-line; }
+.destinatario { white-space: pre-line; margin: 1rem 0; }
+.fila-doc { display: flex; justify-content: space-between; }
+.certificado { text-align: center; justify-content: center; border: 6px double #1d2733; }
+.certificado .nombre-certificado { font-size: 24pt; font-weight: 700; margin: 0.8rem 0; }
+.certificado .cita { font-style: italic; color: #444; }
+.boletin .orden li { margin: 0.2rem 0; }
+.aviso-boletin p { margin: 0.1rem 0 0.6rem; white-space: pre-line; }
+.recibo { min-height: auto; }
+.hoja-carnes { padding: 1cm; }
+.carnes { display: grid; grid-template-columns: repeat(2, 8.56cm); grid-auto-rows: 5.4cm; gap: 0.5cm; justify-content: center; }
+.carne {
+  border: 1px solid #1d2733; border-radius: 10px; padding: 0.4cm; display: flex; flex-direction: column; justify-content: space-between;
+  font-family: system-ui, sans-serif; break-inside: avoid;
+}
+.carne-nombre { font-size: 15pt; }
+
+@media print {
+  @page { size: letter; margin: 0; }
+  .hoja { box-shadow: none; margin: 0; width: auto; min-height: 27.9cm; page-break-after: always; }
+  .recibo { min-height: auto; }
+}

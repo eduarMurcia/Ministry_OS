@@ -27,6 +27,12 @@ import Peticiones from './pages/Peticiones'
 import Grupos from './pages/Grupos'
 import Asistencia from './pages/Asistencia'
 import Turnos from './pages/Turnos'
+import Tesoreria from './pages/Tesoreria'
+import CierreMes from './pages/CierreMes'
+import Informes from './pages/Informes'
+import Impresion from './pages/Impresion'
+import Imprimir from './pages/Imprimir'
+import Secretaria from './pages/Secretaria'
 import Marco from './components/Marco'
 
 export default function App() {
@@ -115,6 +121,12 @@ export default function App() {
         <Route path="/grupos" element={<Grupos />} />
         <Route path="/asistencia" element={<Asistencia />} />
         <Route path="/turnos" element={<Turnos />} />
+        <Route path="/tesoreria" element={<Tesoreria />} />
+        <Route path="/cierre" element={<CierreMes />} />
+        <Route path="/informes" element={<Informes />} />
+        <Route path="/impresion" element={<Impresion />} />
+        <Route path="/imprimir/:tipo/:id/:extra?" element={<Imprimir />} />
+        <Route path="/secretaria" element={<Secretaria />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Marco>

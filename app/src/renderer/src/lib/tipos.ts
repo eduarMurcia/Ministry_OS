@@ -257,3 +257,88 @@ export interface Asistencia {
   presentes: string[] // ids de personas (grupos)
   notas: string
 }
+
+// ---------- Fase 3: oficina ----------
+
+export const MEDIOS = ['efectivo', 'nequi', 'banco'] as const
+export type Medio = (typeof MEDIOS)[number]
+export const NOMBRE_MEDIO: Record<Medio, string> = { efectivo: 'Efectivo', nequi: 'Nequi', banco: 'Banco' }
+
+/** movimientos/{id}: un ingreso o un egreso de tesorería, en pesos colombianos (enteros). */
+export interface Movimiento {
+  id: string
+  fecha: string // AAAA-MM-DD
+  tipo: 'ingreso' | 'egreso'
+  categoria: string
+  fondo: string
+  medio: Medio
+  monto: number
+  /** Aportante (diezmos y ofrendas con nombre) o beneficiario. */
+  personaId: string | null
+  tercero: string
+  descripcion: string
+  /** Enlace al soporte (factura o comprobante) en Google Drive. */
+  soporte: string
+  conciliado: boolean
+  cultoId: string | null
+  creadoPor: string
+  creadoEn: number
+}
+
+/** config/tesoreria: fondos, categorías y saldos iniciales. */
+export interface ConfigTesoreria {
+  fondos: string[]
+  categoriasIngreso: string[]
+  categoriasEgreso: string[]
+  /** Saldo con el que arranca cada fondo en la app, y la fecha de ese saldo. */
+  saldosIniciales: Record<string, { monto: number; fecha: string }>
+}
+
+/** cierres/{AAAA-MM}: mes cerrado; sus movimientos ya no se pueden cambiar. */
+export interface Cierre {
+  id: string // AAAA-MM
+  ingresos: number
+  egresos: number
+  porCategoria: Record<string, number>
+  porMedio: Record<string, number>
+  saldos: Record<string, number>
+  sinConciliar: number
+  cerradoPor: string
+  cerradoEn: number
+}
+
+/** config/iglesia: membrete de los documentos. */
+export interface DatosIglesia {
+  nombre: string
+  nit: string
+  direccion: string
+  ciudad: string
+  telefono: string
+  correo: string
+  pastor: string
+}
+
+/** actas/{id} */
+export interface Acta {
+  id: string
+  fecha: string
+  tipo: 'asamblea' | 'junta' | 'otra'
+  titulo: string
+  asistentes: string
+  temas: string
+  decisiones: string
+  redacto: string
+}
+
+/** documentos/{id}: cartas y constancias con número consecutivo. */
+export interface DocumentoSecretaria {
+  id: string
+  tipo: 'carta' | 'constancia'
+  consecutivo: number
+  fecha: string
+  destinatario: string
+  asunto: string
+  cuerpo: string
+  firma: string
+  creadoEn: number
+}
