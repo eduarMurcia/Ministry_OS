@@ -46,6 +46,8 @@ export interface Persona {
   parentesco: string
   fechaNacimiento: string | null
   fechaBautismo: string | null
+  /** Para el aniversario de bodas. Opcional: las fichas viejas no lo tienen. */
+  fechaMatrimonio?: string | null
   notas: string
   /** Autorización de tratamiento de datos (Ley 1581 de 2012). */
   autorizaDatos: boolean

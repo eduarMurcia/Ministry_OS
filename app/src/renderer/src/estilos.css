@@ -228,4 +228,11 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .barra-pista .nota { color: #c7d0da; }
 @media (max-width: 900px) { .proyeccion .mesa { grid-template-columns: 1fr; } }
 .mosaico.crece { flex: 1; }
+
+/* Cumpleaños y aniversarios */
+.fechas-semana { margin-bottom: 1.2rem; }
+.lista-fechas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.lista-fechas li { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; padding: 0.4rem 0; border-bottom: 1px solid #edf0f3; }
+.lista-fechas li.hecho { opacity: 0.6; }
+.lista-fechas .cuando { min-width: 6.5rem; font-weight: 600; color: var(--acento); }
 .diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
