@@ -110,6 +110,10 @@ firebase deploy --only hosting,firestore:rules --project ibbm-1610e
 
 Quedan en `https://ibbm-1610e.web.app`. Los códigos QR para imprimir están en Bienvenida > Códigos QR. El mismo comando publica las reglas de `firestore.rules`.
 
+## Pruebas
+
+`npm run test:reglas` prueba las reglas de Firestore en el emulador (necesita Java 21 y firebase-tools). En GitHub, el flujo "Pruebas" revisa los tipos y las reglas en cada PR.
+
 ## Estructura
 
 ```
