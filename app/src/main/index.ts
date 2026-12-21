@@ -28,7 +28,7 @@ const CONFIG_INICIAL: ConfigLocal = {
   modo: null,
   pantallaCompleta: false,
   iniciarConWindows: false,
-  canales: { mic1: 'Micrófono 1', mic2: 'Micrófono 2', pistas: 'Pistas' },
+  canales: { mic1: 'Mic de Eduard (canal 1)', mic2: 'Mic de Lore (canal 3)', pistas: 'Pistas (entrada aux 3,5 mm)' },
   puertoSenales: 4300,
   claveSenales: ''
 }
