@@ -54,3 +54,66 @@ label.casilla { flex-direction: row; align-items: center; gap: 0.6rem; }
   .contenido { padding: 1rem; }
   .barra { gap: 0.6rem; padding: 0.6rem 1rem; flex-wrap: wrap; }
 }
+
+/* ---------- Fase 1 ---------- */
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 1.2rem; }
+.formulario.ancho { max-width: none; }
+.pestanas { margin: 0.5rem 0 1rem; }
+.corto { max-width: 110px; flex: 0 0 auto; }
+input.corto { width: 80px; }
+.acciones { white-space: nowrap; }
+.acciones button { margin-left: 0.3rem; padding: 0.35rem 0.6rem; }
+button.mini { padding: 0.2rem 0.6rem; font-size: 0.8rem; margin-left: 0.6rem; }
+button.peligro { color: #b3261e; border-color: #e6b8b4; }
+button.grande { font-size: 1.3rem; padding: 1rem 2rem; }
+.tabla tbody tr.sin-hover:hover { background: inherit; cursor: default; }
+.tabla td input, .tabla td select { width: 100%; }
+.checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.checklist li { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 0.6rem 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.checklist li.hecho span { text-decoration: line-through; color: #8a95a1; }
+.checklist small { color: #8a95a1; white-space: nowrap; }
+.lista-simple { padding-left: 1.2rem; }
+.lista-simple li { margin: 0.3rem 0; }
+.avisos-hoy { margin-bottom: 1.2rem; background: #fff8e6; border-color: #f0d48a; }
+.avisos-hoy p { margin: 0.3rem 0; }
+.himno h1 { margin-top: 1rem; }
+.estrofa { white-space: pre-line; font-size: 1.1rem; line-height: 1.6; }
+.estrofa.coro { font-style: italic; padding-left: 1.5rem; }
+.fila.arriba { align-items: flex-start; }
+.qr { text-align: center; max-width: 320px; }
+.qr img { width: 100%; max-width: 260px; }
+
+.modo-culto .en-vivo { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 1rem 0; }
+.modo-culto .ahora, .modo-culto .siguiente { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.modo-culto .ahora { border: 2px solid var(--acento); }
+.modo-culto .tipo { color: var(--acento); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+.modo-culto .titulo { font-size: 2.2rem; font-weight: 700; }
+.modo-culto small { color: #6b7783; }
+.modo-culto .controles { margin-bottom: 1rem; }
+.pasos { display: flex; flex-direction: column; gap: 0.25rem; padding-left: 1.5rem; }
+.pasos li { padding: 0.35rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.pasos li span { color: #6b7783; font-size: 0.85rem; margin-right: 0.4rem; }
+.pasos li.activo { background: #e7effa; font-weight: 600; }
+.pasos li.pasado { color: #9aa4ae; }
+
+.aviso-senal {
+  position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 100;
+  min-width: 60%; padding: 1.5rem 2rem; border-radius: 16px; color: #fff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 1rem; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+}
+.aviso-senal .texto { font-size: 2.4rem; font-weight: 800; }
+.aviso-senal button { background: #fff; color: #1d2733; }
+.aviso-senal.sube { background: #1f7a3d; }
+.aviso-senal.baja { background: #b85c00; }
+.aviso-senal.bien { background: #2f5fa8; }
+.aviso-senal.acople { background: #b3261e; animation: parpadeo 0.8s infinite alternate; }
+@keyframes parpadeo { from { opacity: 1; } to { opacity: 0.75; } }
+
+@media print {
+  .barra, .no-imprimir, .aviso-senal { display: none !important; }
+  .contenido { padding: 0; }
+  body, :root { background: #fff; }
+}
+@media (max-width: 800px) {
+  .modo-culto .en-vivo { grid-template-columns: 1fr; }
+}

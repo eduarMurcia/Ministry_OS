@@ -40,5 +40,36 @@ service cloud.firestore {
       allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria']);
       allow write: if tieneRol(['secretaria']);
     }
+
+    // ---------- Fase 1 ----------
+
+    match /cultos/{id} {
+      allow read: if activo();
+      allow create, delete: if tieneRol(['secretaria']);
+      // El orden del culto lo cambian pastor y secretaría.
+      allow update: if tieneRol(['secretaria'])
+        // Cualquier usuario activo puede marcar la checklist y mover el paso en vivo, y nada más.
+        || (activo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hechos', 'actual']));
+    }
+
+    match /himnos/{id} {
+      allow read: if activo();
+      allow write: if tieneRol(['proyeccion', 'secretaria']);
+    }
+
+    match /sermones/{id} {
+      allow read: if activo();
+      allow write: if esPastor();
+    }
+
+    match /avisos/{id} {
+      allow read: if activo();
+      allow write: if tieneRol(['secretaria', 'proyeccion']);
+    }
+
+    match /archivos/{id} {
+      allow read: if activo();
+      allow write: if tieneRol(['secretaria']);
+    }
   }
 }

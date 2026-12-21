@@ -8,7 +8,7 @@ App principal de la Primera Iglesia Bíblica Bautista de Montenegro. Se instala 
 
 Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https://claude.ai/artifact/QetzAGJR1NTGFSZV4B95X4). Decisiones 5 a 7 en `../GOV-001_Metodologia_de_Ingenieria.md`.
 
-## Estado: Fase 0 (base)
+## Estado: Fases 0 y 1
 
 | Listo | Qué hace |
 | --- | --- |
@@ -19,6 +19,12 @@ Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https:/
 | Familias | Hogares con sus integrantes y parentesco |
 | Inicio | Botones por modo y rol; lo de fases siguientes aparece como "Próximamente" |
 | Sin internet | Firestore guarda una copia local y sincroniza al volver la conexión |
+| Cultos | Domingos y miércoles con su orden (plantilla del Alcance v1) y su checklist por rol; se crean 4 semanas con un botón |
+| Checklist | Cada persona marca lo suyo; dos personas pueden marcar a la vez sin pisarse |
+| Himnario, sermones, avisos y archivos | Listas con búsqueda; los himnos se imprimen; los avisos vigentes salen en Inicio y en el modo culto |
+| Modo culto (salón) | El culto paso a paso: qué va, qué sigue, quién dirige y qué pista; flechas del teclado para avanzar |
+| Bandeja de impresión (oficina) | Al abrir la app y cada 10 minutos baja los adjuntos del correo de impresión; los de personas registradas quedan listos para imprimir y los demás van a Revisar |
+| Señales de sonido (salón) | El celular de atrás manda señales por el wifi del templo y el PC del salón las muestra en grande hasta que alguien toca Entendido |
 
 ## Tecnología
 
@@ -40,6 +46,26 @@ Requisitos: Node.js 24 LTS (Firebase pide Node 24.12 o más nuevo para sus herra
    ```
 
 6. El primer pastor: crear la cuenta desde la app con "Crear una cuenta nueva", y luego en la consola de Firestore abrir `usuarios/{uid}` y cambiar `activo` a `true` y `roles` a `["pastor"]`. Desde ahí el pastor activa a los demás en Usuarios y roles.
+
+## Bandeja de impresión (PC de oficina)
+
+1. Crear una cuenta de Gmail solo para impresión y activar la verificación en dos pasos.
+2. En esa cuenta, crear una contraseña de aplicación (Cuenta de Google > Seguridad > Contraseñas de aplicaciones).
+3. En la app: Bandeja de impresión > escribir el correo y la contraseña de aplicación. La contraseña se guarda cifrada en el PC.
+4. Opcional pero recomendado:
+   - [LibreOffice](https://www.libreoffice.org) para convertir Word, Excel y PowerPoint a PDF antes de imprimir.
+   - [SumatraPDF](https://www.sumatrapdfreader.org) para imprimir PDF directo, con el número de copias. Sin él, se usa el programa que Windows tenga para cada archivo, una vez por copia.
+
+Los archivos quedan en `Documentos\PIBB\Impresión\` en las carpetas Para imprimir, Revisar, Impresos y Descartados. En el asunto del correo se puede poner `copias: 3`.
+
+## Señales de sonido (PC del salón)
+
+1. El PC del salón y los celulares deben estar en el mismo wifi.
+2. La primera vez, Windows pregunta por el firewall: permitir el acceso en redes privadas (puerto 4300).
+3. En la app: Señales de sonido > imprimir el código QR y pegarlo en la pared del fondo.
+4. Escribir el nombre de cada canal de la Peavey, para que el aviso diga qué perilla mover.
+
+El celular del frente puede abrir su propio QR para ver las señales y sentir la vibración.
 
 ## Instalador para Windows
 
@@ -69,4 +95,4 @@ firestore.rules Permisos por rol
 
 ## Próxima fase
 
-Fase 1, culto e impresión: cultos y orden del culto, checklist, himnario, sermones, avisos, archivos, modo culto, bandeja de impresión por correo y señales de sonido.
+Fase 2, personas y cuidado: formularios de bienvenida y oración por QR, seguimientos, grupos y ministerios, voluntarios y turnos, asistencia. Al terminarla, ChMeetings deja de usarse.
