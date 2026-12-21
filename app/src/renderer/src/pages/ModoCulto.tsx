@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { actualizarCulto, useAvisos, useCultos, useHimnos } from '../lib/datos'
 import { fechaLocal } from '../lib/plantillas'
 import { NOMBRE_TIPO_ITEM } from '../lib/tipos'
-import { avisosADiapositivas, himnoADiapositivas } from '../lib/diapositivas'
+import { avisosADiapositivas, himnoADiapositivas, textoADiapositivas } from '../lib/diapositivas'
 import { useReproductor } from '../lib/reproductor'
 import { avisosVigentes } from './Avisos'
 import { fechaLarga } from './Cultos'
@@ -72,6 +72,7 @@ export default function ModoCulto() {
                   {item.tipo === 'avisos' && avisosVigentes(avisos, culto.fecha).length > 0 && (
                     <button className="secundario" onClick={() => void window.pibb!.proyeccion.cargar({ titulo: 'Avisos', diapositivas: avisosADiapositivas(avisosVigentes(avisos, culto.fecha)) })}>Proyectar avisos</button>
                   )}
+                  {!himno && item.texto?.trim() && <button className="secundario" onClick={() => void window.pibb!.proyeccion.cargar({ titulo: item.titulo || NOMBRE_TIPO_ITEM[item.tipo], diapositivas: textoADiapositivas(item.texto!) })}>Proyectar el texto</button>}
                   {item.pista && reproductor && <button className="secundario" onClick={() => reproductor.tocar(item.pista)}>▶ Tocar pista</button>}
                 </div>
               )}

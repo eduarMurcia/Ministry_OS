@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { EstadoProyeccion } from '../../../main/proyeccion'
 import { useAvisos, useCultos, useDatosIglesia, useHimnos } from '../lib/datos'
-import { avisosADiapositivas, himnoADiapositivas, textoADiapositivas, type Diapositiva } from '../lib/diapositivas'
+import { avisosADiapositivas, cultoADiapositivas, himnoADiapositivas, textoADiapositivas, type Diapositiva } from '../lib/diapositivas'
 import { fechaLocal } from '../lib/plantillas'
 import { NOMBRE_TIPO_ITEM, type Himno } from '../lib/tipos'
 import { avisosVigentes } from './Avisos'
@@ -89,6 +89,7 @@ export default function Proyeccion() {
           {culto && (
             <>
               <h2>Culto del {culto.fecha}</h2>
+              <button onClick={() => cargar(`Culto del ${culto.fecha}`, cultoADiapositivas(culto, himnos, vigentes))}>Cargar el culto completo</button>
               <ol className="pasos">
                 {culto.items.map((it, i) => {
                   const h = it.tipo === 'himno' ? himnos.find((x) => x.id === it.referenciaId) : undefined
@@ -97,6 +98,7 @@ export default function Proyeccion() {
                       onClick={() => {
                         if (h) cargarHimno(h)
                         else if (it.tipo === 'avisos' && vigentes.length) cargar('Avisos', avisosADiapositivas(vigentes))
+                        else if (it.texto?.trim()) cargar(it.titulo || NOMBRE_TIPO_ITEM[it.tipo], textoADiapositivas(it.texto))
                         else { setTituloLibre(it.titulo || NOMBRE_TIPO_ITEM[it.tipo]); setLibre(it.titulo || '') }
                       }}>
                       <span>{NOMBRE_TIPO_ITEM[it.tipo]}</span> {it.titulo}
