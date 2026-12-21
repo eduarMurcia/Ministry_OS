@@ -235,3 +235,4 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .lista-fechas li { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; padding: 0.4rem 0; border-bottom: 1px solid #edf0f3; }
 .lista-fechas li.hecho { opacity: 0.6; }
 .lista-fechas .cuando { min-width: 6.5rem; font-weight: 600; color: var(--acento); }
+.fila-texto textarea { width: 100%; }
