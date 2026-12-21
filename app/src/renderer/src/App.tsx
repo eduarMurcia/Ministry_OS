@@ -23,7 +23,7 @@ import Senales, { SenalesAtras } from './pages/Senales'
 import Marco from './components/Marco'
 
 export default function App() {
-  const { cargando, cuenta, usuario, salir } = useSesion()
+  const { cargando, cuenta, usuario, error, reintentar, salir } = useSesion()
   const [config, setConfig] = useState<ConfigPC | null | undefined>(undefined)
 
   useEffect(() => {
@@ -35,6 +35,23 @@ export default function App() {
       <div className="centro">
         <h1>Falta configurar Firebase</h1>
         <p>Copie <code>.env.example</code> como <code>.env</code> y llene los datos del proyecto. El README explica los pasos.</p>
+      </div>
+    )
+  }
+  if (cuenta && error) {
+    return (
+      <div className="centro">
+        <h1>No se pudo leer su cuenta en la base de datos</h1>
+        <p>
+          {error.codigo === 'permission-denied'
+            ? 'Firestore rechazó la operación. Revise en la consola de Firebase que las reglas estén publicadas.'
+            : error.codigo === 'unavailable'
+              ? 'No hay conexión con Firebase. Revise el internet de este PC.'
+              : 'Ocurrió un error al leer o crear su ficha.'}
+        </p>
+        <p className="nota">Detalle: {error.codigo} · {error.mensaje}</p>
+        <button onClick={reintentar}>Reintentar</button>
+        <button className="secundario" onClick={() => void salir()}>Salir</button>
       </div>
     )
   }
