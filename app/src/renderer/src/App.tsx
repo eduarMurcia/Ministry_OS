@@ -46,6 +46,7 @@ const ControlRemoto = lazy(() => import('./pages/ControlRemoto'))
 const Eventos = lazy(() => import('./pages/Eventos'))
 const FormularioEvento = lazy(() => import('./pages/FormularioEvento'))
 const Inventario = lazy(() => import('./pages/Inventario'))
+const Respaldo = lazy(() => import('./pages/Respaldo'))
 
 export default function App() {
   const ubicacion = useLocation()
@@ -150,6 +151,7 @@ export default function App() {
         <Route path="/control-remoto" element={<ControlRemoto />} />
         <Route path="/eventos" element={<Eventos />} />
         <Route path="/inventario" element={<Inventario />} />
+        <Route path="/respaldo" element={<Respaldo />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>

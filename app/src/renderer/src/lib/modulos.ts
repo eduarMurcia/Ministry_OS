@@ -21,6 +21,7 @@ export const MODULOS: Modulo[] = [
   // Compartidos
   { id: 'personas', nombre: 'Personas', descripcion: 'Miembros, visitantes y su autorización de datos', fase: 0, modos: TODOS, roles: ['secretaria', 'bienvenida'], ruta: '/personas' },
   { id: 'familias', nombre: 'Familias', descripcion: 'Personas agrupadas por hogar', fase: 0, modos: PC, roles: ['secretaria'], ruta: '/familias' },
+  { id: 'respaldo', nombre: 'Copia de seguridad', descripcion: 'Todos los datos en un archivo, una vez al mes', fase: 5, modos: PC, roles: ['pastor'], ruta: '/respaldo' },
   { id: 'usuarios', nombre: 'Usuarios y roles', descripcion: 'Quién entra a la app y qué ve', fase: 0, modos: PC, roles: [], ruta: '/usuarios' },
   { id: 'cultos', nombre: 'Cultos', descripcion: 'Calendario y orden del culto', fase: 1, modos: TODOS, roles: [], ruta: '/cultos' },
   { id: 'checklist', nombre: 'Checklist del culto', descripcion: 'Antes, durante y después, por rol', fase: 1, modos: TODOS, roles: [], ruta: '/checklist' },
