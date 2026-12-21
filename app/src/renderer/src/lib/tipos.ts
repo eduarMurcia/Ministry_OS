@@ -46,6 +46,8 @@ export interface Persona {
   parentesco: string
   fechaNacimiento: string | null
   fechaBautismo: string | null
+  /** Para el aniversario de bodas. Opcional: las fichas viejas no lo tienen. */
+  fechaMatrimonio?: string | null
   notas: string
   /** Autorización de tratamiento de datos (Ley 1581 de 2012). */
   autorizaDatos: boolean
@@ -90,6 +92,8 @@ export interface ItemCulto {
   responsable: string
   /** Nombre del archivo de pista en el PC del salón, si aplica. */
   pista: string
+  /** Texto para proyectar en este paso (la lectura, los puntos del sermón…). Un párrafo por diapositiva. */
+  texto?: string
 }
 
 export const MOMENTOS = ['dia-antes', 'hora-antes', 'durante', 'despues'] as const

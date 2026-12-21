@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { actualizarCulto, borrar, marcarPaso, useCultos, useHimnos, useSermones } from '../lib/datos'
+import { actualizarCulto, borrar, marcarPaso, useAvisos, useCultos, useHimnos, useSermones } from '../lib/datos'
+import { cultoADiapositivas } from '../lib/diapositivas'
+import { avisosVigentes } from './Avisos'
 import { nuevoId } from '../lib/plantillas'
 import { useSesion } from '../lib/sesion'
 import {
@@ -8,9 +10,15 @@ import {
 } from '../lib/tipos'
 import { fechaLarga } from './Cultos'
 
+const nombreHimno = (h: { numero: number | null; titulo: string }) => `${h.numero ? `${h.numero}. ` : ''}${h.titulo}`
+
 export default function Culto() {
   const { id } = useParams()
-  const culto = useCultos().find((c) => c.id === id)
+  const cultos = useCultos()
+  const culto = cultos.find((c) => c.id === id)
+  const avisos = useAvisos()
+  const [conTexto, setConTexto] = useState<Record<string, boolean>>({})
+  const [mensaje, setMensaje] = useState('')
   const himnos = useHimnos()
   const sermones = useSermones()
   const { usuario } = useSesion()
@@ -64,11 +72,13 @@ export default function Culto() {
       {pestana === 'orden' && (
         <div className="formulario ancho">
           <label>Predica<input value={predica} disabled={!puedeEditar} onChange={(e) => setPredica(e.target.value)} /></label>
+          <datalist id="lista-himnos">{himnos.map((h) => <option key={h.id} value={nombreHimno(h)} />)}</datalist>
           <table className="tabla">
             <thead><tr><th>#</th><th>Tipo</th><th>Qué</th><th>Enlace</th><th>Responsable</th><th>Pista</th>{puedeEditar && <th />}</tr></thead>
             <tbody>
               {items.map((it, i) => (
-                <tr key={it.id} className="sin-hover">
+                <Fragment key={it.id}>
+                <tr className="sin-hover">
                   <td>{i + 1}</td>
                   <td>
                     <select value={it.tipo} disabled={!puedeEditar} onChange={(e) => cambiarItem(i, { tipo: e.target.value as TipoItem, referenciaId: null })}>
@@ -77,15 +87,21 @@ export default function Culto() {
                   </td>
                   <td><input value={it.titulo} disabled={!puedeEditar} onChange={(e) => cambiarItem(i, { titulo: e.target.value })} /></td>
                   <td>
-                    {it.tipo === 'himno' && (
-                      <select value={it.referenciaId ?? ''} disabled={!puedeEditar} onChange={(e) => {
-                        const h = himnos.find((x) => x.id === e.target.value)
-                        cambiarItem(i, { referenciaId: h?.id ?? null, titulo: h ? `${h.numero ? `${h.numero}. ` : ''}${h.titulo}` : it.titulo })
-                      }}>
-                        <option value="">Elegir himno</option>
-                        {himnos.map((h) => <option key={h.id} value={h.id}>{h.numero ? `${h.numero}. ` : ''}{h.titulo}</option>)}
-                      </select>
-                    )}
+                    {it.tipo === 'himno' && (() => {
+                      const elegido = himnos.find((x) => x.id === it.referenciaId)
+                      return (
+                        <>
+                          <input list="lista-himnos" disabled={!puedeEditar} placeholder="Número o título"
+                            defaultValue={elegido ? nombreHimno(elegido) : ''} key={it.referenciaId ?? 'nada'}
+                            onChange={(e) => {
+                              const h = himnos.find((x) => nombreHimno(x) === e.target.value)
+                              if (h) cambiarItem(i, { referenciaId: h.id, titulo: nombreHimno(h) })
+                            }} />
+                          {elegido && !elegido.estrofas.some((x) => x.trim()) && !elegido.coro.trim() && <small className="error">Sin letra en el himnario</small>}
+                          {!elegido && it.titulo && <small className="nota">No está en el himnario</small>}
+                        </>
+                      )
+                    })()}
                     {it.tipo === 'predicacion' && (
                       <select value={it.referenciaId ?? ''} disabled={!puedeEditar} onChange={(e) => cambiarItem(i, { referenciaId: e.target.value || null })}>
                         <option value="">Elegir sermón</option>
@@ -97,12 +113,27 @@ export default function Culto() {
                   <td><input value={it.pista} disabled={!puedeEditar} placeholder="archivo.mp3" onChange={(e) => cambiarItem(i, { pista: e.target.value })} /></td>
                   {puedeEditar && (
                     <td className="acciones">
+                      {it.tipo !== 'himno' && (
+                        <button className={conTexto[it.id] || it.texto ? '' : 'secundario'} title="Texto para proyectar"
+                          onClick={() => setConTexto({ ...conTexto, [it.id]: !conTexto[it.id] })}>Texto</button>
+                      )}
                       <button className="secundario" title="Subir" onClick={() => mover(i, -1)}>↑</button>
                       <button className="secundario" title="Bajar" onClick={() => mover(i, 1)}>↓</button>
                       <button className="secundario" title="Quitar" onClick={() => setItems(items.filter((_, j) => j !== i))}>✕</button>
                     </td>
                   )}
                 </tr>
+                {it.tipo !== 'himno' && (conTexto[it.id] || (!puedeEditar && it.texto)) && (
+                  <tr className="sin-hover fila-texto">
+                    <td />
+                    <td colSpan={puedeEditar ? 6 : 5}>
+                      <textarea rows={4} value={it.texto ?? ''} disabled={!puedeEditar}
+                        placeholder="Texto para proyectar en este paso (la lectura, los puntos…). Deje una línea en blanco entre diapositivas."
+                        onChange={(e) => cambiarItem(i, { texto: e.target.value })} />
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -111,11 +142,32 @@ export default function Culto() {
               <button className="secundario" onClick={() => setItems([...items, { id: nuevoId(), tipo: 'otro', titulo: '', referenciaId: null, responsable: '', pista: '' }])}>
                 Agregar paso
               </button>
+              <select value="" onChange={(e) => {
+                const otro = cultos.find((x) => x.id === e.target.value)
+                if (otro && confirm(`¿Reemplazar este orden por el del ${otro.fecha}? Se puede cambiar después antes de guardar.`)) {
+                  setItems(otro.items.map((x) => ({ ...x, id: nuevoId() })))
+                }
+              }}>
+                <option value="">Copiar el orden de…</option>
+                {cultos.filter((x) => x.id !== c.id && x.tipo === c.tipo && x.items.length).slice(-8).reverse().map((x) => (
+                  <option key={x.id} value={x.id}>{x.fecha}</option>
+                ))}
+              </select>
               <span className="espacio" />
               {sinGuardar && <span className="nota">Hay cambios sin guardar</span>}
               <button disabled={!sinGuardar} onClick={() => void actualizarCulto(c.id, { items, predica })}>Guardar orden</button>
             </div>
           )}
+          <div className="fila">
+            {window.pibb ? (
+              <button className="secundario" onClick={() => {
+                const diapositivas = cultoADiapositivas({ ...c, items }, himnos, avisosVigentes(avisos, c.fecha))
+                void window.pibb!.proyeccion.cargar({ titulo: `Culto del ${c.fecha}`, diapositivas })
+                setMensaje(`Se cargaron ${diapositivas.length} diapositivas en Proyección.`)
+              }}>Llevar el culto a Proyección</button>
+            ) : <span className="nota">En el PC del salón, "Llevar el culto a Proyección" carga todo este orden en la pantalla.</span>}
+            {mensaje && <span className="nota">{mensaje}</span>}
+          </div>
           {roles.includes('pastor') && (
             <p><button className="secundario peligro" onClick={() => { if (confirm('¿Borrar este culto?')) void borrar('cultos', c.id) }}>Borrar culto</button></p>
           )}
