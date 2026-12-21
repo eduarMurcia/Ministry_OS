@@ -1,0 +1,37 @@
+# Revisa cada cambio a la app: tipos de TypeScript y las reglas de Firestore en el emulador.
+# Las reglas son las que protegen tesorería, peticiones privadas e inscripciones: si una prueba falla, el PR no está listo.
+name: Pruebas
+
+on:
+  pull_request:
+    paths: ['app/**', '.github/workflows/pruebas.yml']
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/pruebas.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Instalar
+        run: npm ci
+      - name: Revisar tipos
+        run: npx tsc --noEmit -p tsconfig.json
+      - name: Reglas de Firestore en el emulador
+        run: npx -y firebase-tools@14 emulators:exec --only firestore --project demo-pibb "node pruebas/reglas.mjs"

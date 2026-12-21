@@ -1,4 +1,20 @@
 {
-  "firestore": { "rules": "firestore.rules" },
-  "hosting": { "public": "out/web", "ignore": ["firebase.json", "**/.*"] }
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "out/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
 }
