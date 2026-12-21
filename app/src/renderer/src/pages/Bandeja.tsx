@@ -12,8 +12,9 @@ export default function Bandeja() {
   const personas = usePersonas()
   const [archivos, setArchivos] = useState<ArchivoBandeja[]>([])
   const [vista, setVista] = useState<Vista>('imprimir')
-  const [config, setConfig] = useState<{ correo: string; carpeta: string; tieneClave: boolean } | null>(null)
+  const [config, setConfig] = useState<{ correo: string; etiqueta: string; direccion: string; carpeta: string; tieneClave: boolean } | null>(null)
   const [correo, setCorreo] = useState('')
+  const [etiqueta, setEtiqueta] = useState('imprimir')
   const [clave, setClave] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [ocupado, setOcupado] = useState<string | null>(null)
@@ -27,6 +28,7 @@ export default function Bandeja() {
     void puente.config().then((c) => {
       setConfig(c)
       setCorreo(c.correo)
+      setEtiqueta(c.etiqueta)
     })
     void recargar()
     const t = setInterval(() => void recargar(), 30_000)
@@ -38,7 +40,7 @@ export default function Bandeja() {
   async function guardarCorreo(e: FormEvent) {
     e.preventDefault()
     try {
-      setConfig(await puente!.configurar({ correo, clave: clave || undefined }))
+      setConfig(await puente!.configurar({ correo, etiqueta, clave: clave || undefined }))
       setClave('')
       setMensaje('Correo guardado.')
     } catch (err) {
@@ -78,6 +80,9 @@ export default function Bandeja() {
         </button>
       </div>
       {mensaje && <p className="nota">{mensaje}</p>}
+      {config?.tieneClave && (
+        <p className="tarjeta">Para imprimir algo, la gente envía el archivo a <strong>{config.direccion}</strong>{config.etiqueta ? '. Los demás correos de la cuenta no se tocan.' : '.'}</p>
+      )}
 
       {config && !config.tieneClave && (
         <form className="formulario tarjeta" onSubmit={guardarCorreo}>
@@ -86,6 +91,11 @@ export default function Bandeja() {
             Use una cuenta de Gmail solo para impresión, con la verificación en dos pasos activada y una contraseña de aplicación.
           </p>
           <label>Correo<input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required /></label>
+          <label>
+            Tomar solo los correos enviados a la dirección con
+            <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} placeholder="imprimir" />
+            <small className="nota">Con «imprimir», la gente envía a {correo ? correo.replace('@', `+${etiqueta || 'imprimir'}@`) : 'correo+imprimir@gmail.com'} y los demás correos de la cuenta no se tocan. Déjelo vacío solo si la cuenta es exclusiva para imprimir.</small>
+          </label>
           <label>Contraseña de aplicación<input type="password" value={clave} onChange={(e) => setClave(e.target.value)} required autoComplete="off" /></label>
           <div className="fila"><button type="submit">Guardar</button></div>
         </form>
@@ -141,6 +151,11 @@ export default function Bandeja() {
           <summary>Cambiar el correo de impresión</summary>
           <form className="formulario" onSubmit={guardarCorreo}>
             <label>Correo<input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required /></label>
+            <label>
+              Tomar solo los correos enviados a la dirección con
+              <input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} placeholder="imprimir" />
+              <small className="nota">Con «imprimir», la gente envía a {correo ? correo.replace('@', `+${etiqueta || 'imprimir'}@`) : 'correo+imprimir@gmail.com'} y los demás correos de la cuenta no se tocan. Déjelo vacío solo si la cuenta es exclusiva para imprimir.</small>
+            </label>
             <label>Nueva contraseña de aplicación<input type="password" value={clave} onChange={(e) => setClave(e.target.value)} autoComplete="off" /></label>
             <div className="fila"><button type="submit">Guardar</button></div>
           </form>

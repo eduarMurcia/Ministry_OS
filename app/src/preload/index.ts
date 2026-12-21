@@ -1,7 +1,9 @@
 // Puente seguro entre la interfaz y el proceso principal.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { ConfigLocal } from '../main/index'
-import type { ArchivoBandeja, ResultadoRevision } from '../main/bandeja'
+import type { ArchivoBandeja, ResultadoRevision, configPublica } from '../main/bandeja'
+
+type ConfigBandejaPublica = ReturnType<typeof configPublica>
 import type { EstadoSenales, Senal } from '../main/senales'
 
 function escuchar<T>(canal: string, fn: (dato: T) => void): () => void {
@@ -25,9 +27,9 @@ const pibb = {
   },
 
   bandeja: {
-    config: (): Promise<{ correo: string; servidor: string; carpeta: string; tieneClave: boolean }> =>
-      ipcRenderer.invoke('bandeja:config'),
-    configurar: (datos: { correo: string; clave?: string }) => ipcRenderer.invoke('bandeja:configurar', datos),
+    config: (): Promise<ConfigBandejaPublica> => ipcRenderer.invoke('bandeja:config'),
+    configurar: (datos: { correo: string; etiqueta?: string; clave?: string }): Promise<ConfigBandejaPublica> =>
+      ipcRenderer.invoke('bandeja:configurar', datos),
     revisar: (permitidos: string[]): Promise<ResultadoRevision> => ipcRenderer.invoke('bandeja:revisar', permitidos),
     listar: (): Promise<ArchivoBandeja[]> => ipcRenderer.invoke('bandeja:listar'),
     imprimir: (id: string): Promise<void> => ipcRenderer.invoke('bandeja:imprimir', id),

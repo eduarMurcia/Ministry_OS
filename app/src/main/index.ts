@@ -124,7 +124,7 @@ ipcMain.handle('senales:confirmar', (_e, id: string) => {
 })
 
 ipcMain.handle('bandeja:config', () => bandeja.configPublica())
-ipcMain.handle('bandeja:configurar', (_e, datos: { correo: string; clave?: string }) => bandeja.configurar(datos))
+ipcMain.handle('bandeja:configurar', (_e, datos: { correo: string; etiqueta?: string; clave?: string }) => bandeja.configurar(datos))
 ipcMain.handle('bandeja:revisar', (_e, permitidos: string[]) => bandeja.revisar(Array.isArray(permitidos) ? permitidos.map(String) : []))
 ipcMain.handle('bandeja:listar', () => bandeja.listar())
 ipcMain.handle('bandeja:imprimir', (_e, id: string) => bandeja.imprimir(String(id)))

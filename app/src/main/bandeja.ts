@@ -31,6 +31,8 @@ export interface ArchivoBandeja {
 
 interface ConfigBandeja {
   correo: string
+  /** Solo se toman los correos enviados a correo+etiqueta@… (por ejemplo +imprimir). Vacío = todos. */
+  etiqueta: string
   claveCifrada: string | null
   servidor: string
   carpeta: string
@@ -50,6 +52,7 @@ const rutaConfig = () => join(app.getPath('userData'), 'bandeja.json')
 function leerConfig(): ConfigBandeja {
   const base: ConfigBandeja = {
     correo: '',
+    etiqueta: 'imprimir',
     claveCifrada: null,
     servidor: 'imap.gmail.com',
     carpeta: join(app.getPath('documents'), 'PIBB', 'Impresión'),
@@ -68,14 +71,33 @@ function guardarConfig(c: ConfigBandeja): void {
   writeFileSync(rutaConfig(), JSON.stringify(c, null, 2))
 }
 
+/** Dirección que la gente usa para mandar a imprimir: correo+etiqueta@dominio. */
+export function direccionImpresion(c: Pick<ConfigBandeja, 'correo' | 'etiqueta'>): string {
+  if (!c.correo || !c.etiqueta || !c.correo.includes('@')) return c.correo
+  const [usuario, dominio] = c.correo.split('@')
+  return `${usuario}+${c.etiqueta}@${dominio}`
+}
+
 /** Lo que la interfaz puede ver de la configuración: nunca la contraseña. */
 export function configPublica() {
   const c = leerConfig()
-  return { correo: c.correo, servidor: c.servidor, carpeta: c.carpeta, tieneClave: Boolean(c.claveCifrada) }
+  return {
+    correo: c.correo,
+    etiqueta: c.etiqueta,
+    direccion: direccionImpresion(c),
+    servidor: c.servidor,
+    carpeta: c.carpeta,
+    tieneClave: Boolean(c.claveCifrada)
+  }
 }
 
-export function configurar(datos: { correo: string; clave?: string; carpeta?: string }): ReturnType<typeof configPublica> {
+export function configurar(datos: { correo: string; etiqueta?: string; clave?: string; carpeta?: string }): ReturnType<typeof configPublica> {
   const c = leerConfig()
+  if (datos.etiqueta !== undefined) {
+    const etiqueta = datos.etiqueta.trim().toLowerCase()
+    if (etiqueta && !/^[a-z0-9._-]{1,30}$/.test(etiqueta)) throw new Error('La etiqueta solo puede tener letras, números, punto, guion o guion bajo.')
+    c.etiqueta = etiqueta
+  }
   if (datos.correo !== c.correo) {
     c.ultimoUid = 0
     c.uidValidity = null
@@ -167,9 +189,16 @@ export async function revisar(permitidos: string[]): Promise<ResultadoRevision> 
         c.ultimoUid = 0
       }
       // La primera vez solo se miran los correos de los últimos 7 días.
-      const rango = c.ultimoUid > 0
+      const rango: Record<string, unknown> = c.ultimoUid > 0
         ? { uid: `${c.ultimoUid + 1}:*` }
         : { since: new Date(Date.now() - 7 * 24 * 3600 * 1000) }
+      // Si la cuenta recibe otros correos, solo se toman los enviados a la dirección +etiqueta.
+      // En Gmail "deliveredto:" cubre Para, CC y CCO; en otros servidores se busca en Para.
+      if (c.etiqueta) {
+        const direccion = direccionImpresion(c)
+        if (/gmail\.com$/i.test(c.servidor)) rango.gmraw = `deliveredto:${direccion}`
+        else rango.to = direccion
+      }
       const uids = (await cliente.search(rango, { uid: true })) || []
       for (const uid of uids.filter((u) => u > c.ultimoUid).sort((a, b) => a - b)) {
         const msg = await cliente.fetchOne(String(uid), { source: true }, { uid: true })

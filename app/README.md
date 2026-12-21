@@ -52,7 +52,8 @@ Requisitos: Node.js 24 LTS (Firebase pide Node 24.12 o más nuevo para sus herra
 1. Crear una cuenta de Gmail solo para impresión y activar la verificación en dos pasos.
 2. En esa cuenta, crear una contraseña de aplicación (Cuenta de Google > Seguridad > Contraseñas de aplicaciones).
 3. En la app: Bandeja de impresión > escribir el correo y la contraseña de aplicación. La contraseña se guarda cifrada en el PC.
-4. Opcional pero recomendado:
+4. Si la cuenta recibe otros correos, dejar la etiqueta `imprimir`: la gente envía a `cuenta+imprimir@gmail.com`, Gmail lo entrega en la misma bandeja y la app solo toma esos correos. Los demás no se descargan ni se marcan como leídos.
+5. Opcional pero recomendado:
    - [LibreOffice](https://www.libreoffice.org) para convertir Word, Excel y PowerPoint a PDF antes de imprimir.
    - [SumatraPDF](https://www.sumatrapdfreader.org) para imprimir PDF directo, con el número de copias. Sin él, se usa el programa que Windows tenga para cada archivo, una vez por copia.
 
