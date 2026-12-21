@@ -5,7 +5,19 @@ directories:
 files:
   - out/**/*
 win:
-  target: nsis
+  target:
+    - nsis
+  artifactName: PIBB-Central-Setup-${version}.${ext}
 nsis:
-  oneClick: false
-  allowToChangeInstallationDirectory: true
+  # Instalación por usuario, sin pedir permisos de administrador: así la app se actualiza sola sin preguntas.
+  oneClick: true
+  perMachine: false
+  differentialPackage: true
+  createDesktopShortcut: always
+  shortcutName: PIBB Central
+# Las versiones se publican como Releases de GitHub; la app instalada las busca allí.
+publish:
+  provider: github
+  owner: eduarMurcia
+  repo: Ministry_OS
+  releaseType: release

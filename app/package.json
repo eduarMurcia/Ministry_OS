@@ -1,6 +1,6 @@
 {
   "name": "pibb-central",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "App principal de la Primera Iglesia Bíblica Bautista de Montenegro: modos Oficina y Salón",
   "main": "out/main/index.js",
@@ -12,9 +12,10 @@
     "dev:web": "vite --config vite.web.config.ts",
     "build:web": "vite build --config vite.web.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "package:win": "electron-vite build && electron-builder --win"
+    "package:win": "electron-vite build && electron-builder --win --publish never"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "firebase": "^13.5.1",
     "imapflow": "^2.15.1",
     "mailparser": "^3.15.6",

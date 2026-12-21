@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as bandeja from './bandeja'
+import { buscar as buscarActualizacion, estadoActualizacion, iniciarActualizaciones, instalarYReiniciar } from './actualizaciones'
 import { confirmarSenal, estadoSenales, iniciarSenales, detenerSenales, type NombresCanales } from './senales'
 
 export type Modo = 'oficina' | 'salon'
@@ -141,8 +142,14 @@ ipcMain.handle('bandeja:aprobar', (_e, id: string) => bandeja.cambiarEstado(Stri
 ipcMain.handle('bandeja:descartar', (_e, id: string) => bandeja.cambiarEstado(String(id), 'descartado'))
 ipcMain.handle('bandeja:copias', (_e, id: string, copias: number) => bandeja.cambiarCopias(String(id), Number(copias)))
 
+ipcMain.handle('app:version', () => app.getVersion())
+ipcMain.handle('actualizacion:estado', () => estadoActualizacion())
+ipcMain.handle('actualizacion:buscar', () => buscarActualizacion())
+ipcMain.handle('actualizacion:instalar', () => instalarYReiniciar())
+
 app.whenReady().then(() => {
   crearVentana()
+  iniciarActualizaciones((e) => aTodas('actualizacion:estado', e))
   aplicarSenales(leerConfig())
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) crearVentana()

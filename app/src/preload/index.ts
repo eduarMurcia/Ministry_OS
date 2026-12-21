@@ -5,6 +5,7 @@ import type { ArchivoBandeja, ResultadoRevision, configPublica } from '../main/b
 
 type ConfigBandejaPublica = ReturnType<typeof configPublica>
 import type { EstadoSenales, Senal } from '../main/senales'
+import type { EstadoActualizacion } from '../main/actualizaciones'
 
 function escuchar<T>(canal: string, fn: (dato: T) => void): () => void {
   const manejador = (_e: IpcRendererEvent, dato: T) => fn(dato)
@@ -14,6 +15,13 @@ function escuchar<T>(canal: string, fn: (dato: T) => void): () => void {
 
 const pibb = {
   esEscritorio: true as const,
+  version: (): Promise<string> => ipcRenderer.invoke('app:version'),
+  actualizacion: {
+    estado: (): Promise<EstadoActualizacion> => ipcRenderer.invoke('actualizacion:estado'),
+    buscar: (): Promise<void> => ipcRenderer.invoke('actualizacion:buscar'),
+    instalar: (): Promise<void> => ipcRenderer.invoke('actualizacion:instalar'),
+    alCambiar: (fn: (e: EstadoActualizacion) => void) => escuchar('actualizacion:estado', fn)
+  },
   leerConfig: (): Promise<ConfigLocal> => ipcRenderer.invoke('config:leer'),
   guardarConfig: (cambios: Partial<ConfigLocal>): Promise<ConfigLocal> =>
     ipcRenderer.invoke('config:guardar', cambios),

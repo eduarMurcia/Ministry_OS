@@ -192,4 +192,7 @@ td.egreso, .egreso { color: #b3261e; }
   .hoja { box-shadow: none; margin: 0; width: auto; min-height: 27.9cm; page-break-after: always; }
   .recibo { min-height: auto; }
 }
+
+/* Actualización automática */
+.aviso-actualizacion { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 1.2rem; background: #e7f3ea; border-bottom: 1px solid #b9dcc3; }
 .diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }

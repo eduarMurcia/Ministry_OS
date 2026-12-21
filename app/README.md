@@ -81,13 +81,15 @@ Los archivos quedan en `Documentos\PIBB\Impresión\` en las carpetas Para imprim
 
 El celular del frente puede abrir su propio QR para ver las señales y sentir la vibración.
 
-## Instalador para Windows
+## Instalador para Windows y actualización automática
 
-```
-npm run package:win
-```
+La app se instala una sola vez con `PIBB-Central-Setup-X.Y.Z.exe` (instalación por usuario, sin permisos de administrador). Como la app no está firmada, Windows muestra "editor desconocido" la primera vez: Más información > Ejecutar de todas formas.
 
-Deja el instalador en `dist/`. En cada PC: instalar, entrar, elegir Oficina o Salón y, en Configuración, marcar "Abrir la app al iniciar Windows" y "Pantalla completa".
+Después se actualiza sola: al abrir, y cada 6 horas, revisa los Releases de GitHub de este repositorio, baja solo lo que cambió y muestra "Reiniciar y actualizar". Si no se reinicia, la versión nueva se instala al cerrar la app. En Configuración se ve la versión y hay un botón "Buscar actualización". La copia que viene del zip no se actualiza sola.
+
+Publicar una versión: suba `version` en `app/package.json` y una el cambio a `main`. El flujo `.github/workflows/publicar-escritorio.yml` arma el instalador en Windows y crea el Release `vX.Y.Z`. Si esa versión ya existe, no hace nada. Necesita una sola vez las 4 variables `VITE_FIREBASE_*` en Settings > Secrets and variables > Actions > Variables.
+
+Armar el instalador a mano en un PC con Windows (con `app/.env`): `npm run package:win`. Queda en `dist/`.
 
 ## Versión web para el celular y formularios del QR
 
