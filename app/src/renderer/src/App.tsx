@@ -47,6 +47,7 @@ const Eventos = lazy(() => import('./pages/Eventos'))
 const FormularioEvento = lazy(() => import('./pages/FormularioEvento'))
 const Inventario = lazy(() => import('./pages/Inventario'))
 const Respaldo = lazy(() => import('./pages/Respaldo'))
+const Cumpleanos = lazy(() => import('./pages/Cumpleanos'))
 
 export default function App() {
   const ubicacion = useLocation()
@@ -152,6 +153,7 @@ export default function App() {
         <Route path="/eventos" element={<Eventos />} />
         <Route path="/inventario" element={<Inventario />} />
         <Route path="/respaldo" element={<Respaldo />} />
+        <Route path="/cumpleanos" element={<Cumpleanos />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>

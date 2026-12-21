@@ -4,6 +4,8 @@ import { modulosVisibles } from '../lib/modulos'
 import { avisosVigentes } from './Avisos'
 import { useSesion } from '../lib/sesion'
 import type { Modo } from '../lib/tipos'
+import { tieneRol } from '../lib/roles'
+import FechasDeLaSemana from '../components/FechasDeLaSemana'
 
 export default function Inicio({ modo }: { modo: Modo }) {
   const { usuario } = useSesion()
@@ -20,6 +22,7 @@ export default function Inicio({ modo }: { modo: Modo }) {
           {avisos.map((a) => <p key={a.id}><strong>{a.titulo}</strong> {a.texto}</p>)}
         </div>
       )}
+      {tieneRol(usuario, 'secretaria', 'bienvenida', 'oracion') && <FechasDeLaSemana />}
       <div className="mosaico">
         {listos.map((m) => (
           <Link key={m.id} to={m.ruta!} className="baldosa">

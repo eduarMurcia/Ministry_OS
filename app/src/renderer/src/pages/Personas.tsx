@@ -136,6 +136,7 @@ export default function Personas() {
         <div className="fila">
           <label>Fecha de nacimiento<input type="date" value={editando.fechaNacimiento ?? ''} onChange={(e) => campo('fechaNacimiento', e.target.value || null)} /></label>
           <label>Fecha de bautismo<input type="date" value={editando.fechaBautismo ?? ''} onChange={(e) => campo('fechaBautismo', e.target.value || null)} /></label>
+          <label>Fecha de matrimonio<input type="date" value={editando.fechaMatrimonio ?? ''} onChange={(e) => campo('fechaMatrimonio', e.target.value || null)} /></label>
         </div>
         <label>Notas<textarea value={editando.notas} onChange={(e) => campo('notas', e.target.value)} rows={3} /></label>
         <label className="casilla">

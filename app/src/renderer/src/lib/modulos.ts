@@ -29,6 +29,7 @@ export const MODULOS: Modulo[] = [
   { id: 'sermones', nombre: 'Sermones', descripcion: 'Biblioteca de sermones', fase: 1, modos: PC, roles: [], ruta: '/sermones' },
   { id: 'avisos', nombre: 'Avisos', descripcion: 'Anuncios para pantalla y boletín', fase: 1, modos: PC, roles: ['secretaria', 'proyeccion'], ruta: '/avisos' },
   { id: 'archivos', nombre: 'Archivos', descripcion: 'Documentos de la iglesia', fase: 1, modos: PC, roles: ['secretaria'], ruta: '/archivos' },
+  { id: 'cumpleanos', nombre: 'Cumpleaños y aniversarios', descripcion: 'Los de la semana, con el saludo por WhatsApp listo', fase: 2, modos: TODOS, roles: ['secretaria', 'bienvenida', 'oracion'], ruta: '/cumpleanos' },
   { id: 'grupos', nombre: 'Grupos y ministerios', descripcion: 'Células, jóvenes, damas, alabanza', fase: 2, modos: TODOS, roles: [], ruta: '/grupos' },
   { id: 'voluntarios', nombre: 'Voluntarios y turnos', descripcion: 'Equipos de servicio y turnos', fase: 2, modos: TODOS, roles: [], ruta: '/turnos' },
   { id: 'informes', nombre: 'Informes', descripcion: 'Crecimiento, asistencia y ofrendas', fase: 3, modos: PC, roles: ['secretaria', 'tesoreria'], ruta: '/informes' },
