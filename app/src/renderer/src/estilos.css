@@ -195,3 +195,4 @@ td.egreso, .egreso { color: #b3261e; }
 
 /* Actualización automática */
 .aviso-actualizacion { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 1.2rem; background: #e7f3ea; border-bottom: 1px solid #b9dcc3; }
+.diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
