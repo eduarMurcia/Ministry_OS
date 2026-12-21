@@ -13,6 +13,16 @@ const config = {
 
 export const firebaseConfigurado = Boolean(config.apiKey && config.projectId)
 
+/**
+ * Para revisar con qué configuración se armó esta versión (sale en la pantalla de ingreso).
+ * La clave de la API web no es secreta (va dentro de la página publicada); se muestran solo sus últimos 4 caracteres
+ * y si tiene caracteres raros (comillas, espacios), que es lo que pasa cuando .env quedó mal escrito.
+ */
+export const configFirebase = {
+  projectId: String(config.projectId ?? ''),
+  finClave: String(config.apiKey ?? '').slice(-4) + (/^AIza[0-9A-Za-z_-]{35}$/.test(String(config.apiKey ?? '')) ? '' : ' (formato raro)')
+}
+
 const app = initializeApp(firebaseConfigurado ? config : { apiKey: 'sin-configurar', projectId: 'sin-configurar' })
 
 export const auth = getAuth(app)

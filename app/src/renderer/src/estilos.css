@@ -260,3 +260,4 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .plan-cumpleanos { border-color: #e0a0c0 !important; }
 .plan-impreso .plan-año.impreso { grid-template-columns: repeat(3, 1fr); gap: 0.4cm; font-size: 9pt; }
 .plan-impreso h2 { font-size: 11pt; }
+.diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }

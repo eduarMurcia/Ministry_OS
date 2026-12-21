@@ -12,7 +12,8 @@
     "dev:web": "vite --config vite.web.config.ts",
     "build:web": "vite build --config vite.web.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "package:win": "electron-vite build && electron-builder --win --publish never"
+    "package:win": "electron-vite build && electron-builder --win --publish never",
+    "test:reglas": "firebase emulators:exec --only firestore --project demo-pibb \"node pruebas/reglas.mjs\""
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -26,6 +27,7 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/mailparser": "^3.9.0",
     "@types/node": "^22.0.0",
     "@types/qrcode": "^1.5.6",
