@@ -246,5 +246,14 @@ service cloud.firestore {
       allow create, update: if tieneRol(['secretaria']);
       allow delete: if esPastor();
     }
+
+    // Plan del año: lo ve todo el equipo (usuarios activos); lo llevan secretaría y el pastor.
+    match /plan/{id} {
+      allow read: if activo();
+      allow create, update: if tieneRol(['secretaria'])
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 120
+        && request.resource.data.fecha is string && request.resource.data.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow delete: if tieneRol(['secretaria']);
+    }
   }
 }

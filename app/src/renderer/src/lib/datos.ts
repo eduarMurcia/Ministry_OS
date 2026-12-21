@@ -7,7 +7,7 @@ import {
 import { db } from './firebase'
 import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
 import type {
-  Acta, Bien, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Evento, Inscripcion, Movimiento,
+  Acta, Bien, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Evento, FechaPlan, Inscripcion, Movimiento,
   Archivo, Asistencia, Aviso, Culto, Familia, Grupo, Himno, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
 } from './tipos'
 
@@ -372,3 +372,6 @@ export async function borrarInscripcion(eventoId: string, ins: Inscripcion): Pro
 export async function marcarInscripcion(eventoId: string, id: string, cambios: Partial<Pick<Inscripcion, 'pagado' | 'asistio'>>): Promise<void> {
   await updateDoc(doc(db, 'eventos', eventoId, 'inscripciones', id), cambios)
 }
+// ---------- Planeador del año ----------
+
+export const usePlan = () => useColeccion<FechaPlan>('plan', 'fecha')
