@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
-import { crearFichaUsuario } from '../lib/datos'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth'
+import { registro } from '../lib/sesion'
 import { auth } from '../lib/firebase'
 
 export default function Ingresar() {
@@ -17,8 +17,10 @@ export default function Ingresar() {
     setEnviando(true)
     try {
       if (nueva) {
+        // La ficha en usuarios/{uid} la crea la sesión al detectar la cuenta nueva.
+        registro.nombre = nombre.trim()
         const { user } = await createUserWithEmailAndPassword(auth, correo.trim(), clave)
-        await crearFichaUsuario(user.uid, nombre.trim())
+        await updateProfile(user, { displayName: nombre.trim() }).catch(() => undefined)
       } else {
         await signInWithEmailAndPassword(auth, correo.trim(), clave)
       }
