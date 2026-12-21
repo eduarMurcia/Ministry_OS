@@ -43,13 +43,13 @@ export const MODULOS: Modulo[] = [
   { id: 'modo-culto', nombre: 'Modo culto', descripcion: 'El culto paso a paso', fase: 1, modos: ['salon'], roles: ['proyeccion', 'sonido'], ruta: '/modo-culto' },
   { id: 'senales', nombre: 'Señales de sonido', descripcion: 'Lo que pide la persona de atrás', fase: 1, modos: ['salon'], roles: ['sonido'], ruta: '/senales' },
   { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Conteo por culto y lista por grupo', fase: 2, modos: TODOS, roles: ['bienvenida', 'secretaria'], ruta: '/asistencia' },
-  { id: 'proyeccion', nombre: 'Proyección', descripcion: 'FreeShow controlado desde la app', fase: 4, modos: ['salon'], roles: ['proyeccion'] },
-  { id: 'pistas', nombre: 'Pistas', descripcion: 'Reproductor de pistas del culto', fase: 4, modos: ['salon'], roles: ['sonido'] },
+  { id: 'proyeccion', nombre: 'Proyección', descripcion: 'Himnos, textos y avisos en el proyector, o con FreeShow', fase: 4, modos: ['salon'], roles: ['proyeccion'], ruta: '/proyeccion' },
+  { id: 'pistas', nombre: 'Pistas', descripcion: 'Reproductor de pistas del culto', fase: 4, modos: ['salon'], roles: ['sonido', 'proyeccion'], ruta: '/pistas' },
   // Celular
   { id: 'senales-atras', nombre: 'Señales desde atrás', descripcion: 'Se abre con el QR pegado atrás, en el wifi del templo', fase: 1, modos: ['celular'], roles: ['sonido'], ruta: '/senales-atras' },
   { id: 'qr', nombre: 'Bienvenida y oración por QR', descripcion: 'Personas nuevas del formulario y códigos QR', fase: 2, modos: ['celular', 'oficina'], roles: ['bienvenida', 'oracion'], ruta: '/bienvenida' },
   { id: 'seguimiento', nombre: 'Seguimiento y cuidado', descripcion: 'Seguimientos y peticiones de oración', fase: 2, modos: TODOS, roles: ['bienvenida', 'oracion'], ruta: '/seguimientos' },
-  { id: 'control', nombre: 'Control remoto', descripcion: 'Manejar la pantalla desde el celular', fase: 4, modos: ['celular'], roles: ['proyeccion'] }
+  { id: 'control', nombre: 'Control remoto', descripcion: 'Pasar diapositivas y pistas desde el celular', fase: 4, modos: ['celular', 'salon'], roles: ['proyeccion', 'sonido'], ruta: '/control-remoto' }
 ]
 
 export function modulosVisibles(modo: Modo, roles: Rol[]): Modulo[] {

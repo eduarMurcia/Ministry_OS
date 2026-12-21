@@ -195,3 +195,35 @@ td.egreso, .egreso { color: #b3261e; }
 
 /* Actualización automática */
 .aviso-actualizacion { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 1.2rem; background: #e7f3ea; border-bottom: 1px solid #b9dcc3; }
+/* ---------- Fase 4: salón ---------- */
+body.en-pantalla { margin: 0; background: #000; overflow: hidden; }
+.pantalla { position: fixed; inset: 0; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; cursor: none; user-select: none; }
+.pantalla-texto { white-space: pre-line; text-align: center; font-family: system-ui, 'Segoe UI', sans-serif; font-weight: 700; line-height: 1.25; max-width: 92vw; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.pantalla-logo { font-size: 6vh; font-weight: 700; text-align: center; padding: 0 8vw; color: #dfe6ee; }
+.proyeccion .mesa { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; align-items: start; }
+.fuentes { display: flex; flex-direction: column; gap: 0.5rem; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; }
+.fuentes h2 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }
+.fuentes textarea { width: 100%; }
+button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--acento); cursor: pointer; text-align: left; font-size: 1rem; }
+.vista-previa {
+  aspect-ratio: 16 / 9; background: #000; color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  text-align: center; white-space: pre-line; font-size: 1.4rem; font-weight: 600; padding: 1.5rem; overflow: hidden;
+}
+.diapositivas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+.diapositiva {
+  display: flex; flex-direction: column; gap: 0.3rem; text-align: left; background: #1d2228; color: #eef; border: 3px solid transparent;
+  border-radius: 10px; padding: 0.6rem; min-height: 6rem; white-space: pre-line; font-size: 0.85rem; cursor: pointer;
+}
+.diapositiva small { color: #9aa4ae; }
+.diapositiva.activa { border-color: #f0b429; }
+.diapositiva span { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.reproductor-grande { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.reproductor-grande input[type=range] { width: 100%; }
+.tabla tr.fila-activa { background: #e7effa; font-weight: 600; }
+.barra-pista {
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 0.8rem; align-items: center; padding: 0.5rem 1rem;
+  background: #1d2733; color: #fff; z-index: 50;
+}
+.barra-pista button { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.barra-pista .nota { color: #c7d0da; }
+@media (max-width: 900px) { .proyeccion .mesa { grid-template-columns: 1fr; } }

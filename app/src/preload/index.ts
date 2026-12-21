@@ -4,8 +4,11 @@ import type { ConfigLocal } from '../main/index'
 import type { ArchivoBandeja, ResultadoRevision, configPublica } from '../main/bandeja'
 
 type ConfigBandejaPublica = ReturnType<typeof configPublica>
-import type { EstadoSenales, Senal } from '../main/senales'
 import type { EstadoActualizacion } from '../main/actualizaciones'
+import type { EstadoSenales, OrdenControl, Senal } from '../main/senales'
+import type { Diapositiva, EstadoProyeccion, ModoPantalla } from '../main/proyeccion'
+import type { RespuestaFreeShow } from '../main/freeshow'
+import type { EstadoPistas, Pista } from '../main/pistas'
 
 function escuchar<T>(canal: string, fn: (dato: T) => void): () => void {
   const manejador = (_e: IpcRendererEvent, dato: T) => fn(dato)
@@ -45,6 +48,37 @@ const pibb = {
     aprobar: (id: string): Promise<void> => ipcRenderer.invoke('bandeja:aprobar', id),
     descartar: (id: string): Promise<void> => ipcRenderer.invoke('bandeja:descartar', id),
     copias: (id: string, copias: number): Promise<void> => ipcRenderer.invoke('bandeja:copias', id, copias)
+  },
+
+  proyeccion: {
+    estado: (): Promise<EstadoProyeccion> => ipcRenderer.invoke('proyeccion:estado'),
+    cargar: (datos: { titulo: string; diapositivas: Diapositiva[]; indice?: number }): Promise<EstadoProyeccion> =>
+      ipcRenderer.invoke('proyeccion:cargar', datos),
+    ir: (indice: number): Promise<EstadoProyeccion> => ipcRenderer.invoke('proyeccion:ir', indice),
+    siguiente: (): Promise<void> => ipcRenderer.invoke('proyeccion:siguiente'),
+    anterior: (): Promise<void> => ipcRenderer.invoke('proyeccion:anterior'),
+    modo: (m: ModoPantalla): Promise<EstadoProyeccion> => ipcRenderer.invoke('proyeccion:modo', m),
+    logo: (texto: string): Promise<EstadoProyeccion> => ipcRenderer.invoke('proyeccion:logo', texto),
+    abrir: (): Promise<EstadoProyeccion> => ipcRenderer.invoke('proyeccion:abrir'),
+    cerrar: (): Promise<void> => ipcRenderer.invoke('proyeccion:cerrar'),
+    alCambiar: (fn: (e: EstadoProyeccion) => void) => escuchar('proyeccion:estado', fn)
+  },
+
+  freeshow: {
+    probar: (): Promise<RespuestaFreeShow> => ipcRenderer.invoke('freeshow:probar'),
+    enviar: (accion: string, datos: Record<string, unknown> = {}): Promise<RespuestaFreeShow> => ipcRenderer.invoke('freeshow:enviar', accion, datos)
+  },
+
+  pistas: {
+    listar: (): Promise<Pista[]> => ipcRenderer.invoke('pistas:listar'),
+    carpeta: (): Promise<string> => ipcRenderer.invoke('pistas:carpeta'),
+    abrirCarpeta: (): Promise<string> => ipcRenderer.invoke('pistas:abrirCarpeta'),
+    informar: (e: EstadoPistas): Promise<void> => ipcRenderer.invoke('pistas:estado', e)
+  },
+
+  control: {
+    alOrden: (fn: (o: OrdenControl) => void) => escuchar('control:orden', fn),
+    paso: (texto: string): Promise<void> => ipcRenderer.invoke('control:paso', texto)
   }
 }
 

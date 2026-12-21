@@ -1,6 +1,8 @@
 // Señales de sonido: un servidor pequeño en la red local del templo.
 // El celular de atrás abre http://IP:PUERTO/senales?t=CLAVE y manda botones;
 // el PC del salón los muestra en grande y responde "Entendido".
+// El mismo servidor sirve el control remoto (/control?t=CLAVE_CONTROL), con su propia clave,
+// para que el QR de señales pegado atrás no sirva para mover la proyección ni las pistas.
 import { createServer, type Server } from 'node:http'
 import { networkInterfaces } from 'node:os'
 import { WebSocketServer, WebSocket } from 'ws'
@@ -14,16 +16,26 @@ export type Senal =
   | { id: string; tipo: 'acople'; en: number }
   | { id: string; tipo: 'bien'; en: number }
 
+export const ORDENES_CONTROL = [
+  'siguiente', 'anterior', 'negro', 'logo', 'mostrar', 'paso-siguiente', 'paso-anterior',
+  'pista-tocar', 'pista-pausa', 'pista-detener', 'pista-desvanecer', 'pista-paso'
+] as const
+export type OrdenControl = (typeof ORDENES_CONTROL)[number]
+
 export interface EstadoSenales {
   activo: boolean
   direccion: string | null
+  /** Dirección del control remoto (proyección y pistas). */
+  control: string | null
   clientes: number
   error: string | null
 }
 
 let servidor: Server | null = null
 let wss: WebSocketServer | null = null
-let estado: EstadoSenales = { activo: false, direccion: null, clientes: 0, error: null }
+const controles = new WeakSet<WebSocket>()
+let ultimoEstadoControl = '{}' 
+let estado: EstadoSenales = { activo: false, direccion: null, control: null, clientes: 0, error: null }
 
 export function ipLocal(): string | null {
   for (const lista of Object.values(networkInterfaces())) {
@@ -68,20 +80,38 @@ function leerConfirmacion(texto: string): string | null {
 
 function difundir(mensaje: object): void {
   const texto = JSON.stringify(mensaje)
-  for (const c of wss?.clients ?? []) if (c.readyState === WebSocket.OPEN) c.send(texto)
+  for (const c of wss?.clients ?? []) if (c.readyState === WebSocket.OPEN && !controles.has(c)) c.send(texto)
+}
+
+/** Lo que muestran los celulares de control: qué se proyecta y qué pista suena. */
+export function difundirEstadoControl(estado: object): void {
+  ultimoEstadoControl = JSON.stringify({ tipo: 'estado', ...estado })
+  for (const c of wss?.clients ?? []) if (c.readyState === WebSocket.OPEN && controles.has(c)) c.send(ultimoEstadoControl)
+}
+
+function leerOrden(texto: string): OrdenControl | null {
+  try {
+    const d = JSON.parse(texto)
+    return d.tipo === 'control' && ORDENES_CONTROL.includes(d.orden) ? d.orden : null
+  } catch {
+    return null
+  }
 }
 
 export function iniciarSenales(opciones: {
   puerto: number
   clave: string
+  /** Clave del control remoto; distinta de la de señales. */
+  claveControl: string
   canales: NombresCanales
   alRecibir: (s: Senal) => void
+  alControl: (orden: OrdenControl) => void
   /** El celular del frente tocó Entendido. */
   alConfirmar: (id: string) => void
   alCambiarEstado: (e: EstadoSenales) => void
 }): void {
   detenerSenales()
-  const { puerto, clave, canales, alRecibir, alConfirmar, alCambiarEstado } = opciones
+  const { puerto, clave, claveControl, canales, alRecibir, alControl, alConfirmar, alCambiarEstado } = opciones
   const avisar = (cambios: Partial<EstadoSenales>) => {
     estado = { ...estado, ...cambios }
     alCambiarEstado(estado)
@@ -99,6 +129,11 @@ export function iniciarSenales(opciones: {
       res.end(paginaFrente(canales))
       return
     }
+    if (url.pathname === '/control' && claveControl && url.searchParams.get('t') === claveControl) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+      res.end(paginaControl())
+      return
+    }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
     res.end('No encontrado')
   })
@@ -106,15 +141,29 @@ export function iniciarSenales(opciones: {
   wss = new WebSocketServer({ noServer: true, maxPayload: 1024 })
   servidor.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url ?? '/', 'http://local')
-    if (url.pathname !== '/ws' || url.searchParams.get('t') !== clave) {
+    const t = url.searchParams.get('t')
+    const esControl = !!claveControl && t === claveControl
+    if (url.pathname !== '/ws' || (t !== clave && !esControl)) {
       socket.destroy()
       return
     }
-    wss!.handleUpgrade(req, socket, head, (ws) => wss!.emit('connection', ws))
+    wss!.handleUpgrade(req, socket, head, (ws) => {
+      if (esControl) controles.add(ws)
+      wss!.emit('connection', ws)
+    })
   })
 
   wss.on('connection', (ws) => {
     avisar({ clientes: wss!.clients.size })
+    if (controles.has(ws)) {
+      ws.send(ultimoEstadoControl)
+      ws.on('message', (datos) => {
+        const orden = leerOrden(datos.toString())
+        if (orden) alControl(orden)
+      })
+      ws.on('close', () => avisar({ clientes: wss?.clients.size ?? 0 }))
+      return
+    }
     ws.on('message', (datos) => {
       const texto = datos.toString()
       const confirmacion = leerConfirmacion(texto)
@@ -136,7 +185,11 @@ export function iniciarSenales(opciones: {
   servidor.on('error', (e) => avisar({ activo: false, error: e.message }))
   servidor.listen(puerto, '0.0.0.0', () => {
     const ip = ipLocal()
-    avisar({ activo: true, error: null, direccion: ip ? `http://${ip}:${puerto}/senales?t=${clave}` : null })
+    avisar({
+      activo: true, error: null,
+      direccion: ip ? `http://${ip}:${puerto}/senales?t=${clave}` : null,
+      control: ip && claveControl ? `http://${ip}:${puerto}/control?t=${claveControl}` : null
+    })
   })
 }
 
@@ -151,7 +204,7 @@ export function detenerSenales(): void {
   servidor?.close()
   wss = null
   servidor = null
-  estado = { activo: false, direccion: null, clientes: 0, error: null }
+  estado = { activo: false, direccion: null, control: null, clientes: 0, error: null }
 }
 
 export const estadoSenales = (): EstadoSenales => estado
@@ -220,5 +273,58 @@ function conectar(){ws=new WebSocket('ws://'+location.host+'/ws?t='+encodeURICom
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.tipo==='senal'){ultima=m.senal;const[t,c]=texto(m.senal);s.textContent=t;s.className=c;ok.hidden=m.senal.tipo==='bien';if(navigator.vibrate)navigator.vibrate([200,100,200])}
 if(m.tipo==='entendido'&&ultima&&m.id===ultima.id){s.textContent='Entendido ✓';s.className='';ok.hidden=true}}}
 ok.onclick=()=>{if(ultima&&ws.readyState===1)ws.send(JSON.stringify({tipo:'entendido',id:ultima.id}))};conectar();
+</script></body></html>`
+}
+
+/** Control remoto para el celular de quien maneja proyección y pistas. */
+function paginaControl(): string {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Control remoto</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
+h2{font-size:14px;color:#aaa;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{grid-template-columns:1fr 1fr 1fr}
+button{font-size:18px;padding:18px 8px;border:0;border-radius:12px;color:#fff;background:#2f5fa8;width:100%}
+button.gris{background:#3a3f45}button.rojo{background:#7a1f1f}button.verde{background:#1f7a3d}
+.grande{font-size:24px;padding:28px 8px}
+#ahora{background:#1d2228;border-radius:12px;padding:12px;min-height:70px;white-space:pre-line;font-size:16px}
+#ahora small{color:#9aa4ae;display:block;margin-bottom:4px}
+#pista{background:#1d2228;border-radius:12px;padding:10px;font-size:15px}
+#estado{margin-top:12px;text-align:center;font-size:13px;color:#9aa4ae}
+</style></head><body>
+<h2>Proyección</h2>
+<div id="ahora"><small>Conectando…</small></div>
+<div class="g" style="margin-top:8px">
+<button class="gris grande" data-o="anterior">◀ Anterior</button><button class="grande" data-o="siguiente">Siguiente ▶</button>
+</div>
+<div class="g g3" style="margin-top:8px">
+<button class="gris" data-o="negro">Negro</button><button class="gris" data-o="logo">Logo</button><button class="gris" data-o="mostrar">Mostrar</button>
+</div>
+<h2>Orden del culto</h2>
+<div class="g"><button class="gris" data-o="paso-anterior">◀ Paso</button><button class="gris" data-o="paso-siguiente">Paso ▶</button></div>
+<h2>Pista</h2>
+<div id="pista">Sin pista</div>
+<div class="g" style="margin-top:8px">
+<button class="verde" data-o="pista-paso">Pista del paso</button><button class="verde" data-o="pista-tocar">▶ Tocar</button>
+<button class="gris" data-o="pista-pausa">❚❚ Pausa</button><button class="gris" data-o="pista-desvanecer">Bajar despacio</button>
+<button class="rojo" data-o="pista-detener" style="grid-column:span 2">■ Detener</button>
+</div>
+<div id="estado"></div>
+<script>
+const clave=new URLSearchParams(location.search).get('t');let ws;
+const ahora=document.getElementById('ahora'),pista=document.getElementById('pista'),est=document.getElementById('estado');
+const t=(s)=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const mmss=(s)=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function pintar(m){const p=m.proyeccion;if(p){const d=p.diapositivas&&p.diapositivas[p.indice];
+const modo=p.modo==='negro'?'PANTALLA EN NEGRO':p.modo==='logo'?'MOSTRANDO EL LOGO':'';
+ahora.innerHTML='<small>'+t(p.titulo||'Nada cargado')+(p.diapositivas&&p.diapositivas.length?' · '+(p.indice+1)+' de '+p.diapositivas.length:'')+(d&&d.etiqueta?' · '+t(d.etiqueta):'')+'</small>'+(modo?'<b>'+modo+'</b>\n':'')+t(d?d.texto:'')}
+const q=m.pistas;if(q){pista.textContent=q.nombre?((q.sonando?'▶ ':'❚❚ ')+q.nombre+'  '+mmss(q.posicion)+' / '+mmss(q.duracion)):'Sin pista'}
+if(m.paso)est.textContent='Paso del culto: '+m.paso}
+function conectar(){ws=new WebSocket('ws://'+location.host+'/ws?t='+encodeURIComponent(clave));
+ws.onopen=()=>{est.textContent='Conectado'};ws.onclose=()=>{est.textContent='Sin conexión. Reintentando…';setTimeout(conectar,2000)};
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.tipo==='estado')pintar(m)}}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify({tipo:'control',orden:b.dataset.o}));if(navigator.vibrate)navigator.vibrate(30)}});
+conectar();
 </script></body></html>`
 }

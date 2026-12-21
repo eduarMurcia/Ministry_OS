@@ -7,6 +7,9 @@ export interface ConfigPC {
   modo: Exclude<Modo, 'celular'> | null
   pantallaCompleta: boolean
   iniciarConWindows: boolean
+  motorProyeccion: 'propia' | 'freeshow'
+  freeshowPuerto: number
+  freeshowClave: string
 }
 
 export async function leerConfigPC(): Promise<ConfigPC | null> {
