@@ -7,7 +7,7 @@
 | Versión | 0.1 |
 | Estado | Borrador |
 | Autor | Eduard (con asistencia de Claude) |
-| Última revisión | 2026-07-03 |
+| Última revisión | 2026-12-20 |
 | Dominio | Gobernanza (GOV) |
 | Dependencias | ARC-001, DOC-001 |
 | Relacionado con | — |
@@ -43,6 +43,9 @@ Formato mínimo por decisión: **Contexto → Decisión → Consecuencias**. No 
 | 2 | Riesgo de sobre-diseñar una plataforma para "cualquier iglesia" sin validar con una real | Ministry OS se construye primero para la Primera Iglesia Bíblica Bautista de Montenegro, con ambición de plataforma completa a futuro | El modelo conceptual se ancla en casos reales antes de generalizarse a otros contextos |
 | 3 | Ya existen ChMS maduros (Planning Center, Breeze) que cubren lo operativo | No reinventar capacidades ya validadas por el mercado; enfocar la diferenciación en la capa creativa/de conocimiento que ningún ChMS cubre | El Alcance v1 y ARC-001 se apoyan en `Mapa_Capacidades_ChMS.md` en vez de partir de cero |
 | 4 | Riesgo detectado de tener más gobernanza que contenido | La arquitectura documental (DOC-001) y esta metodología se mantienen deliberadamente simples, y crecen solo cuando un documento real lo justifique | Se descartó el ciclo de vida de 9 estados y las 10 áreas de conocimiento originalmente imaginadas |
+| 5 | ChMeetings gratis llega a 50 personas y la iglesia quiere poder crecer; tener personas en dos sistemas crea listas que se descuadran (2026-12-20) | La app propia copia las funciones operativas de un ChMS (personas, familias, grupos, seguimientos, asistencia, voluntarios, informes, eventos). Reemplaza en parte la decisión 3 | Más desarrollo propio; ChMeetings se usa solo hasta terminar la Fase 2 y luego se exportan sus datos |
+| 6 | Dos PC fijos (oficina: impresión y contabilidad; salón: proyección y sonido) más celulares; internet no garantizado en el templo (2026-12-20) | Una sola app: React + TypeScript, Electron en los PC con modos Oficina y Salón, versión web para el celular, Firebase Auth y Firestore con caché sin conexión | Código en `app/`; los archivos pesados quedan en el disco y en Google Drive, porque Firebase Storage pide el plan Blaze |
+| 7 | Rehacer un motor de proyección no aporta frente a una herramienta gratuita y abierta (2026-12-20) | La proyección sigue en FreeShow, controlado desde la app por su API local | El himnario digital existe para enviarlo a FreeShow; cambia el punto del Alcance v1 que decía usar solo el himnario físico |
 
 ## 5. Criterios antes de marcar algo como Vigente / Terminado
 

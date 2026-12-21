@@ -1,0 +1,44 @@
+rules_version = '2';
+// Reglas de la Fase 0. Cada rol ve solo lo que necesita.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function usuario() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    function activo() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && usuario().activo == true;
+    }
+    function tieneRol(roles) {
+      return activo() && (usuario().roles.hasAny(roles) || usuario().roles.hasAny(['pastor']));
+    }
+    function esPastor() {
+      return activo() && usuario().roles.hasAny(['pastor']);
+    }
+
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esPastor());
+      // Quien crea su cuenta solo puede crear su ficha sin roles y sin acceso.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'roles', 'activo'])
+        && request.resource.data.roles.size() == 0
+        && request.resource.data.activo == false;
+      allow update: if esPastor();
+      allow delete: if false;
+    }
+
+    match /personas/{id} {
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'oracion']);
+      allow create, update: if tieneRol(['secretaria', 'bienvenida'])
+        && request.resource.data.autorizaDatos == true;
+      allow delete: if esPastor();
+    }
+
+    match /familias/{id} {
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria']);
+      allow write: if tieneRol(['secretaria']);
+    }
+  }
+}
