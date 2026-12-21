@@ -38,8 +38,41 @@ export default function Configuracion({ alCambiar }: { alCambiar: (c: ConfigPC |
           Abrir la app al iniciar Windows
         </label>
       </div>
+      {config.modo === 'salon' && <ConfigProyeccion config={config} cambiar={cambiar} />}
       <Actualizaciones />
     </>
+  )
+}
+
+function ConfigProyeccion({ config, cambiar }: { config: ConfigPC; cambiar: (c: Partial<ConfigPC>) => Promise<void> }) {
+  const [puerto, setPuerto] = useState(String(config.freeshowPuerto))
+  const [clave, setClave] = useState(config.freeshowClave)
+  const [prueba, setPrueba] = useState('')
+  return (
+    <div className="formulario">
+      <h2>Proyección</h2>
+      <label>
+        Proyectar con
+        <select value={config.motorProyeccion} onChange={(e) => void cambiar({ motorProyeccion: e.target.value as ConfigPC['motorProyeccion'] })}>
+          <option value="propia">La pantalla de PIBB Central (segundo monitor)</option>
+          <option value="freeshow">FreeShow</option>
+        </select>
+      </label>
+      {config.motorProyeccion === 'freeshow' && (
+        <>
+          <p className="nota">En FreeShow: Configuración &gt; Conexiones &gt; active "WebSocket/REST API". Si le pone una clave allí, escríbala aquí.</p>
+          <div className="fila">
+            <label>Puerto REST de FreeShow<input inputMode="numeric" value={puerto} onChange={(e) => setPuerto(e.target.value.replace(/\D/g, ''))} /></label>
+            <label>Clave de la API (opcional)<input value={clave} onChange={(e) => setClave(e.target.value)} /></label>
+          </div>
+          <div className="fila">
+            <button onClick={() => void cambiar({ freeshowPuerto: Number(puerto) || 5506, freeshowClave: clave.trim() })}>Guardar</button>
+            <button className="secundario" onClick={() => void window.pibb?.freeshow.probar().then((r) => setPrueba(r.ok ? 'FreeShow responde.' : r.error ?? 'No responde.'))}>Probar conexión</button>
+            {prueba && <span className="nota">{prueba}</span>}
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 

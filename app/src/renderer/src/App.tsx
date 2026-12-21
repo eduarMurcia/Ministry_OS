@@ -33,6 +33,10 @@ import Informes from './pages/Informes'
 import Impresion from './pages/Impresion'
 import Imprimir from './pages/Imprimir'
 import Secretaria from './pages/Secretaria'
+import Proyeccion from './pages/Proyeccion'
+import Pantalla from './pages/Pantalla'
+import Pistas from './pages/Pistas'
+import ControlRemoto from './pages/ControlRemoto'
 import Marco from './components/Marco'
 
 export default function App() {
@@ -44,6 +48,8 @@ export default function App() {
     void leerConfigPC().then(setConfig)
   }, [])
 
+  // La pantalla del proyector no necesita sesión: muestra lo que manda el PC del salón.
+  if (ubicacion.pathname === '/pantalla') return <Pantalla />
   if (!firebaseConfigurado) {
     return (
       <div className="centro">
@@ -127,6 +133,9 @@ export default function App() {
         <Route path="/impresion" element={<Impresion />} />
         <Route path="/imprimir/:tipo/:id/:extra?" element={<Imprimir />} />
         <Route path="/secretaria" element={<Secretaria />} />
+        <Route path="/proyeccion" element={<Proyeccion />} />
+        <Route path="/pistas" element={<Pistas />} />
+        <Route path="/control-remoto" element={<ControlRemoto />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Marco>

@@ -8,7 +8,7 @@ App principal de la Primera Iglesia Bíblica Bautista de Montenegro. Se instala 
 
 Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https://claude.ai/artifact/QetzAGJR1NTGFSZV4B95X4). Decisiones 5 a 7 en `../GOV-001_Metodologia_de_Ingenieria.md`.
 
-## Estado: Fases 0 a 3
+## Estado: Fases 0 a 4
 
 | Listo | Qué hace |
 | --- | --- |
@@ -38,6 +38,10 @@ Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https:/
 | Informes | Personas por estado y nuevas por mes, promedio de asistencia, seguimientos vencidos por responsable e ingresos y egresos por mes, según el rol |
 | Impresión de documentos | Boletín del culto, certificado de bautismo, constancia de membresía, carnés, recibo de aporte, constancia anual de aportes, lista de un grupo |
 | Secretaría | Actas, cartas y constancias con número consecutivo que no se repite; el membrete se llena en Datos de la iglesia |
+| Proyección (salón) | Himnos del himnario (estrofa y coro), avisos y texto libre en el proyector, en una pantalla a pantalla completa en el segundo monitor; negro y logo; teclado y vista previa |
+| FreeShow (opcional) | Si se prefiere FreeShow, la app abre el show por nombre o le manda la letra, y Siguiente, Anterior y Negro también mueven FreeShow |
+| Pistas (salón) | Reproductor de los audios de la carpeta Documentos\PIBB\Pistas; sigue sonando al cambiar de pantalla; "Bajar despacio"; el paso del culto con pista tiene su botón |
+| Control remoto | Un celular en el wifi del templo pasa diapositivas, pone negro o logo, mueve el orden del culto y maneja las pistas. Tiene su propio QR y su propia clave, distinta de la de señales |
 
 ## Tecnología
 
@@ -124,6 +128,13 @@ firestore.rules Permisos por rol
 
 Los recibos y constancias de aportes son internos; no son certificados tributarios.
 
+## Proyección, pistas y control remoto (PC del salón)
+
+- **Pantalla propia:** en Proyección, "Abrir pantalla". Si hay un segundo monitor (el proyector), la pantalla se abre allí a pantalla completa; si no, en una ventana. Flechas o espacio avanzan, B pone negro, L el logo y Enter vuelve a mostrar.
+- **FreeShow:** en Configuración > Proyección elija FreeShow. En FreeShow active Configuración > Conexiones > "WebSocket/REST API" (puerto 5506). Con "Probar conexión" se revisa.
+- **Pistas:** copie los audios en `Documentos\PIBB\Pistas`. Para que un paso del culto tenga su pista, escriba en el paso el nombre del archivo.
+- **Control remoto:** abra Control remoto en el PC del salón y escanee el QR con el celular de quien maneja proyección y pistas, conectado al mismo wifi. No lo pegue en la pared: ese QR mueve la pantalla. El QR de señales no sirve para esto.
+
 ## Próxima fase
 
-Fase 4, salón: proyección con FreeShow controlada desde la app, pistas y control remoto desde el celular.
+Fase 5: eventos con inscripción e inventario de bienes.

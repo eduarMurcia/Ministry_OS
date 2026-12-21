@@ -6,12 +6,15 @@ import type { Modo } from '../lib/tipos'
 import AvisoSenales from './AvisoSenales'
 import RevisorBandeja from './RevisorBandeja'
 import AvisoActualizacion from './AvisoActualizacion'
+import ControlSalon from './ControlSalon'
+import { ProveedorReproductor } from '../lib/reproductor'
 
 const NOMBRE_MODO: Record<Modo, string> = { oficina: 'Oficina', salon: 'Salón', celular: 'Celular' }
 
 export default function Marco({ modo, children }: { modo: Modo; children: ReactNode }) {
   const { usuario, salir } = useSesion()
   return (
+    <ProveedorReproductor>
     <div className="marco">
       <header className="barra">
         <Link to="/" className="marca">PIBB Central</Link>
@@ -25,6 +28,8 @@ export default function Marco({ modo, children }: { modo: Modo; children: ReactN
       <main className="contenido">{children}</main>
       {modo === 'salon' && <AvisoSenales />}
       {modo === 'oficina' && usuario?.activo && <RevisorBandeja />}
+      {modo === 'salon' && esEscritorio() && <ControlSalon />}
     </div>
+    </ProveedorReproductor>
   )
 }

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { actualizarCulto, useAvisos, useCultos, useHimnos } from '../lib/datos'
 import { fechaLocal } from '../lib/plantillas'
 import { NOMBRE_TIPO_ITEM } from '../lib/tipos'
+import { avisosADiapositivas, himnoADiapositivas } from '../lib/diapositivas'
+import { useReproductor } from '../lib/reproductor'
 import { avisosVigentes } from './Avisos'
 import { fechaLarga } from './Cultos'
 
@@ -11,6 +13,7 @@ export default function ModoCulto() {
   const cultos = useCultos()
   const himnos = useHimnos()
   const avisos = useAvisos()
+  const reproductor = useReproductor()
   const hoy = fechaLocal()
   // El culto de hoy o, si no hay, el próximo.
   const culto = useMemo(() => cultos.find((c) => c.fecha >= hoy), [cultos, hoy])
@@ -63,6 +66,15 @@ export default function ModoCulto() {
               {item.pista && <div>Pista: <strong>{item.pista}</strong></div>}
               {himno && <div className="nota">{himno.estrofas.length} estrofas{himno.coro ? ' y coro' : ''}{himno.tono ? ` · tono ${himno.tono}` : ''}</div>}
               {item.tipo === 'predicacion' && culto.predica && <div>Predica: <strong>{culto.predica}</strong></div>}
+              {window.pibb && (
+                <div className="fila">
+                  {himno && <button className="secundario" onClick={() => void window.pibb!.proyeccion.cargar({ titulo: himno.titulo, diapositivas: himnoADiapositivas(himno) })}>Proyectar el himno</button>}
+                  {item.tipo === 'avisos' && avisosVigentes(avisos, culto.fecha).length > 0 && (
+                    <button className="secundario" onClick={() => void window.pibb!.proyeccion.cargar({ titulo: 'Avisos', diapositivas: avisosADiapositivas(avisosVigentes(avisos, culto.fecha)) })}>Proyectar avisos</button>
+                  )}
+                  {item.pista && reproductor && <button className="secundario" onClick={() => reproductor.tocar(item.pista)}>▶ Tocar pista</button>}
+                </div>
+              )}
             </>
           ) : <div className="titulo">El orden está vacío</div>}
         </div>
