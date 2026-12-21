@@ -14,30 +14,55 @@ export interface Modulo {
   ruta?: string
 }
 
+/** Grupos del Inicio, en el orden en que se muestran. */
+export const GRUPOS = [
+  { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
+  { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
+  { id: 'calendario', nombre: 'Calendario', modulos: ['plan', 'eventos'] },
+  { id: 'tesoreria', nombre: 'Tesorería', modulos: ['tesoreria', 'cierre'] },
+  { id: 'oficina', nombre: 'Secretaría y oficina', modulos: ['secretaria', 'impresion', 'bandeja', 'archivos', 'inventario', 'informes'] },
+  { id: 'admin', nombre: 'Administración', modulos: ['usuarios', 'respaldo'] }
+] as const
+
+/** Los módulos visibles, repartidos en sus grupos (en el PC del salón, Culto va primero). */
+export function gruposVisibles(modo: Modo, roles: Rol[]): { id: string; nombre: string; modulos: Modulo[] }[] {
+  const visibles = modulosVisibles(modo, roles).filter((m) => m.ruta)
+  const orden = modo === 'salon' ? [...GRUPOS].sort((a, b) => (a.id === 'culto' ? -1 : b.id === 'culto' ? 1 : 0)) : GRUPOS
+  const usados = new Set<string>()
+  const r = orden.map((g) => {
+    const modulos = g.modulos.map((id) => visibles.find((m) => m.id === id)).filter((m): m is Modulo => !!m)
+    modulos.forEach((m) => usados.add(m.id))
+    return { id: g.id as string, nombre: g.nombre as string, modulos }
+  })
+  const sueltos = visibles.filter((m) => !usados.has(m.id))
+  if (sueltos.length) r.push({ id: 'otros', nombre: 'Otros', modulos: sueltos })
+  return r.filter((g) => g.modulos.length)
+}
+
 const PC: Modo[] = ['oficina', 'salon']
 const TODOS: Modo[] = ['oficina', 'salon', 'celular']
 
 export const MODULOS: Modulo[] = [
   // Compartidos
   { id: 'personas', nombre: 'Personas', descripcion: 'Miembros, visitantes y su autorización de datos', fase: 0, modos: TODOS, roles: ['secretaria', 'bienvenida'], ruta: '/personas' },
-  { id: 'familias', nombre: 'Familias', descripcion: 'Personas agrupadas por hogar', fase: 0, modos: PC, roles: ['secretaria'], ruta: '/familias' },
+  { id: 'familias', nombre: 'Familias', descripcion: 'Personas agrupadas por hogar', fase: 0, modos: TODOS, roles: ['secretaria'], ruta: '/familias' },
   { id: 'respaldo', nombre: 'Copia de seguridad', descripcion: 'Todos los datos en un archivo, una vez al mes', fase: 5, modos: PC, roles: ['pastor'], ruta: '/respaldo' },
   { id: 'usuarios', nombre: 'Usuarios y roles', descripcion: 'Quién entra a la app y qué ve', fase: 0, modos: PC, roles: [], ruta: '/usuarios' },
   { id: 'plan', nombre: 'Plan del año', descripcion: 'Fechas y eventos importantes, mes a mes, para el equipo', fase: 5, modos: TODOS, roles: [], ruta: '/plan' },
   { id: 'cultos', nombre: 'Cultos', descripcion: 'Calendario y orden del culto', fase: 1, modos: TODOS, roles: [], ruta: '/cultos' },
   { id: 'checklist', nombre: 'Checklist del culto', descripcion: 'Antes, durante y después, por rol', fase: 1, modos: TODOS, roles: [], ruta: '/checklist' },
-  { id: 'himnario', nombre: 'Himnario', descripcion: 'Letras, tonos y acordes', fase: 1, modos: PC, roles: ['proyeccion'], ruta: '/himnario' },
+  { id: 'himnario', nombre: 'Himnario', descripcion: 'Letras, tonos y acordes', fase: 1, modos: TODOS, roles: ['proyeccion'], ruta: '/himnario' },
   { id: 'sermones', nombre: 'Sermones', descripcion: 'Biblioteca de sermones', fase: 1, modos: PC, roles: [], ruta: '/sermones' },
-  { id: 'avisos', nombre: 'Avisos', descripcion: 'Anuncios para pantalla y boletín', fase: 1, modos: PC, roles: ['secretaria', 'proyeccion'], ruta: '/avisos' },
+  { id: 'avisos', nombre: 'Avisos', descripcion: 'Anuncios para pantalla y boletín', fase: 1, modos: TODOS, roles: ['secretaria', 'proyeccion'], ruta: '/avisos' },
   { id: 'archivos', nombre: 'Archivos', descripcion: 'Documentos de la iglesia', fase: 1, modos: PC, roles: ['secretaria'], ruta: '/archivos' },
   { id: 'cumpleanos', nombre: 'Cumpleaños y aniversarios', descripcion: 'Los de la semana, con el saludo por WhatsApp listo', fase: 2, modos: TODOS, roles: ['secretaria', 'bienvenida', 'oracion'], ruta: '/cumpleanos' },
   { id: 'grupos', nombre: 'Grupos y ministerios', descripcion: 'Células, jóvenes, damas, alabanza', fase: 2, modos: TODOS, roles: [], ruta: '/grupos' },
   { id: 'voluntarios', nombre: 'Voluntarios y turnos', descripcion: 'Equipos de servicio y turnos', fase: 2, modos: TODOS, roles: [], ruta: '/turnos' },
-  { id: 'informes', nombre: 'Informes', descripcion: 'Crecimiento, asistencia y ofrendas', fase: 3, modos: PC, roles: ['secretaria', 'tesoreria'], ruta: '/informes' },
+  { id: 'informes', nombre: 'Informes', descripcion: 'Crecimiento, asistencia y ofrendas', fase: 3, modos: TODOS, roles: ['secretaria', 'tesoreria'], ruta: '/informes' },
   { id: 'eventos', nombre: 'Eventos e inscripciones', descripcion: 'Retiros y conferencias con inscripción por enlace o QR', fase: 5, modos: TODOS, roles: ['secretaria', 'bienvenida'], ruta: '/eventos' },
   // Oficina
   { id: 'bandeja', nombre: 'Bandeja de impresión', descripcion: 'Archivos que llegaron al correo, listos para imprimir', fase: 1, modos: ['oficina'], roles: ['secretaria'], ruta: '/bandeja' },
-  { id: 'tesoreria', nombre: 'Tesorería', descripcion: 'Ingresos, egresos y fondos', fase: 3, modos: ['oficina'], roles: ['tesoreria'], ruta: '/tesoreria' },
+  { id: 'tesoreria', nombre: 'Tesorería', descripcion: 'Ingresos, egresos y fondos', fase: 3, modos: ['oficina', 'celular'], roles: ['tesoreria'], ruta: '/tesoreria' },
   { id: 'cierre', nombre: 'Cierre de mes', descripcion: 'Conciliación e informe para el contador', fase: 3, modos: ['oficina'], roles: ['tesoreria'], ruta: '/cierre' },
   { id: 'impresion', nombre: 'Impresión de documentos', descripcion: 'Boletín, certificados, recibos, carnés', fase: 3, modos: ['oficina'], roles: ['secretaria', 'tesoreria'], ruta: '/impresion' },
   { id: 'secretaria', nombre: 'Secretaría', descripcion: 'Actas, cartas y constancias', fase: 3, modos: ['oficina'], roles: ['secretaria'], ruta: '/secretaria' },

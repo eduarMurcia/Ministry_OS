@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAvisos } from '../lib/datos'
-import { modulosVisibles } from '../lib/modulos'
+import { gruposVisibles, modulosVisibles } from '../lib/modulos'
 import { avisosVigentes } from './Avisos'
 import { useSesion } from '../lib/sesion'
 import type { Modo } from '../lib/tipos'
@@ -10,7 +10,7 @@ import FechasDeLaSemana from '../components/FechasDeLaSemana'
 export default function Inicio({ modo }: { modo: Modo }) {
   const { usuario } = useSesion()
   const modulos = modulosVisibles(modo, usuario?.roles ?? [])
-  const listos = modulos.filter((m) => m.ruta)
+  const grupos = gruposVisibles(modo, usuario?.roles ?? [])
   const proximos = modulos.filter((m) => !m.ruta).sort((a, b) => a.fase - b.fase)
   const avisos = avisosVigentes(useAvisos())
 
@@ -23,14 +23,19 @@ export default function Inicio({ modo }: { modo: Modo }) {
         </div>
       )}
       {tieneRol(usuario, 'secretaria', 'bienvenida', 'oracion') && <FechasDeLaSemana />}
-      <div className="mosaico">
-        {listos.map((m) => (
-          <Link key={m.id} to={m.ruta!} className="baldosa">
-            <strong>{m.nombre}</strong>
-            <span>{m.descripcion}</span>
-          </Link>
-        ))}
-      </div>
+      {grupos.map((g) => (
+        <section key={g.id} className="grupo-modulos">
+          <h2>{g.nombre}</h2>
+          <div className="mosaico modulos">
+            {g.modulos.map((m) => (
+              <Link key={m.id} to={m.ruta!} className="baldosa">
+                <strong>{m.nombre}</strong>
+                <span>{m.descripcion}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
       {proximos.length > 0 && (
         <>
           <h2>Próximamente</h2>
