@@ -260,4 +260,18 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .plan-cumpleanos { border-color: #e0a0c0 !important; }
 .plan-impreso .plan-año.impreso { grid-template-columns: repeat(3, 1fr); gap: 0.4cm; font-size: 9pt; }
 .plan-impreso h2 { font-size: 11pt; }
+
+/* Inicio agrupado */
+.grupo-modulos { margin-bottom: 1.4rem; }
+.grupo-modulos h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6774; margin: 0 0 0.6rem; }
+.mosaico.modulos { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.7rem; }
+.mosaico.modulos .baldosa { min-height: 90px; padding: 1rem; }
+@media (max-width: 600px) {
+  .mosaico.modulos { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .mosaico.modulos .baldosa { min-height: 0; padding: 0.8rem; }
+  .mosaico.modulos .baldosa strong { font-size: 1rem; }
+  .mosaico.modulos .baldosa span { display: none; }
+  .tabla { display: block; overflow-x: auto; }
+  .mosaico { grid-template-columns: 1fr 1fr; }
+}
 .diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
