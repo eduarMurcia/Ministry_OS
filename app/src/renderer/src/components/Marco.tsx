@@ -5,6 +5,7 @@ import { esEscritorio } from '../lib/plataforma'
 import type { Modo } from '../lib/tipos'
 import AvisoSenales from './AvisoSenales'
 import RevisorBandeja from './RevisorBandeja'
+import AvisoActualizacion from './AvisoActualizacion'
 
 const NOMBRE_MODO: Record<Modo, string> = { oficina: 'Oficina', salon: 'Salón', celular: 'Celular' }
 
@@ -20,6 +21,7 @@ export default function Marco({ modo, children }: { modo: Modo; children: ReactN
         {esEscritorio() && <Link to="/configuracion">Configuración</Link>}
         <button className="secundario" onClick={() => void salir()}>Salir</button>
       </header>
+      <AvisoActualizacion />
       <main className="contenido">{children}</main>
       {modo === 'salon' && <AvisoSenales />}
       {modo === 'oficina' && usuario?.activo && <RevisorBandeja />}

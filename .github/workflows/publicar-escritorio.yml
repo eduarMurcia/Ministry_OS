@@ -1,0 +1,108 @@
+# Publica la app de escritorio (PIBB Central) como Release de GitHub.
+# Corre al unir cambios de app/ a main; si la versión de app/package.json ya está publicada, no hace nada.
+# La app instalada en los PC revisa estos Releases y se actualiza sola.
+# En cada PR que toca app/ solo arma el instalador para revisar que compile (y lo deja como artefacto),
+# sin publicar nada.
+#
+# Necesita, una sola vez, las variables de Firebase en el repositorio:
+# Settings > Secrets and variables > Actions > Variables > New repository variable
+#   VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
+name: Publicar versión de escritorio
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/publicar-escritorio.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/publicar-escritorio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-escritorio
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Ver si esta versión ya está publicada
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "publicar=prueba" >> "$GITHUB_OUTPUT"
+            echo "PR: solo se arma el instalador, sin publicar."
+          elif gh release view "v$v" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "publicar=no" >> "$GITHUB_OUTPUT"
+            echo "La versión $v ya está publicada. No se hace nada."
+          else
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Escribir la configuración de Firebase
+        if: steps.version.outputs.publicar != 'no'
+        shell: bash
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          : > .env
+          for n in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            if [ -z "${!n}" ]; then
+              if [ "${{ steps.version.outputs.publicar }}" = "prueba" ]; then
+                echo "::warning::Falta la variable $n. El instalador de prueba se arma, pero no podrá conectarse a Firebase."
+                continue
+              fi
+              echo "::error::Falta la variable $n en Settings > Secrets and variables > Actions > Variables"
+              exit 1
+            fi
+            echo "$n=${!n}" >> .env
+          done
+
+      - name: Instalar
+        if: steps.version.outputs.publicar != 'no'
+        run: npm ci
+
+      - name: Revisar tipos y construir
+        if: steps.version.outputs.publicar != 'no'
+        run: |
+          npx tsc --noEmit -p tsconfig.json
+          npx electron-vite build
+
+      - name: Armar el instalador y publicar el Release
+        if: steps.version.outputs.publicar == 'si'
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Armar el instalador de prueba (PR)
+        if: steps.version.outputs.publicar == 'prueba'
+        run: npx electron-builder --win --publish never
+
+      - name: Guardar el instalador de prueba
+        if: steps.version.outputs.publicar == 'prueba'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PIBB-Central-Setup-${{ steps.version.outputs.version }}
+          path: app/dist/PIBB-Central-Setup-*.exe
+          retention-days: 7
