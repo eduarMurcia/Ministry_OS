@@ -71,6 +71,7 @@ jobs:
             if [ -z "${!n}" ]; then
               if [ "${{ steps.version.outputs.publicar }}" = "prueba" ]; then
                 echo "::warning::Falta la variable $n. El instalador de prueba se arma, pero no podrá conectarse a Firebase."
+                echo "PIBB_PERMITIR_SIN_ENV=1" >> "$GITHUB_ENV"
                 continue
               fi
               echo "::error::Falta la variable $n en Settings > Secrets and variables > Actions > Variables"
