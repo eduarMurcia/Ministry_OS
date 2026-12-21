@@ -25,6 +25,21 @@ export function useColeccion<T>(nombre: string, campoOrden: string, activo = tru
   return items
 }
 
+/** Igual que useColeccion, pero dice si ya llegó la primera respuesta y si hubo error (para no quedarse en "Cargando…"). */
+export function useColeccionConEstado<T>(nombre: string, campoOrden: string): { items: T[]; cargado: boolean; error: string } {
+  const [estado, setEstado] = useState<{ items: T[]; cargado: boolean; error: string }>({ items: [], cargado: false, error: '' })
+  useEffect(
+    () =>
+      onSnapshot(
+        query(collection(db, nombre), orderBy(campoOrden)),
+        (s) => setEstado({ items: s.docs.map((d) => ({ id: d.id, ...d.data() }) as T), cargado: true, error: '' }),
+        (e) => setEstado({ items: [], cargado: true, error: e.message })
+      ),
+    [nombre, campoOrden]
+  )
+  return estado
+}
+
 export const usePersonas = (activo = true) => useColeccion<Persona>('personas', 'apellidos', activo)
 export const useFamilias = () => useColeccion<Familia>('familias', 'nombre')
 export const useUsuarios = () =>
@@ -62,6 +77,7 @@ export async function crearFichaUsuario(uid: string, nombre: string): Promise<vo
 // ---------- Fase 1 ----------
 
 export const useCultos = () => useColeccion<Culto>('cultos', 'fecha')
+export const useCultosConEstado = () => useColeccionConEstado<Culto>('cultos', 'fecha')
 export const useHimnos = () => useColeccion<Himno>('himnos', 'titulo')
 export const useSermones = () => useColeccion<Sermon>('sermones', 'titulo')
 export const useAvisos = () => useColeccion<Aviso>('avisos', 'desde')
