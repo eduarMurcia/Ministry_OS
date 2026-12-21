@@ -28,8 +28,8 @@ export const MODULOS: Modulo[] = [
   { id: 'sermones', nombre: 'Sermones', descripcion: 'Biblioteca de sermones', fase: 1, modos: PC, roles: [], ruta: '/sermones' },
   { id: 'avisos', nombre: 'Avisos', descripcion: 'Anuncios para pantalla y boletín', fase: 1, modos: PC, roles: ['secretaria', 'proyeccion'], ruta: '/avisos' },
   { id: 'archivos', nombre: 'Archivos', descripcion: 'Documentos de la iglesia', fase: 1, modos: PC, roles: ['secretaria'], ruta: '/archivos' },
-  { id: 'grupos', nombre: 'Grupos y ministerios', descripcion: 'Células, jóvenes, damas, alabanza', fase: 2, modos: TODOS, roles: [] },
-  { id: 'voluntarios', nombre: 'Voluntarios y turnos', descripcion: 'Equipos de servicio y turnos', fase: 2, modos: TODOS, roles: [] },
+  { id: 'grupos', nombre: 'Grupos y ministerios', descripcion: 'Células, jóvenes, damas, alabanza', fase: 2, modos: TODOS, roles: [], ruta: '/grupos' },
+  { id: 'voluntarios', nombre: 'Voluntarios y turnos', descripcion: 'Equipos de servicio y turnos', fase: 2, modos: TODOS, roles: [], ruta: '/turnos' },
   { id: 'informes', nombre: 'Informes', descripcion: 'Crecimiento, asistencia y ofrendas', fase: 3, modos: PC, roles: ['secretaria', 'tesoreria'] },
   { id: 'eventos', nombre: 'Eventos e inscripciones', descripcion: 'Retiros y conferencias', fase: 5, modos: TODOS, roles: ['secretaria'] },
   // Oficina
@@ -42,13 +42,13 @@ export const MODULOS: Modulo[] = [
   // Salón
   { id: 'modo-culto', nombre: 'Modo culto', descripcion: 'El culto paso a paso', fase: 1, modos: ['salon'], roles: ['proyeccion', 'sonido'], ruta: '/modo-culto' },
   { id: 'senales', nombre: 'Señales de sonido', descripcion: 'Lo que pide la persona de atrás', fase: 1, modos: ['salon'], roles: ['sonido'], ruta: '/senales' },
-  { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Conteo por culto', fase: 2, modos: ['salon', 'celular'], roles: ['bienvenida'] },
+  { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Conteo por culto y lista por grupo', fase: 2, modos: TODOS, roles: ['bienvenida', 'secretaria'], ruta: '/asistencia' },
   { id: 'proyeccion', nombre: 'Proyección', descripcion: 'FreeShow controlado desde la app', fase: 4, modos: ['salon'], roles: ['proyeccion'] },
   { id: 'pistas', nombre: 'Pistas', descripcion: 'Reproductor de pistas del culto', fase: 4, modos: ['salon'], roles: ['sonido'] },
   // Celular
   { id: 'senales-atras', nombre: 'Señales desde atrás', descripcion: 'Se abre con el QR pegado atrás, en el wifi del templo', fase: 1, modos: ['celular'], roles: ['sonido'], ruta: '/senales-atras' },
-  { id: 'qr', nombre: 'Bienvenida y oración por QR', descripcion: 'Formularios públicos', fase: 2, modos: ['celular'], roles: ['bienvenida', 'oracion'] },
-  { id: 'seguimiento', nombre: 'Seguimiento y cuidado', descripcion: 'Seguimientos y peticiones', fase: 2, modos: ['celular', 'oficina'], roles: ['bienvenida', 'oracion'] },
+  { id: 'qr', nombre: 'Bienvenida y oración por QR', descripcion: 'Personas nuevas del formulario y códigos QR', fase: 2, modos: ['celular', 'oficina'], roles: ['bienvenida', 'oracion'], ruta: '/bienvenida' },
+  { id: 'seguimiento', nombre: 'Seguimiento y cuidado', descripcion: 'Seguimientos y peticiones de oración', fase: 2, modos: TODOS, roles: ['bienvenida', 'oracion'], ruta: '/seguimientos' },
   { id: 'control', nombre: 'Control remoto', descripcion: 'Manejar la pantalla desde el celular', fase: 4, modos: ['celular'], roles: ['proyeccion'] }
 ]
 

@@ -8,7 +8,7 @@ App principal de la Primera Iglesia Bíblica Bautista de Montenegro. Se instala 
 
 Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https://claude.ai/artifact/QetzAGJR1NTGFSZV4B95X4). Decisiones 5 a 7 en `../GOV-001_Metodologia_de_Ingenieria.md`.
 
-## Estado: Fases 0 y 1
+## Estado: Fases 0, 1 y 2
 
 | Listo | Qué hace |
 | --- | --- |
@@ -24,6 +24,13 @@ Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https:/
 | Himnario, sermones, avisos y archivos | Listas con búsqueda; los himnos se imprimen; los avisos vigentes salen en Inicio y en el modo culto |
 | Modo culto (salón) | El culto paso a paso: qué va, qué sigue, quién dirige y qué pista; flechas del teclado para avanzar |
 | Bandeja de impresión (oficina) | Al abrir la app y cada 10 minutos baja los adjuntos del correo de impresión; los de personas registradas quedan listos para imprimir y los demás van a Revisar |
+| Bienvenida y oración por QR | Formularios públicos sin cuenta; la persona autoriza sus datos (Ley 1581). Los nuevos llegan a Bienvenida, donde se registran como visitantes |
+| Seguimientos | Al registrar a alguien se crean 5 seguimientos para un responsable: en 48 horas y uno semanal por cuatro semanas; botones de WhatsApp y llamada |
+| Peticiones de oración | Las privadas solo las ve el pastor; las compartidas, el equipo de oración |
+| Grupos y ministerios | Grupos pequeños, ministerios, escuela dominical y equipos de servicio con sus integrantes |
+| Voluntarios y turnos | Quién sirve en cada equipo en cada culto, con recordatorio por WhatsApp |
+| Asistencia | Conteo de adultos, niños y visitantes por culto; lista por grupo |
+| Importar de ChMeetings | Personas desde un CSV exportado, sin repetir celulares ni correos |
 | Señales de sonido (salón) | El celular de atrás manda señales por el wifi del templo y el PC del salón las muestra en grande hasta que alguien toca Entendido |
 
 ## Tecnología
@@ -76,12 +83,18 @@ npm run package:win
 
 Deja el instalador en `dist/`. En cada PC: instalar, entrar, elegir Oficina o Salón y, en Configuración, marcar "Abrir la app al iniciar Windows" y "Pantalla completa".
 
-## Versión web para el celular
+## Versión web para el celular y formularios del QR
+
+Los formularios de bienvenida y oración, y la app en el celular, viven en Firebase Hosting:
 
 ```
+npm install -g firebase-tools
+firebase login
 npm run build:web
-firebase deploy --only hosting
+firebase deploy --only hosting,firestore:rules --project ibbm-1610e
 ```
+
+Quedan en `https://ibbm-1610e.web.app`. Los códigos QR para imprimir están en Bienvenida > Códigos QR. El mismo comando publica las reglas de `firestore.rules`.
 
 ## Estructura
 
@@ -96,4 +109,4 @@ firestore.rules Permisos por rol
 
 ## Próxima fase
 
-Fase 2, personas y cuidado: formularios de bienvenida y oración por QR, seguimientos, grupos y ministerios, voluntarios y turnos, asistencia. Al terminarla, ChMeetings deja de usarse.
+Fase 3, oficina: tesorería, cierre de mes, informes, impresión de documentos y secretaría.

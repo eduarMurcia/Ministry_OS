@@ -1,11 +1,14 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, setDoc, updateDoc, type DocumentData
+  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc,
+  where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
-import type { Archivo, Aviso, Culto, Familia, Himno, Persona, Sermon, Usuario } from './tipos'
+import type {
+  Archivo, Asistencia, Aviso, Culto, Familia, Grupo, Himno, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
+} from './tipos'
 
 export function useColeccion<T>(nombre: string, campoOrden: string): T[] {
   const [items, setItems] = useState<T[]>([])
@@ -94,4 +97,127 @@ export async function crearCultos(semanas: number): Promise<number> {
     creados++
   }
   return creados
+}
+
+// ---------- Fase 2 ----------
+
+/** Como useColeccion, con filtros. `clave` cambia cuando cambian los filtros. */
+export function useConsulta<T>(nombre: string, clave: string, filtros: QueryConstraint[] | null): T[] {
+  const [items, setItems] = useState<T[]>([])
+  useEffect(() => {
+    if (!filtros) return
+    return onSnapshot(
+      query(collection(db, nombre), ...filtros),
+      (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }) as T)),
+      () => setItems([])
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nombre, clave])
+  return items
+}
+
+export const useSolicitudesNuevas = () =>
+  useConsulta<Solicitud>('solicitudes', 'nuevas', [where('estado', '==', 'nueva')])
+
+/** El pastor ve todas las peticiones; el equipo de oración, solo las compartidas. */
+export const usePeticiones = (esPastor: boolean) =>
+  useConsulta<Peticion>('peticiones', esPastor ? 'todas' : 'compartidas', esPastor ? [] : [where('compartir', '==', true)])
+
+/** Pastor y bienvenida ven todos los seguimientos; los demás, solo los suyos. */
+export const useSeguimientos = (uid: string | undefined, verTodos: boolean) =>
+  useConsulta<Seguimiento>('seguimientos', verTodos ? 'todos' : `de-${uid}`, uid ? (verTodos ? [] : [where('responsableUid', '==', uid)]) : null)
+
+export const useGrupos = () => useColeccion<Grupo>('grupos', 'nombre')
+export const useAsistencias = () => useColeccion<Asistencia>('asistencias', 'fecha')
+
+// Formularios públicos (sin sesión). Las reglas solo dejan crear, nunca leer.
+
+export async function enviarSolicitud(s: Omit<Solicitud, 'id' | 'creadoEn' | 'estado' | 'personaId'>): Promise<void> {
+  await addDoc(collection(db, 'solicitudes'), { ...s, creadoEn: serverTimestamp(), estado: 'nueva', personaId: null })
+}
+
+export async function enviarPeticion(p: Omit<Peticion, 'id' | 'creadoEn' | 'estado'>): Promise<void> {
+  await addDoc(collection(db, 'peticiones'), { ...p, creadoEn: serverTimestamp(), estado: 'nueva' })
+}
+
+function sumarDias(fecha: Date, dias: number): string {
+  const d = new Date(fecha)
+  d.setDate(d.getDate() + dias)
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * Regla de seguimiento del plan de montaje: un contacto en las primeras 48 horas
+ * y luego uno semanal durante cuatro semanas, todos con el mismo responsable.
+ */
+export function planSeguimiento(
+  persona: { id: string; nombre: string; celular: string },
+  responsable: { uid: string; nombre: string },
+  tipo: TipoContacto,
+  desde = new Date()
+): Omit<Seguimiento, 'id'>[] {
+  const base = {
+    personaId: persona.id, personaNombre: persona.nombre, celular: persona.celular,
+    responsableUid: responsable.uid, responsableNombre: responsable.nombre,
+    estado: 'pendiente' as const, notas: '', creadoEn: Date.now()
+  }
+  return [
+    { ...base, tipo, fecha: sumarDias(desde, 2), motivo: 'Primer contacto (48 horas)' },
+    ...[1, 2, 3, 4].map((s) => ({ ...base, tipo, fecha: sumarDias(desde, 2 + 7 * s), motivo: `Seguimiento semana ${s}` }))
+  ]
+}
+
+/** Convierte una solicitud de bienvenida en persona (visitante) y crea su plan de seguimiento. */
+export async function registrarSolicitud(
+  s: Solicitud,
+  responsable: { uid: string; nombre: string } | null
+): Promise<string> {
+  const ahora = Date.now()
+  const lote = writeBatch(db)
+  const ref = doc(collection(db, 'personas'))
+  lote.set(ref, {
+    nombres: s.nombres, apellidos: s.apellidos, celular: s.celular, correo: s.correo, estado: 'visitante',
+    familiaId: null, parentesco: '', fechaNacimiento: null, fechaBautismo: null,
+    notas: [s.comoSeEntero && `Cómo nos conoció: ${s.comoSeEntero}`, s.peticion && `Petición: ${s.peticion}`].filter(Boolean).join('\n'),
+    autorizaDatos: s.autorizaDatos, fechaAutorizacion: s.creadoEn ? new Date(s.creadoEn.toMillis()).toISOString().slice(0, 10) : null,
+    creadoEn: ahora, actualizadoEn: ahora
+  })
+  lote.update(doc(db, 'solicitudes', s.id), { estado: 'registrada', personaId: ref.id })
+  if (responsable && s.quiereContacto !== 'ninguno') {
+    for (const seg of planSeguimiento({ id: ref.id, nombre: `${s.nombres} ${s.apellidos}`.trim(), celular: s.celular }, responsable, s.quiereContacto)) {
+      lote.set(doc(collection(db, 'seguimientos')), seg)
+    }
+  }
+  await lote.commit()
+  return ref.id
+}
+
+export async function crearSeguimientos(segs: Omit<Seguimiento, 'id'>[]): Promise<void> {
+  const lote = writeBatch(db)
+  for (const s of segs) lote.set(doc(collection(db, 'seguimientos')), s)
+  await lote.commit()
+}
+
+/** Importa personas en lotes de 400 (Firestore permite 500 escrituras por lote). */
+export async function importarPersonas(filas: Omit<Persona, 'id' | 'creadoEn' | 'actualizadoEn'>[]): Promise<number> {
+  const ahora = Date.now()
+  for (let i = 0; i < filas.length; i += 400) {
+    const lote = writeBatch(db)
+    for (const f of filas.slice(i, i + 400)) lote.set(doc(collection(db, 'personas')), { ...f, creadoEn: ahora, actualizadoEn: ahora })
+    await lote.commit()
+  }
+  return filas.length
+}
+
+/** Enlace de WhatsApp con el mensaje escrito; quien lo abre decide si lo envía. */
+export function enlaceWhatsApp(celular: string, texto: string): string | null {
+  let n = celular.replace(/\D/g, '')
+  if (n.length === 10 && n.startsWith('3')) n = `57${n}`
+  if (n.length < 11) return null
+  return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`
+}
+
+export async function actualizarDoc(coleccion: string, id: string, cambios: DocumentData): Promise<void> {
+  await updateDoc(doc(db, coleccion, id), cambios)
 }

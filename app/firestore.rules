@@ -17,9 +17,13 @@ service cloud.firestore {
     function esPastor() {
       return activo() && usuario().roles.hasAny(['pastor']);
     }
+    function texto(v, maximo) {
+      return v is string && v.size() <= maximo;
+    }
 
     match /usuarios/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || esPastor());
+      // Cada uno lee su ficha; los usuarios activos ven nombres y roles para asignar responsables.
+      allow read: if request.auth != null && (request.auth.uid == uid || activo());
       // Quien crea su cuenta solo puede crear su ficha sin roles y sin acceso.
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nombre', 'roles', 'activo'])
@@ -70,6 +74,63 @@ service cloud.firestore {
     match /archivos/{id} {
       allow read: if activo();
       allow write: if tieneRol(['secretaria']);
+    }
+
+    // ---------- Fase 2 ----------
+
+    // Formulario de bienvenida (QR): cualquiera puede enviar uno, nadie de fuera puede leer.
+    match /solicitudes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombres', 'apellidos', 'celular', 'correo', 'comoSeEntero',
+          'quiereContacto', 'peticion', 'autorizaDatos', 'creadoEn', 'estado', 'personaId'])
+        && texto(request.resource.data.nombres, 80) && request.resource.data.nombres.size() > 0
+        && texto(request.resource.data.apellidos, 80)
+        && texto(request.resource.data.celular, 20) && request.resource.data.celular.size() > 0
+        && texto(request.resource.data.correo, 120)
+        && texto(request.resource.data.comoSeEntero, 200)
+        && texto(request.resource.data.peticion, 1000)
+        && request.resource.data.quiereContacto in ['llamada', 'whatsapp', 'visita', 'ninguno']
+        && request.resource.data.autorizaDatos == true
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.estado == 'nueva'
+        && request.resource.data.personaId == null;
+      allow read, update: if tieneRol(['bienvenida', 'secretaria']);
+      allow delete: if esPastor();
+    }
+
+    // Peticiones de oración (QR): las privadas solo las ve el pastor.
+    match /peticiones/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombre', 'texto', 'compartir', 'quiereLlamada', 'celular', 'creadoEn', 'estado'])
+        && texto(request.resource.data.nombre, 80)
+        && texto(request.resource.data.texto, 2000) && request.resource.data.texto.size() > 0
+        && request.resource.data.compartir is bool
+        && request.resource.data.quiereLlamada is bool
+        && texto(request.resource.data.celular, 20)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.estado == 'nueva';
+      allow read: if esPastor() || (tieneRol(['oracion']) && resource.data.compartir == true);
+      allow update: if esPastor()
+        || (tieneRol(['oracion']) && resource.data.compartir == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+            && request.resource.data.estado in ['nueva', 'orando', 'respondida', 'archivada']);
+      allow delete: if esPastor();
+    }
+
+    // Seguimientos: cada responsable ve y cierra los suyos; bienvenida y pastor ven todos.
+    match /seguimientos/{id} {
+      allow read: if tieneRol(['bienvenida']) || (activo() && resource.data.responsableUid == request.auth.uid);
+      allow create: if activo();
+      allow update: if tieneRol(['bienvenida']) || (activo() && resource.data.responsableUid == request.auth.uid);
+      allow delete: if esPastor();
+    }
+
+    match /grupos/{id} {
+      allow read: if activo();
+      allow write: if tieneRol(['secretaria']);
+    }
+
+    match /asistencias/{id} {
+      allow read: if activo();
+      allow write: if tieneRol(['bienvenida', 'secretaria']);
     }
   }
 }

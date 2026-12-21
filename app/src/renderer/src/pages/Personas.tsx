@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { guardarPersona, useFamilias, usePersonas, type PersonaNueva } from '../lib/datos'
+import { guardarPersona, importarPersonas, useFamilias, usePersonas, type PersonaNueva } from '../lib/datos'
+import { adivinarColumnas, leerCSV } from '../lib/csv'
 import { ESTADOS_PERSONA, type EstadoPersona, type Persona } from '../lib/tipos'
 
 const VACIA: PersonaNueva = {
@@ -16,6 +17,7 @@ export default function Personas() {
   const [buscar, setBuscar] = useState('')
   const [editando, setEditando] = useState<(PersonaNueva & { id?: string }) | null>(null)
   const [error, setError] = useState('')
+  const [importando, setImportando] = useState<{ filas: string[][]; columnas: ReturnType<typeof adivinarColumnas>; autoriza: boolean; mensaje: string } | null>(null)
 
   const filtradas = useMemo(() => {
     const t = buscar.trim().toLowerCase()
@@ -42,6 +44,66 @@ export default function Personas() {
 
   const campo = <K extends keyof PersonaNueva>(k: K, v: PersonaNueva[K]) =>
     setEditando((p) => (p ? { ...p, [k]: v } : p))
+
+  async function elegirArchivo(archivo: File | undefined) {
+    if (!archivo) return
+    const filas = leerCSV(await archivo.text())
+    if (filas.length < 2) return setImportando({ filas: [], columnas: adivinarColumnas([]), autoriza: false, mensaje: 'El archivo no tiene filas.' })
+    setImportando({ filas, columnas: adivinarColumnas(filas[0]), autoriza: false, mensaje: '' })
+  }
+
+  if (importando) {
+    const actual = importando
+    const [encabezados = [], ...datos] = importando.filas
+    const col = importando.columnas
+    const valor = (f: string[], i: number) => (i >= 0 ? (f[i] ?? '').trim() : '')
+    const existentes = new Set(personas.flatMap((p) => [p.celular.replace(/\D/g, ''), p.correo.toLowerCase()]).filter(Boolean))
+    const nuevas = datos
+      .map((f) => ({ nombres: valor(f, col.nombres), apellidos: valor(f, col.apellidos), celular: valor(f, col.celular), correo: valor(f, col.correo).toLowerCase() }))
+      .filter((p) => p.nombres)
+      .filter((p) => !existentes.has(p.celular.replace(/\D/g, '')) && !existentes.has(p.correo))
+    const elegir = (k: keyof typeof col) => (
+      <label>{k === 'nombres' ? 'Nombres' : k === 'apellidos' ? 'Apellidos' : k === 'celular' ? 'Celular' : 'Correo'}
+        <select value={col[k]} onChange={(e) => setImportando({ ...importando, columnas: { ...col, [k]: Number(e.target.value) } })}>
+          <option value={-1}>(ninguna)</option>
+          {encabezados.map((h, i) => <option key={i} value={i}>{h}</option>)}
+        </select>
+      </label>
+    )
+    async function importar() {
+      const hoy = new Date().toISOString().slice(0, 10)
+      const n = await importarPersonas(nuevas.map((p) => ({
+        ...p, estado: 'asistente', familiaId: null, parentesco: '', fechaNacimiento: null, fechaBautismo: null,
+        notas: 'Importado de ChMeetings', autorizaDatos: true, fechaAutorizacion: hoy
+      })))
+      setImportando({ ...actual, filas: [], mensaje: `Se importaron ${n} personas.` })
+    }
+    return (
+      <div className="formulario">
+        <h1>Importar personas (CSV)</h1>
+        {importando.mensaje && <p className="nota">{importando.mensaje}</p>}
+        {encabezados.length > 0 && (
+          <>
+            <p className="nota">Revise qué columna del archivo corresponde a cada dato. Las personas cuyo celular o correo ya están en la app no se repiten.</p>
+            <div className="fila">{elegir('nombres')}{elegir('apellidos')}{elegir('celular')}{elegir('correo')}</div>
+            <table className="tabla">
+              <thead><tr><th>Nombres</th><th>Apellidos</th><th>Celular</th><th>Correo</th></tr></thead>
+              <tbody>{nuevas.slice(0, 5).map((p, i) => <tr key={i} className="sin-hover"><td>{p.nombres}</td><td>{p.apellidos}</td><td>{p.celular}</td><td>{p.correo}</td></tr>)}</tbody>
+            </table>
+            <p className="nota">{nuevas.length} personas nuevas de {datos.length} filas.</p>
+            <label className="casilla">
+              <input type="checkbox" checked={importando.autoriza} onChange={(e) => setImportando({ ...importando, autoriza: e.target.checked })} />
+              Estas personas ya dieron su autorización de datos a la iglesia (Ley 1581 de 2012)
+            </label>
+          </>
+        )}
+        <div className="fila">
+          {encabezados.length > 0 && <button disabled={!importando.autoriza || nuevas.length === 0} onClick={() => void importar()}>Importar {nuevas.length}</button>}
+          <button className="secundario" onClick={() => setImportando(null)}>Volver</button>
+        </div>
+      </div>
+    )
+  }
 
   if (editando) {
     return (
@@ -101,6 +163,10 @@ export default function Personas() {
       <div className="fila">
         <h1>Personas</h1>
         <span className="espacio" />
+        <label className="boton secundario">
+          Importar CSV
+          <input type="file" accept=".csv,text/csv" hidden onChange={(e) => void elegirArchivo(e.target.files?.[0])} />
+        </label>
         <button onClick={() => setEditando({ ...VACIA })}>Nueva persona</button>
       </div>
       <input className="buscador" placeholder="Buscar por nombre, celular o correo" value={buscar} onChange={(e) => setBuscar(e.target.value)} />

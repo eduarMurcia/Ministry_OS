@@ -108,6 +108,14 @@ function crearVentana(): void {
     return { action: 'deny' }
   })
 
+  // Enlaces de llamada y correo: los abre Windows con su programa, sin salir de la app.
+  ventana.webContents.on('will-navigate', (evento, url) => {
+    if (url.startsWith('tel:') || url.startsWith('mailto:') || url.startsWith('https://wa.me/')) {
+      evento.preventDefault()
+      void shell.openExternal(url)
+    }
+  })
+
   if (process.env.ELECTRON_RENDERER_URL) {
     void ventana.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {

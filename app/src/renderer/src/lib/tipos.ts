@@ -128,6 +128,8 @@ export interface Culto {
   hechos: Record<string, Hecho | null>
   /** Índice del paso que va en vivo en el modo culto. */
   actual: number
+  /** Voluntario asignado por equipo de servicio: id del grupo → id de la persona. */
+  turnos?: Record<string, string>
   notas: string
 }
 
@@ -170,4 +172,88 @@ export interface Archivo {
   categoria: string
   enlace: string
   creadoEn: number
+}
+
+// ---------- Fase 2: personas y cuidado ----------
+
+/** solicitudes/{id}: lo que llena una persona nueva en el formulario de bienvenida (QR). */
+export interface Solicitud {
+  id: string
+  nombres: string
+  apellidos: string
+  celular: string
+  correo: string
+  comoSeEntero: string
+  quiereContacto: 'llamada' | 'whatsapp' | 'visita' | 'ninguno'
+  peticion: string
+  autorizaDatos: boolean
+  /** Fecha del servidor (Timestamp de Firestore). */
+  creadoEn: { toMillis: () => number } | null
+  estado: 'nueva' | 'registrada' | 'descartada'
+  personaId: string | null
+}
+
+/** peticiones/{id}: petición de oración desde el QR o registrada a mano. */
+export interface Peticion {
+  id: string
+  nombre: string
+  texto: string
+  /** true = la ve el equipo de oración; false = solo el pastor. */
+  compartir: boolean
+  quiereLlamada: boolean
+  celular: string
+  creadoEn: { toMillis: () => number } | null
+  estado: 'nueva' | 'orando' | 'respondida' | 'archivada'
+}
+
+export const TIPOS_CONTACTO = ['llamada', 'whatsapp', 'visita'] as const
+export type TipoContacto = (typeof TIPOS_CONTACTO)[number]
+
+/** seguimientos/{id}: un contacto pendiente con una persona, asignado a un usuario. */
+export interface Seguimiento {
+  id: string
+  personaId: string
+  personaNombre: string
+  celular: string
+  responsableUid: string
+  responsableNombre: string
+  tipo: TipoContacto
+  fecha: string // AAAA-MM-DD
+  motivo: string
+  estado: 'pendiente' | 'hecho'
+  notas: string
+  creadoEn: number
+}
+
+export const TIPOS_GRUPO = ['celula', 'ministerio', 'escuela', 'equipo'] as const
+export type TipoGrupo = (typeof TIPOS_GRUPO)[number]
+export const NOMBRE_TIPO_GRUPO: Record<TipoGrupo, string> = {
+  celula: 'Grupo pequeño',
+  ministerio: 'Ministerio',
+  escuela: 'Escuela dominical',
+  equipo: 'Equipo de servicio'
+}
+
+/** grupos/{id}. Los equipos de servicio (sonido, proyección, aseo…) son grupos de tipo "equipo". */
+export interface Grupo {
+  id: string
+  nombre: string
+  tipo: TipoGrupo
+  lider: string
+  reunion: string
+  miembros: string[] // ids de personas
+}
+
+/** asistencias/{id}: conteo de un culto o una reunión de grupo. */
+export interface Asistencia {
+  id: string
+  fecha: string
+  tipo: 'culto' | 'grupo'
+  refId: string
+  refNombre: string
+  adultos: number
+  ninos: number
+  visitantes: number
+  presentes: string[] // ids de personas (grupos)
+  notas: string
 }
