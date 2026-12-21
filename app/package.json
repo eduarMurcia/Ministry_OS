@@ -1,6 +1,6 @@
 {
   "name": "pibb-central",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "App principal de la Primera Iglesia Bíblica Bautista de Montenegro: modos Oficina y Salón",
   "main": "out/main/index.js",
