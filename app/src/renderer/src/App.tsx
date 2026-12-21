@@ -1,46 +1,51 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { firebaseConfigurado } from './lib/firebase'
 import { esEscritorio, leerConfigPC, type ConfigPC } from './lib/plataforma'
 import { useSesion } from './lib/sesion'
 import type { Modo } from './lib/tipos'
 import Ingresar from './pages/Ingresar'
-import { FormularioBienvenida, FormularioOracion } from './pages/Formularios'
 import ElegirModo from './pages/ElegirModo'
 import Inicio from './pages/Inicio'
-import Personas from './pages/Personas'
-import Familias from './pages/Familias'
-import Usuarios from './pages/Usuarios'
-import Configuracion from './pages/Configuracion'
-import Cultos, { IrAChecklist } from './pages/Cultos'
-import Culto from './pages/Culto'
-import Himnario from './pages/Himnario'
-import Sermones from './pages/Sermones'
-import Avisos from './pages/Avisos'
-import Archivos from './pages/Archivos'
-import ModoCulto from './pages/ModoCulto'
-import Bandeja from './pages/Bandeja'
-import Senales, { SenalesAtras } from './pages/Senales'
-import Bienvenida from './pages/Bienvenida'
-import Seguimientos from './pages/Seguimientos'
-import Peticiones from './pages/Peticiones'
-import Grupos from './pages/Grupos'
-import Asistencia from './pages/Asistencia'
-import Turnos from './pages/Turnos'
-import Tesoreria from './pages/Tesoreria'
-import CierreMes from './pages/CierreMes'
-import Informes from './pages/Informes'
-import Impresion from './pages/Impresion'
-import Imprimir from './pages/Imprimir'
-import Secretaria from './pages/Secretaria'
-import Proyeccion from './pages/Proyeccion'
-import Pantalla from './pages/Pantalla'
-import Pistas from './pages/Pistas'
-import ControlRemoto from './pages/ControlRemoto'
-import Eventos from './pages/Eventos'
-import FormularioEvento from './pages/FormularioEvento'
-import Inventario from './pages/Inventario'
 import Marco from './components/Marco'
+
+// Cada pantalla se baja cuando se abre, para que la app (y los formularios del QR en el celular) carguen rápido.
+const FormularioBienvenida = lazy(() => import('./pages/Formularios').then((m) => ({ default: m.FormularioBienvenida })))
+const FormularioOracion = lazy(() => import('./pages/Formularios').then((m) => ({ default: m.FormularioOracion })))
+const Personas = lazy(() => import('./pages/Personas'))
+const Familias = lazy(() => import('./pages/Familias'))
+const Usuarios = lazy(() => import('./pages/Usuarios'))
+const Configuracion = lazy(() => import('./pages/Configuracion'))
+const Cultos = lazy(() => import('./pages/Cultos'))
+const IrAChecklist = lazy(() => import('./pages/Cultos').then((m) => ({ default: m.IrAChecklist })))
+const Culto = lazy(() => import('./pages/Culto'))
+const Himnario = lazy(() => import('./pages/Himnario'))
+const Sermones = lazy(() => import('./pages/Sermones'))
+const Avisos = lazy(() => import('./pages/Avisos'))
+const Archivos = lazy(() => import('./pages/Archivos'))
+const ModoCulto = lazy(() => import('./pages/ModoCulto'))
+const Bandeja = lazy(() => import('./pages/Bandeja'))
+const Senales = lazy(() => import('./pages/Senales'))
+const SenalesAtras = lazy(() => import('./pages/Senales').then((m) => ({ default: m.SenalesAtras })))
+const Bienvenida = lazy(() => import('./pages/Bienvenida'))
+const Seguimientos = lazy(() => import('./pages/Seguimientos'))
+const Peticiones = lazy(() => import('./pages/Peticiones'))
+const Grupos = lazy(() => import('./pages/Grupos'))
+const Asistencia = lazy(() => import('./pages/Asistencia'))
+const Turnos = lazy(() => import('./pages/Turnos'))
+const Tesoreria = lazy(() => import('./pages/Tesoreria'))
+const CierreMes = lazy(() => import('./pages/CierreMes'))
+const Informes = lazy(() => import('./pages/Informes'))
+const Impresion = lazy(() => import('./pages/Impresion'))
+const Imprimir = lazy(() => import('./pages/Imprimir'))
+const Secretaria = lazy(() => import('./pages/Secretaria'))
+const Proyeccion = lazy(() => import('./pages/Proyeccion'))
+const Pantalla = lazy(() => import('./pages/Pantalla'))
+const Pistas = lazy(() => import('./pages/Pistas'))
+const ControlRemoto = lazy(() => import('./pages/ControlRemoto'))
+const Eventos = lazy(() => import('./pages/Eventos'))
+const FormularioEvento = lazy(() => import('./pages/FormularioEvento'))
+const Inventario = lazy(() => import('./pages/Inventario'))
 
 export default function App() {
   const ubicacion = useLocation()
@@ -52,7 +57,7 @@ export default function App() {
   }, [])
 
   // La pantalla del proyector no necesita sesión: muestra lo que manda el PC del salón.
-  if (ubicacion.pathname === '/pantalla') return <Pantalla />
+  if (ubicacion.pathname === '/pantalla') return <Suspense fallback={null}><Pantalla /></Suspense>
   if (!firebaseConfigurado) {
     return (
       <div className="centro">
@@ -64,12 +69,14 @@ export default function App() {
   // Los formularios del QR se abren sin cuenta.
   if (ubicacion.pathname.startsWith('/formulario/')) {
     return (
+      <Suspense fallback={<div className="centro">Cargando…</div>}>
       <Routes>
         <Route path="/formulario/bienvenida" element={<FormularioBienvenida />} />
         <Route path="/formulario/oracion" element={<FormularioOracion />} />
         <Route path="/formulario/evento/:id" element={<FormularioEvento />} />
         <Route path="*" element={<div className="centro">Formulario no encontrado</div>} />
       </Routes>
+      </Suspense>
     )
   }
   if (cuenta && error) {
@@ -108,6 +115,7 @@ export default function App() {
 
   return (
     <Marco modo={modo}>
+      <Suspense fallback={<p className="nota">Cargando…</p>}>
       <Routes>
         <Route path="/" element={<Inicio modo={modo} />} />
         <Route path="/personas" element={<Personas />} />
@@ -144,6 +152,7 @@ export default function App() {
         <Route path="/inventario" element={<Inventario />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </Marco>
   )
 }
