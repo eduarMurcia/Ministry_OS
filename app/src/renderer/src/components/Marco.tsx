@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useSesion } from '../lib/sesion'
 import { esEscritorio } from '../lib/plataforma'
 import type { Modo } from '../lib/tipos'
+import AvisoSenales from './AvisoSenales'
+import RevisorBandeja from './RevisorBandeja'
 
 const NOMBRE_MODO: Record<Modo, string> = { oficina: 'Oficina', salon: 'Salón', celular: 'Celular' }
 
@@ -19,6 +21,8 @@ export default function Marco({ modo, children }: { modo: Modo; children: ReactN
         <button className="secundario" onClick={() => void salir()}>Salir</button>
       </header>
       <main className="contenido">{children}</main>
+      {modo === 'salon' && <AvisoSenales />}
+      {modo === 'oficina' && usuario?.activo && <RevisorBandeja />}
     </div>
   )
 }

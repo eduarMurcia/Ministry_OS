@@ -11,6 +11,15 @@ import Personas from './pages/Personas'
 import Familias from './pages/Familias'
 import Usuarios from './pages/Usuarios'
 import Configuracion from './pages/Configuracion'
+import Cultos, { IrAChecklist } from './pages/Cultos'
+import Culto from './pages/Culto'
+import Himnario from './pages/Himnario'
+import Sermones from './pages/Sermones'
+import Avisos from './pages/Avisos'
+import Archivos from './pages/Archivos'
+import ModoCulto from './pages/ModoCulto'
+import Bandeja from './pages/Bandeja'
+import Senales, { SenalesAtras } from './pages/Senales'
 import Marco from './components/Marco'
 
 export default function App() {
@@ -54,6 +63,17 @@ export default function App() {
         <Route path="/familias" element={<Familias />} />
         <Route path="/usuarios" element={<Usuarios />} />
         <Route path="/configuracion" element={<Configuracion alCambiar={setConfig} />} />
+        <Route path="/cultos" element={<Cultos />} />
+        <Route path="/cultos/:id" element={<Culto />} />
+        <Route path="/checklist" element={<IrAChecklist />} />
+        <Route path="/senales-atras" element={<SenalesAtras />} />
+        <Route path="/himnario" element={<Himnario />} />
+        <Route path="/sermones" element={<Sermones />} />
+        <Route path="/avisos" element={<Avisos />} />
+        <Route path="/archivos" element={<Archivos />} />
+        <Route path="/modo-culto" element={<ModoCulto />} />
+        <Route path="/bandeja" element={<Bandeja />} />
+        <Route path="/senales" element={<Senales />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Marco>

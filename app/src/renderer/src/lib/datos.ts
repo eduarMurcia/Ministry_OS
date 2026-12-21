@@ -1,12 +1,13 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, collection, doc, onSnapshot, orderBy, query, setDoc, updateDoc, type DocumentData
+  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, setDoc, updateDoc, type DocumentData
 } from 'firebase/firestore'
 import { db } from './firebase'
-import type { Familia, Persona, Usuario } from './tipos'
+import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
+import type { Archivo, Aviso, Culto, Familia, Himno, Persona, Sermon, Usuario } from './tipos'
 
-function useColeccion<T>(nombre: string, campoOrden: string): T[] {
+export function useColeccion<T>(nombre: string, campoOrden: string): T[] {
   const [items, setItems] = useState<T[]>([])
   useEffect(
     () => onSnapshot(query(collection(db, nombre), orderBy(campoOrden)), (s) =>
@@ -22,7 +23,7 @@ export const useFamilias = () => useColeccion<Familia>('familias', 'nombre')
 export const useUsuarios = () =>
   useColeccion<Usuario & { id: string }>('usuarios', 'nombre').map((u) => ({ ...u, uid: u.id }))
 
-const sinId = <T extends { id?: string }>(obj: T): DocumentData => {
+const sinId = <T extends object>(obj: T & { id?: string }): DocumentData => {
   const { id: _id, ...resto } = obj
   return resto
 }
@@ -49,4 +50,48 @@ export async function actualizarUsuario(uid: string, cambios: Partial<Omit<Usuar
 /** Ficha inicial de quien crea su cuenta: sin roles y sin acceso hasta que el pastor la active. */
 export async function crearFichaUsuario(uid: string, nombre: string): Promise<void> {
   await setDoc(doc(db, 'usuarios', uid), { nombre, roles: [], activo: false })
+}
+
+// ---------- Fase 1 ----------
+
+export const useCultos = () => useColeccion<Culto>('cultos', 'fecha')
+export const useHimnos = () => useColeccion<Himno>('himnos', 'titulo')
+export const useSermones = () => useColeccion<Sermon>('sermones', 'titulo')
+export const useAvisos = () => useColeccion<Aviso>('avisos', 'desde')
+export const useArchivos = () => useColeccion<Archivo>('archivos', 'nombre')
+
+/** Crea o actualiza un documento; sin id lo crea con id automático. */
+export async function guardar<T extends object>(coleccion: string, obj: T & { id?: string }): Promise<string> {
+  if (obj.id) {
+    await setDoc(doc(db, coleccion, obj.id), sinId(obj))
+    return obj.id
+  }
+  const ref = await addDoc(collection(db, coleccion), sinId(obj))
+  return ref.id
+}
+
+export async function borrar(coleccion: string, id: string): Promise<void> {
+  await deleteDoc(doc(db, coleccion, id))
+}
+
+export async function actualizarCulto(id: string, cambios: Partial<Omit<Culto, 'id'>>): Promise<void> {
+  await updateDoc(doc(db, 'cultos', id), cambios)
+}
+
+export async function marcarPaso(cultoId: string, pasoId: string, por: string | null): Promise<void> {
+  await updateDoc(doc(db, 'cultos', cultoId), { [`hechos.${pasoId}`]: por ? { por, en: Date.now() } : null })
+}
+
+/** Crea los domingos y miércoles de las próximas semanas que todavía no existan. Devuelve cuántos creó. */
+export async function crearCultos(semanas: number): Promise<number> {
+  let creados = 0
+  for (const { fecha, tipo } of proximasFechas(semanas)) {
+    const ref = doc(db, 'cultos', `${fecha}-${tipo}`)
+    if ((await getDoc(ref)).exists()) continue
+    await setDoc(ref, {
+      fecha, tipo, predica: '', items: ordenModelo(tipo), checklist: checklistModelo(tipo), hechos: {}, actual: 0, notas: ''
+    })
+    creados++
+  }
+  return creados
 }

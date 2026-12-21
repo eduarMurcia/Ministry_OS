@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useAvisos } from '../lib/datos'
 import { modulosVisibles } from '../lib/modulos'
+import { avisosVigentes } from './Avisos'
 import { useSesion } from '../lib/sesion'
 import type { Modo } from '../lib/tipos'
 
@@ -8,10 +10,16 @@ export default function Inicio({ modo }: { modo: Modo }) {
   const modulos = modulosVisibles(modo, usuario?.roles ?? [])
   const listos = modulos.filter((m) => m.ruta)
   const proximos = modulos.filter((m) => !m.ruta).sort((a, b) => a.fase - b.fase)
+  const avisos = avisosVigentes(useAvisos())
 
   return (
     <>
       <h1>Hola, {usuario?.nombre.split(' ')[0]}</h1>
+      {avisos.length > 0 && (
+        <div className="tarjeta avisos-hoy">
+          {avisos.map((a) => <p key={a.id}><strong>{a.titulo}</strong> {a.texto}</p>)}
+        </div>
+      )}
       <div className="mosaico">
         {listos.map((m) => (
           <Link key={m.id} to={m.ruta!} className="baldosa">
