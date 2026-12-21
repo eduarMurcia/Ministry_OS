@@ -274,3 +274,4 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
   .tabla { display: block; overflow-x: auto; }
   .mosaico { grid-template-columns: 1fr 1fr; }
 }
+.diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
