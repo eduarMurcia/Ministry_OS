@@ -50,10 +50,14 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "publicar=prueba" >> "$GITHUB_OUTPUT"
             echo "PR: solo se arma el instalador, sin publicar."
-          elif gh release view "v$v" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          elif gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.yml; then
+            # Solo cuenta como publicada si el Release tiene latest.yml (lo que busca la actualización automática).
             echo "publicar=no" >> "$GITHUB_OUTPUT"
             echo "La versión $v ya está publicada. No se hace nada."
           else
+            if gh release view "v$v" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "El Release v$v existe pero está incompleto: se le suben los archivos que faltan."
+            fi
             echo "publicar=si" >> "$GITHUB_OUTPUT"
           fi
 
@@ -90,20 +94,45 @@ jobs:
           npx tsc --noEmit -p tsconfig.json
           npx electron-vite build
 
-      - name: Armar el instalador y publicar el Release
+      # El instalador se arma sin publicar y luego se sube todo junto con gh.
+      # (Con --publish always, electron-builder sube el .exe y el .blockmap a la vez y los dos
+      # intentan crear el Release; uno falla y queda un Release a medias.)
+      - name: Armar el instalador
+        if: steps.version.outputs.publicar != 'no'
+        run: npx electron-builder --win --publish never
+
+      - name: Revisar que estén los archivos de la actualización
+        if: steps.version.outputs.publicar != 'no'
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          for f in "dist/PIBB-Central-Setup-$v.exe" "dist/PIBB-Central-Setup-$v.exe.blockmap" dist/latest.yml; do
+            [ -f "$f" ] || { echo "::error::Falta $f"; ls dist; exit 1; }
+          done
+          cat dist/latest.yml
+
+      - name: Publicar el Release
         if: steps.version.outputs.publicar == 'si'
-        run: npx electron-builder --win --publish always
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-
-      - name: Armar el instalador de prueba (PR)
-        if: steps.version.outputs.publicar == 'prueba'
-        run: npx electron-builder --win --publish never
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          archivos=("dist/PIBB-Central-Setup-$v.exe" "dist/PIBB-Central-Setup-$v.exe.blockmap" dist/latest.yml)
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "v$v" "${archivos[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            # gh crea el Release como borrador, sube los archivos y solo entonces lo publica.
+            gh release create "v$v" "${archivos[@]}" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "$v" --notes "PIBB Central $v"
+          fi
 
       - name: Guardar el instalador de prueba
         if: steps.version.outputs.publicar == 'prueba'
         uses: actions/upload-artifact@v4
         with:
           name: PIBB-Central-Setup-${{ steps.version.outputs.version }}
-          path: app/dist/PIBB-Central-Setup-*.exe
+          path: |
+            app/dist/PIBB-Central-Setup-*.exe
+            app/dist/latest.yml
           retention-days: 7
