@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { firebaseConfigurado } from './lib/firebase'
 import { esEscritorio, leerConfigPC, type ConfigPC } from './lib/plataforma'
 import { useSesion } from './lib/sesion'
 import type { Modo } from './lib/tipos'
 import Ingresar from './pages/Ingresar'
+import { FormularioBienvenida, FormularioOracion } from './pages/Formularios'
 import ElegirModo from './pages/ElegirModo'
 import Inicio from './pages/Inicio'
 import Personas from './pages/Personas'
@@ -20,9 +21,16 @@ import Archivos from './pages/Archivos'
 import ModoCulto from './pages/ModoCulto'
 import Bandeja from './pages/Bandeja'
 import Senales, { SenalesAtras } from './pages/Senales'
+import Bienvenida from './pages/Bienvenida'
+import Seguimientos from './pages/Seguimientos'
+import Peticiones from './pages/Peticiones'
+import Grupos from './pages/Grupos'
+import Asistencia from './pages/Asistencia'
+import Turnos from './pages/Turnos'
 import Marco from './components/Marco'
 
 export default function App() {
+  const ubicacion = useLocation()
   const { cargando, cuenta, usuario, error, reintentar, salir } = useSesion()
   const [config, setConfig] = useState<ConfigPC | null | undefined>(undefined)
 
@@ -36,6 +44,16 @@ export default function App() {
         <h1>Falta configurar Firebase</h1>
         <p>Copie <code>.env.example</code> como <code>.env</code> y llene los datos del proyecto. El README explica los pasos.</p>
       </div>
+    )
+  }
+  // Los formularios del QR se abren sin cuenta.
+  if (ubicacion.pathname.startsWith('/formulario/')) {
+    return (
+      <Routes>
+        <Route path="/formulario/bienvenida" element={<FormularioBienvenida />} />
+        <Route path="/formulario/oracion" element={<FormularioOracion />} />
+        <Route path="*" element={<div className="centro">Formulario no encontrado</div>} />
+      </Routes>
     )
   }
   if (cuenta && error) {
@@ -91,6 +109,12 @@ export default function App() {
         <Route path="/modo-culto" element={<ModoCulto />} />
         <Route path="/bandeja" element={<Bandeja />} />
         <Route path="/senales" element={<Senales />} />
+        <Route path="/bienvenida" element={<Bienvenida />} />
+        <Route path="/seguimientos" element={<Seguimientos />} />
+        <Route path="/peticiones" element={<Peticiones />} />
+        <Route path="/grupos" element={<Grupos />} />
+        <Route path="/asistencia" element={<Asistencia />} />
+        <Route path="/turnos" element={<Turnos />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Marco>

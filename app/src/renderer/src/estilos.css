@@ -117,3 +117,20 @@ button.grande { font-size: 1.3rem; padding: 1rem 2rem; }
 @media (max-width: 800px) {
   .modo-culto .en-vivo { grid-template-columns: 1fr; }
 }
+
+/* ---------- Fase 2 ---------- */
+a.boton, label.boton {
+  display: inline-flex; align-items: center; border-radius: 8px; padding: 0.55rem 1rem; text-decoration: none;
+  background: var(--acento); color: #fff; cursor: pointer; font-size: 1rem;
+}
+a.boton.secundario, label.boton.secundario { background: transparent; color: var(--acento); border: 1px solid var(--borde); flex: 0 0 auto; }
+a.boton.mini { padding: 0.2rem 0.6rem; font-size: 0.8rem; margin-left: 0.4rem; }
+.solicitud { margin-bottom: 0.7rem; }
+.solicitud p { margin: 0.4rem 0; }
+.solicitud.atrasado { border-color: #f0b4ae; background: #fff6f5; }
+.lista-marcar { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.3rem 1rem; max-height: 360px; overflow: auto; background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 0.8rem; }
+.corto-ancho { max-width: 360px; }
+.oculto { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.formulario.publico { max-width: 560px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.publico h1 { color: var(--acento); }
+.enlace-qr { word-break: break-all; font-size: 0.75rem; }
