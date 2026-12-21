@@ -236,3 +236,27 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .lista-fechas li.hecho { opacity: 0.6; }
 .lista-fechas .cuando { min-width: 6.5rem; font-weight: 600; color: var(--acento); }
 .fila-texto textarea { width: 100%; }
+
+/* Plan del año */
+.plan-año { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.8rem; }
+.plan-mes { cursor: pointer; padding: 0.8rem; min-height: 8rem; }
+.plan-mes h2 { font-size: 1rem; margin: 0 0 0.4rem; }
+.plan-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; }
+.plan-lista li { display: flex; gap: 0.4rem; border-left: 4px solid #9aa4ae; padding-left: 0.4rem; }
+.plan-lista.grande { font-size: 1rem; gap: 0.5rem; }
+.plan-lista.grande li { padding: 0.3rem 0.5rem; cursor: pointer; }
+.plan-lista .dia { min-width: 2.2rem; font-weight: 700; }
+.plan-lista small { color: #6b7783; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0.4rem 0 0.8rem; font-size: 0.8rem; }
+.leyenda span { border-left: 4px solid #9aa4ae; padding-left: 0.3rem; }
+.plan-culto { border-color: #2f5fa8 !important; }
+.plan-reunion { border-color: #6b4fa8 !important; }
+.plan-campana { border-color: #1f7a3d !important; }
+.plan-celebracion { border-color: #f0b429 !important; }
+.plan-ministerio { border-color: #0f8b8d !important; }
+.plan-evento { border-color: #b85c00 !important; }
+.plan-festivo { border-color: #b3261e !important; color: #7a1f1f; }
+.plan-cristiana { border-color: #8a6d3b !important; font-style: italic; }
+.plan-cumpleanos { border-color: #e0a0c0 !important; }
+.plan-impreso .plan-año.impreso { grid-template-columns: repeat(3, 1fr); gap: 0.4cm; font-size: 9pt; }
+.plan-impreso h2 { font-size: 11pt; }

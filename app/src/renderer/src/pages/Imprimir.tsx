@@ -11,6 +11,7 @@ import { fechaLocal } from '../lib/plantillas'
 import { finDeMes, mesAnterior, saldosPorFondo, sumarPor, totalDe } from '../lib/tesoreria'
 import { NOMBRE_ESTADO_BIEN, NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Evento, type Culto, type DocumentoSecretaria, type Grupo, type Movimiento, type Persona } from '../lib/tipos'
 import { numeroDocumento } from './Secretaria'
+import { usarEntradasDelAño } from './PlanAnual'
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const fechaLarga = (f: string) => `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7)) - 1]} de ${f.slice(0, 4)}`
@@ -74,6 +75,7 @@ export default function Imprimir() {
     case 'acta': return <ActaImpresa id={id!} />
     case 'evento': return <ListaEvento id={id!} />
     case 'inventario': return <ListaInventario />
+    case 'plan': return <PlanImpreso año={Number(id)} />
     default: return <p className="error">Documento no encontrado.</p>
   }
 }
@@ -375,6 +377,29 @@ function ListaInventario() {
         </section>
       ))}
       <div className="firmas"><Firma nombre="" cargo="Revisó" /><Firma nombre="" cargo="Pastor" /></div>
+    </Hoja>
+  )
+}
+
+const MESES_PLAN = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+
+function PlanImpreso({ año }: { año: number }) {
+  const entradas = usarEntradasDelAño(año, false)
+  return (
+    <Hoja clase="plan-impreso">
+      <h1>Plan del año {año}</h1>
+      <div className="plan-año impreso">
+        {MESES_PLAN.map((nombre, m) => (
+          <section key={m}>
+            <h2>{nombre}</h2>
+            <ul className="plan-lista">
+              {entradas.filter((e) => Number(e.fecha.slice(5, 7)) === m + 1).map((e) => (
+                <li key={e.clave} className={`plan-${e.tipo}`}><span className="dia">{Number(e.fecha.slice(8, 10))}</span><span className="que">{e.titulo}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </Hoja>
   )
 }
