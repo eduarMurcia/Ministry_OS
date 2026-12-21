@@ -1,13 +1,13 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
+  addDoc, collection, deleteDoc, doc, getDoc, increment, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
   where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
 import type {
-  Acta, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Movimiento,
+  Acta, Bien, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Evento, Inscripcion, Movimiento,
   Archivo, Asistencia, Aviso, Culto, Familia, Grupo, Himno, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
 } from './tipos'
 
@@ -328,3 +328,47 @@ export function useFicha<T>(coleccion: string, id: string | undefined): T | null
 /** Aportes con nombre de una persona (para la constancia anual). */
 export const useAportesDe = (personaId: string | undefined) =>
   useConsulta<Movimiento>('movimientos', `aportes-${personaId}`, personaId ? [where('personaId', '==', personaId)] : null)
+
+// ---------- Fase 5 ----------
+
+export const useEventos = () => useColeccion<Evento>('eventos', 'fecha')
+export const useInscripciones = (eventoId: string | undefined) =>
+  useConsulta<Inscripcion>(`eventos/${eventoId}/inscripciones`, `ins-${eventoId}`, eventoId ? [] : null)
+export const useBienes = () => useColeccion<Bien>('bienes', 'nombre')
+
+/** Lee un evento una vez, sin sesión (para el formulario público). */
+export async function leerEventoPublico(id: string): Promise<Evento | null> {
+  const d = await getDoc(doc(db, 'eventos', id))
+  return d.exists() ? ({ id: d.id, ...d.data() } as Evento) : null
+}
+
+/**
+ * Inscripción desde el formulario público. Va en una transacción con el contador del evento:
+ * las reglas solo la aceptan si el contador sube exactamente en las personas inscritas y no pasa del cupo.
+ */
+export async function inscribir(eventoId: string, i: Omit<Inscripcion, 'id' | 'creadoEn' | 'pagado' | 'asistio'>): Promise<void> {
+  const refEvento = doc(db, 'eventos', eventoId)
+  const refIns = doc(collection(db, 'eventos', eventoId, 'inscripciones'))
+  await runTransaction(db, async (t) => {
+    const ev = await t.get(refEvento)
+    if (!ev.exists()) throw new Error('El evento no existe.')
+    const e = ev.data() as Evento
+    if (!e.abierto) throw new Error('Las inscripciones de este evento ya cerraron.')
+    const personas = 1 + i.acompanantes
+    if (e.cupo > 0 && (e.inscritos ?? 0) + personas > e.cupo) throw new Error(`No quedan cupos suficientes. Quedan ${Math.max(0, e.cupo - (e.inscritos ?? 0))}.`)
+    t.update(refEvento, { inscritos: (e.inscritos ?? 0) + personas, ultimaInscripcion: refIns.id })
+    t.set(refIns, { ...i, creadoEn: serverTimestamp(), pagado: false, asistio: false })
+  })
+}
+
+/** Borra una inscripción y descuenta sus personas del contador. */
+export async function borrarInscripcion(eventoId: string, ins: Inscripcion): Promise<void> {
+  const lote = writeBatch(db)
+  lote.delete(doc(db, 'eventos', eventoId, 'inscripciones', ins.id))
+  lote.update(doc(db, 'eventos', eventoId), { inscritos: increment(-(1 + (ins.acompanantes ?? 0))) })
+  await lote.commit()
+}
+
+export async function marcarInscripcion(eventoId: string, id: string, cambios: Partial<Pick<Inscripcion, 'pagado' | 'asistio'>>): Promise<void> {
+  await updateDoc(doc(db, 'eventos', eventoId, 'inscripciones', id), cambios)
+}

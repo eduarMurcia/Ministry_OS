@@ -342,3 +342,69 @@ export interface DocumentoSecretaria {
   firma: string
   creadoEn: number
 }
+
+// ---------- Fase 5 ----------
+
+/** eventos/{id}: retiro, conferencia, campamento… con inscripción por enlace o QR. */
+export interface Evento {
+  id: string
+  titulo: string
+  descripcion: string
+  fecha: string // AAAA-MM-DD
+  fechaFin: string // AAAA-MM-DD, igual a fecha si es de un día
+  hora: string
+  lugar: string
+  /** Personas en total (inscritos más acompañantes). 0 = sin límite. */
+  cupo: number
+  /** Valor por persona en pesos. 0 = gratis. */
+  costo: number
+  /** Si el formulario público acepta inscripciones. */
+  abierto: boolean
+  /** Personas inscritas hasta ahora (lo sube cada inscripción). */
+  inscritos: number
+  /** Id de la última inscripción; las reglas lo usan para que el contador suba junto con ella. */
+  ultimaInscripcion: string
+  creadoEn: number
+}
+
+/** eventos/{id}/inscripciones/{id} */
+export interface Inscripcion {
+  id: string
+  nombres: string
+  apellidos: string
+  celular: string
+  correo: string
+  /** Personas que vienen con quien se inscribe (hijos, esposa…). */
+  acompanantes: number
+  notas: string
+  autorizaDatos: boolean
+  creadoEn: { toMillis: () => number } | null
+  pagado: boolean
+  asistio: boolean
+}
+
+export const CATEGORIAS_BIEN = ['Sonido', 'Proyección', 'Instrumentos', 'Muebles', 'Cocina', 'Oficina', 'Herramientas', 'Otro'] as const
+export const ESTADOS_BIEN = ['bueno', 'regular', 'danado', 'baja'] as const
+export type EstadoBien = (typeof ESTADOS_BIEN)[number]
+export const NOMBRE_ESTADO_BIEN: Record<EstadoBien, string> = { bueno: 'Bueno', regular: 'Regular', danado: 'Dañado', baja: 'Dado de baja' }
+
+/** bienes/{id}: inventario de equipos y muebles. */
+export interface Bien {
+  id: string
+  nombre: string
+  categoria: string
+  ubicacion: string
+  cantidad: number
+  estado: EstadoBien
+  marca: string
+  serial: string
+  fechaCompra: string | null
+  /** Valor de compra en pesos, por unidad. */
+  valor: number
+  responsable: string
+  /** Enlace a una foto o la factura en Drive. */
+  enlace: string
+  notas: string
+  ultimaRevision: string | null
+  actualizadoEn: number
+}

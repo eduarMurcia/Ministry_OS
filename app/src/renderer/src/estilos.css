@@ -227,3 +227,4 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .barra-pista button { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .barra-pista .nota { color: #c7d0da; }
 @media (max-width: 900px) { .proyeccion .mesa { grid-template-columns: 1fr; } }
+.mosaico.crece { flex: 1; }

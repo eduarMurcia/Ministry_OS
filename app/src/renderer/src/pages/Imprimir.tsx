@@ -3,13 +3,13 @@
 import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  useAportesDe, useAvisos, useCierres, useConfigTesoreria, useDatosIglesia, useFicha, useMovimientos, useMovimientosHasta,
+  useAportesDe, useAvisos, useBienes, useInscripciones, useCierres, useConfigTesoreria, useDatosIglesia, useFicha, useMovimientos, useMovimientosHasta,
   usePersonas, useUsuarios
 } from '../lib/datos'
 import { nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
 import { finDeMes, mesAnterior, saldosPorFondo, sumarPor, totalDe } from '../lib/tesoreria'
-import { NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Culto, type DocumentoSecretaria, type Grupo, type Movimiento, type Persona } from '../lib/tipos'
+import { NOMBRE_ESTADO_BIEN, NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Evento, type Culto, type DocumentoSecretaria, type Grupo, type Movimiento, type Persona } from '../lib/tipos'
 import { numeroDocumento } from './Secretaria'
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -72,6 +72,8 @@ export default function Imprimir() {
     case 'informe': return <InformeMensual mes={id!} />
     case 'documento': return <Documento id={id!} />
     case 'acta': return <ActaImpresa id={id!} />
+    case 'evento': return <ListaEvento id={id!} />
+    case 'inventario': return <ListaInventario />
     default: return <p className="error">Documento no encontrado.</p>
   }
 }
@@ -322,5 +324,57 @@ function ActaImpresa({ id }: { id: string }) {
         <div className="firmas"><Firma nombre={a!.redacto} cargo="Redactó" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
       </Hoja>
     )}</Cargando>
+  )
+}
+
+function ListaEvento({ id }: { id: string }) {
+  const e = useFicha<Evento>('eventos', id)
+  const lista = [...useInscripciones(id)].sort((a, b) => `${a.apellidos} ${a.nombres}`.localeCompare(`${b.apellidos} ${b.nombres}`))
+  return (
+    <Cargando valor={e}>{() => (
+      <Hoja>
+        <h1>{e!.titulo}</h1>
+        <p className="centrado">{fechaLarga(e!.fecha)}{e!.lugar ? ` · ${e!.lugar}` : ''} · {e!.inscritos ?? 0} personas</p>
+        <table className="tabla-doc lista-asistencia">
+          <thead><tr><th>#</th><th>Nombre</th><th>Celular</th><th>Con él</th>{e!.costo > 0 && <th>Pagó</th>}<th className="casilla">Llegó</th></tr></thead>
+          <tbody>
+            {lista.map((i, k) => (
+              <tr key={i.id}>
+                <td>{k + 1}</td><td>{i.apellidos} {i.nombres}{i.notas ? <><br /><small>{i.notas}</small></> : null}</td><td>{i.celular}</td>
+                <td>{i.acompanantes || ''}</td>{e!.costo > 0 && <td>{i.pagado ? 'Sí' : ''}</td>}<td className="casilla" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function ListaInventario() {
+  const bienes = useBienes().filter((b) => b.estado !== 'baja')
+  const ubicaciones = [...new Set(bienes.map((b) => b.ubicacion || 'Sin ubicación'))].sort()
+  return (
+    <Hoja>
+      <h1>Inventario de bienes</h1>
+      <p className="centrado">Al {fechaLarga(fechaLocal())} · {bienes.length} bienes</p>
+      {ubicaciones.map((u) => (
+        <section key={u}>
+          <h2>{u}</h2>
+          <table className="tabla-doc">
+            <thead><tr><th>Bien</th><th>Marca y serial</th><th>Cant.</th><th>Estado</th><th className="derecha">Valor</th><th className="casilla">Revisado</th></tr></thead>
+            <tbody>
+              {bienes.filter((b) => (b.ubicacion || 'Sin ubicación') === u).map((b) => (
+                <tr key={b.id}>
+                  <td>{b.nombre}</td><td>{[b.marca, b.serial].filter(Boolean).join(' · ')}</td><td>{b.cantidad}</td>
+                  <td>{NOMBRE_ESTADO_BIEN[b.estado]}</td><td className="derecha">{b.valor ? pesos(b.valor * b.cantidad) : ''}</td><td className="casilla" />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+      <div className="firmas"><Firma nombre="" cargo="Revisó" /><Firma nombre="" cargo="Pastor" /></div>
+    </Hoja>
   )
 }
