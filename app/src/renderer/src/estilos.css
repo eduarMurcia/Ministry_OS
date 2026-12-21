@@ -228,6 +228,7 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
 .barra-pista .nota { color: #c7d0da; }
 @media (max-width: 900px) { .proyeccion .mesa { grid-template-columns: 1fr; } }
 .mosaico.crece { flex: 1; }
+.diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
 
 /* Cumpleaños y aniversarios */
 .fechas-semana { margin-bottom: 1.2rem; }
