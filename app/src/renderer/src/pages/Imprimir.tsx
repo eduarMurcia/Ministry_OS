@@ -1,0 +1,326 @@
+// Documentos para imprimir. Cada uno es una hoja tamaño carta con el membrete de la iglesia;
+// el botón Imprimir abre el diálogo de impresión del sistema (y ahí se puede guardar como PDF).
+import type { ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  useAportesDe, useAvisos, useCierres, useConfigTesoreria, useDatosIglesia, useFicha, useMovimientos, useMovimientosHasta,
+  usePersonas, useUsuarios
+} from '../lib/datos'
+import { nombreMes, pesos } from '../lib/dinero'
+import { fechaLocal } from '../lib/plantillas'
+import { finDeMes, mesAnterior, saldosPorFondo, sumarPor, totalDe } from '../lib/tesoreria'
+import { NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Culto, type DocumentoSecretaria, type Grupo, type Movimiento, type Persona } from '../lib/tipos'
+import { numeroDocumento } from './Secretaria'
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+export const fechaLarga = (f: string) => `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7)) - 1]} de ${f.slice(0, 4)}`
+const nombreDe = (p: Pick<Persona, 'nombres' | 'apellidos'>) => `${p.nombres} ${p.apellidos}`.trim()
+const AVISO_TRIBUTARIO = 'Este documento es una constancia interna de la iglesia. No es un certificado de donación para efectos tributarios.'
+
+function Hoja({ children, membrete = true, clase = '' }: { children: ReactNode; membrete?: boolean; clase?: string }) {
+  const navegar = useNavigate()
+  return (
+    <>
+      <div className="fila no-imprimir">
+        <button onClick={() => navegar(-1)} className="secundario">Volver</button>
+        <span className="espacio" />
+        <button onClick={() => window.print()}>Imprimir</button>
+      </div>
+      <article className={`hoja ${clase}`}>
+        {membrete && <Membrete />}
+        {children}
+      </article>
+    </>
+  )
+}
+
+function Membrete() {
+  const i = useDatosIglesia()
+  return (
+    <header className="membrete">
+      <strong>{i.nombre}</strong>
+      {i.nit && <span>NIT {i.nit}</span>}
+      <span>{[i.direccion, i.ciudad].filter(Boolean).join(' · ')}</span>
+      <span>{[i.telefono, i.correo].filter(Boolean).join(' · ')}</span>
+    </header>
+  )
+}
+
+function Firma({ nombre, cargo }: { nombre: string; cargo: string }) {
+  return (
+    <div className="firma">
+      <div className="linea-firma" />
+      <strong>{nombre || '\u00a0'}</strong>
+      <span>{cargo}</span>
+    </div>
+  )
+}
+
+const Cargando = ({ valor, children }: { valor: unknown; children: () => ReactNode }) =>
+  valor === undefined ? <p className="nota">Cargando…</p> : valor === null ? <p className="error">No se encontró, o su usuario no tiene permiso para verlo.</p> : <>{children()}</>
+
+export default function Imprimir() {
+  const { tipo, id, extra } = useParams()
+  switch (tipo) {
+    case 'boletin': return <Boletin id={id!} />
+    case 'bautismo': return <Bautismo id={id!} />
+    case 'membresia': return <Membresia id={id!} />
+    case 'carnes': return <Carnes ids={(id ?? '').split(',')} />
+    case 'recibo': return <Recibo id={id!} />
+    case 'aportes': return <Aportes id={id!} año={extra ?? fechaLocal().slice(0, 4)} />
+    case 'grupo': return <ListaGrupo id={id!} />
+    case 'informe': return <InformeMensual mes={id!} />
+    case 'documento': return <Documento id={id!} />
+    case 'acta': return <ActaImpresa id={id!} />
+    default: return <p className="error">Documento no encontrado.</p>
+  }
+}
+
+function Boletin({ id }: { id: string }) {
+  const culto = useFicha<Culto>('cultos', id)
+  const avisos = useAvisos()
+  return (
+    <Cargando valor={culto}>{() => {
+      const c = culto!
+      const vigentes = avisos.filter((a) => a.desde <= c.fecha && a.hasta >= c.fecha)
+      return (
+        <Hoja clase="boletin">
+          <h1>{c.tipo === 'domingo' ? 'Culto del domingo' : 'Culto del miércoles'}</h1>
+          <p className="centrado">{fechaLarga(c.fecha)}{c.predica ? ` · Predica: ${c.predica}` : ''}</p>
+          <h2>Orden del culto</h2>
+          <ol className="orden">
+            {c.items.map((i) => <li key={i.id}><strong>{i.titulo || NOMBRE_TIPO_ITEM[i.tipo]}</strong>{i.responsable ? ` · ${i.responsable}` : ''}</li>)}
+          </ol>
+          {vigentes.length > 0 && (
+            <>
+              <h2>Avisos</h2>
+              {vigentes.map((a) => <div key={a.id} className="aviso-boletin"><strong>{a.titulo}</strong><p>{a.texto}</p></div>)}
+            </>
+          )}
+        </Hoja>
+      )
+    }}</Cargando>
+  )
+}
+
+function Bautismo({ id }: { id: string }) {
+  const p = useFicha<Persona>('personas', id)
+  const i = useDatosIglesia()
+  return (
+    <Cargando valor={p}>{() => (
+      <Hoja clase="certificado">
+        <h1>Certificado de bautismo</h1>
+        <p className="grande">La {i.nombre} certifica que</p>
+        <p className="nombre-certificado">{nombreDe(p!)}</p>
+        <p className="grande">
+          fue bautizado(a) por inmersión, en obediencia al mandato del Señor Jesucristo,
+          {p!.fechaBautismo ? ` el ${fechaLarga(p!.fechaBautismo)}` : ''}.
+        </p>
+        <p className="cita">"Así que, los que recibieron su palabra fueron bautizados." Hechos 2:41</p>
+        <p>Dado en {i.ciudad}, el {fechaLarga(fechaLocal())}.</p>
+        <div className="firmas"><Firma nombre={i.pastor} cargo="Pastor" /></div>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function Membresia({ id }: { id: string }) {
+  const p = useFicha<Persona>('personas', id)
+  const i = useDatosIglesia()
+  return (
+    <Cargando valor={p}>{() => (
+      <Hoja>
+        <p className="derecha">{i.ciudad}, {fechaLarga(fechaLocal())}</p>
+        <h1>Constancia de membresía</h1>
+        <p className="grande">
+          El pastor de la {i.nombre} hace constar que <strong>{nombreDe(p!)}</strong>, identificado(a) con documento
+          número ____________________, es miembro activo de esta iglesia
+          {p!.fechaBautismo ? `, bautizado(a) el ${fechaLarga(p!.fechaBautismo)}` : ''}.
+        </p>
+        <p className="grande">Se expide a solicitud del interesado(a).</p>
+        <div className="firmas"><Firma nombre={i.pastor} cargo="Pastor" /></div>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function Carnes({ ids }: { ids: string[] }) {
+  const personas = usePersonas()
+  const i = useDatosIglesia()
+  const lista = ids.map((x) => personas.find((p) => p.id === x)).filter((p): p is Persona => !!p)
+  const año = fechaLocal().slice(0, 4)
+  return (
+    <Hoja membrete={false} clase="hoja-carnes">
+      <div className="carnes">
+        {lista.map((p) => (
+          <div key={p.id} className="carne">
+            <small>{i.nombre}</small>
+            <strong className="carne-nombre">{nombreDe(p)}</strong>
+            <span>Miembro</span>
+            {p.fechaBautismo && <small>Bautizado(a): {p.fechaBautismo}</small>}
+            <small>Vigente {año}</small>
+          </div>
+        ))}
+      </div>
+      {lista.length < ids.length && <p className="nota no-imprimir">Cargando personas…</p>}
+    </Hoja>
+  )
+}
+
+function Recibo({ id }: { id: string }) {
+  const m = useFicha<Movimiento>('movimientos', id)
+  const p = useFicha<Persona>('personas', m?.personaId ?? undefined)
+  const i = useDatosIglesia()
+  return (
+    <Cargando valor={m}>{() => (
+      <Hoja clase="recibo">
+        <h1>Recibo de aporte</h1>
+        <p className="derecha">Fecha del aporte: {fechaLarga(m!.fecha)}</p>
+        <table className="tabla-doc">
+          <tbody>
+            <tr><th>Recibido de</th><td>{p ? nombreDe(p) : m!.personaId ? '' : 'Ofrenda general'}</td></tr>
+            <tr><th>Concepto</th><td>{m!.categoria}{m!.descripcion ? `, ${m!.descripcion}` : ''}</td></tr>
+            <tr><th>Fondo</th><td>{m!.fondo}</td></tr>
+            <tr><th>Medio</th><td>{NOMBRE_MEDIO[m!.medio]}</td></tr>
+            <tr><th>Valor</th><td><strong>{pesos(m!.monto)}</strong></td></tr>
+          </tbody>
+        </table>
+        <p>Recibido con gratitud a Dios. {m!.creadoPor ? `Registró: ${m!.creadoPor}.` : ''}</p>
+        <div className="firmas"><Firma nombre="" cargo={`Tesorería · ${i.nombre}`} /></div>
+        <p className="pie">{AVISO_TRIBUTARIO}</p>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function Aportes({ id, año }: { id: string; año: string }) {
+  const p = useFicha<Persona>('personas', id)
+  const aportes = useAportesDe(id).filter((m) => m.tipo === 'ingreso' && m.fecha.startsWith(año)).sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const i = useDatosIglesia()
+  const porCategoria = sumarPor(aportes, (m) => m.categoria)
+  return (
+    <Cargando valor={p}>{() => (
+      <Hoja>
+        <p className="derecha">{i.ciudad}, {fechaLarga(fechaLocal())}</p>
+        <h1>Constancia de aportes {año}</h1>
+        <p className="grande">
+          La tesorería de la {i.nombre} hace constar que <strong>{nombreDe(p!)}</strong> registró durante {año} los
+          siguientes aportes a la iglesia:
+        </p>
+        <table className="tabla-doc">
+          <tbody>
+            {Object.entries(porCategoria).map(([k, v]) => <tr key={k}><th>{k}</th><td className="derecha">{pesos(v)}</td></tr>)}
+            <tr><th>Total</th><td className="derecha"><strong>{pesos(totalDe(aportes, 'ingreso'))}</strong></td></tr>
+          </tbody>
+        </table>
+        {aportes.length === 0 && <p>No hay aportes con su nombre registrados en {año}.</p>}
+        <div className="firmas"><Firma nombre="" cargo="Tesorería" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
+        <p className="pie">{AVISO_TRIBUTARIO} Solo incluye los aportes registrados con su nombre.</p>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function ListaGrupo({ id }: { id: string }) {
+  const g = useFicha<Grupo>('grupos', id)
+  const personas = usePersonas()
+  return (
+    <Cargando valor={g}>{() => {
+      const miembros = g!.miembros.map((x) => personas.find((p) => p.id === x)).filter((p): p is Persona => !!p)
+        .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b)))
+      return (
+        <Hoja>
+          <h1>{g!.nombre}</h1>
+          <p className="centrado">{[g!.lider && `Líder: ${g!.lider}`, g!.reunion].filter(Boolean).join(' · ')}</p>
+          <table className="tabla-doc lista-asistencia">
+            <thead><tr><th>#</th><th>Nombre</th><th>Celular</th>{Array.from({ length: 5 }, (_, k) => <th key={k} className="casilla">____</th>)}</tr></thead>
+            <tbody>
+              {miembros.map((p, k) => (
+                <tr key={p.id}><td>{k + 1}</td><td>{nombreDe(p)}</td><td>{p.celular}</td>{Array.from({ length: 5 }, (_, j) => <td key={j} className="casilla" />)}</tr>
+              ))}
+              {Array.from({ length: 4 }, (_, k) => <tr key={`v${k}`}><td>&nbsp;</td><td /><td />{Array.from({ length: 5 }, (_, j) => <td key={j} className="casilla" />)}</tr>)}
+            </tbody>
+          </table>
+          {miembros.length < g!.miembros.length && <p className="nota no-imprimir">Algunos miembros no se pudieron leer con su usuario.</p>}
+        </Hoja>
+      )
+    }}</Cargando>
+  )
+}
+
+function InformeMensual({ mes }: { mes: string }) {
+  const movs = useMovimientos(`${mes}-01`, finDeMes(mes))
+  const hasta = useMovimientosHasta(finDeMes(mes))
+  const config = useConfigTesoreria()
+  const cierre = useCierres().find((c) => c.id === mes)
+  const usuarios = useUsuarios()
+  const i = useDatosIglesia()
+  const inicio = saldosPorFondo(config, hasta, finDeMes(mesAnterior(mes)))
+  const fin = saldosPorFondo(config, hasta, finDeMes(mes))
+  const ingresos = sumarPor(movs.filter((m) => m.tipo === 'ingreso'), (m) => m.categoria)
+  const egresos = sumarPor(movs.filter((m) => m.tipo === 'egreso'), (m) => m.categoria)
+  const tesorero = usuarios.find((u) => u.activo && u.roles.includes('tesoreria'))?.nombre ?? ''
+  return (
+    <Hoja>
+      <h1>Informe de tesorería</h1>
+      <p className="centrado">{nombreMes(mes)} · {cierre ? `Mes cerrado el ${new Date(cierre.cerradoEn).toLocaleDateString('es-CO')}` : 'Mes sin cerrar (borrador)'}</p>
+      <h2>Ingresos</h2>
+      <table className="tabla-doc">
+        <tbody>
+          {Object.entries(ingresos).map(([k, v]) => <tr key={k}><th>{k}</th><td className="derecha">{pesos(v)}</td></tr>)}
+          <tr><th>Total ingresos</th><td className="derecha"><strong>{pesos(totalDe(movs, 'ingreso'))}</strong></td></tr>
+        </tbody>
+      </table>
+      <h2>Egresos</h2>
+      <table className="tabla-doc">
+        <tbody>
+          {Object.entries(egresos).map(([k, v]) => <tr key={k}><th>{k}</th><td className="derecha">{pesos(-v)}</td></tr>)}
+          <tr><th>Total egresos</th><td className="derecha"><strong>{pesos(totalDe(movs, 'egreso'))}</strong></td></tr>
+        </tbody>
+      </table>
+      <h2>Fondos</h2>
+      <table className="tabla-doc">
+        <thead><tr><th>Fondo</th><th className="derecha">Saldo al iniciar</th><th className="derecha">Saldo al terminar</th></tr></thead>
+        <tbody>
+          {Object.keys(fin).map((f) => <tr key={f}><th>{f}</th><td className="derecha">{pesos(inicio[f] ?? 0)}</td><td className="derecha">{pesos(fin[f])}</td></tr>)}
+        </tbody>
+      </table>
+      <p>Resultado del mes: <strong>{pesos(totalDe(movs, 'ingreso') - totalDe(movs, 'egreso'))}</strong>. Movimientos registrados: {movs.length}.
+        {movs.some((m) => m.medio !== 'efectivo' && !m.conciliado) ? ' Hay movimientos de banco o Nequi sin conciliar.' : ''}</p>
+      <div className="firmas"><Firma nombre={tesorero} cargo="Tesorería" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
+    </Hoja>
+  )
+}
+
+function Documento({ id }: { id: string }) {
+  const d = useFicha<DocumentoSecretaria>('documentos', id)
+  const i = useDatosIglesia()
+  return (
+    <Cargando valor={d}>{() => (
+      <Hoja>
+        <p className="fila-doc"><span>{numeroDocumento(d!)}</span><span>{i.ciudad}, {fechaLarga(d!.fecha)}</span></p>
+        {d!.destinatario && <p className="destinatario">{d!.destinatario}</p>}
+        {d!.asunto && <p><strong>{d!.tipo === 'carta' ? `Asunto: ${d!.asunto}` : d!.asunto}</strong></p>}
+        <div className="cuerpo">{d!.cuerpo}</div>
+        <div className="firmas"><Firma nombre={d!.firma} cargo={d!.firma === i.pastor ? 'Pastor' : ''} /></div>
+      </Hoja>
+    )}</Cargando>
+  )
+}
+
+function ActaImpresa({ id }: { id: string }) {
+  const a = useFicha<Acta>('actas', id)
+  const i = useDatosIglesia()
+  return (
+    <Cargando valor={a}>{() => (
+      <Hoja>
+        <h1>{a!.titulo}</h1>
+        <p className="centrado">{fechaLarga(a!.fecha)}</p>
+        <h2>Asistentes</h2><div className="cuerpo">{a!.asistentes}</div>
+        <h2>Temas tratados</h2><div className="cuerpo">{a!.temas}</div>
+        <h2>Decisiones</h2><div className="cuerpo">{a!.decisiones}</div>
+        <div className="firmas"><Firma nombre={a!.redacto} cargo="Redactó" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
+      </Hoja>
+    )}</Cargando>
+  )
+}

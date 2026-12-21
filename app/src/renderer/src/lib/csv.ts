@@ -44,3 +44,18 @@ export function adivinarColumnas(encabezados: string[]) {
     correo: buscar('email', 'correo', 'e-mail')
   }
 }
+
+/** Arma un CSV con ; (como lo abre Excel en español) y lo descarga. */
+export function descargarCSV(nombreArchivo: string, filas: (string | number)[][]): void {
+  const celda = (v: string | number) => {
+    const t = String(v)
+    return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+  }
+  const texto = '\uFEFF' + filas.map((f) => f.map(celda).join(';')).join('\r\n')
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nombreArchivo
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
