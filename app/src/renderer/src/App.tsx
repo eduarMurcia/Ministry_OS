@@ -37,6 +37,9 @@ import Proyeccion from './pages/Proyeccion'
 import Pantalla from './pages/Pantalla'
 import Pistas from './pages/Pistas'
 import ControlRemoto from './pages/ControlRemoto'
+import Eventos from './pages/Eventos'
+import FormularioEvento from './pages/FormularioEvento'
+import Inventario from './pages/Inventario'
 import Marco from './components/Marco'
 
 export default function App() {
@@ -64,6 +67,7 @@ export default function App() {
       <Routes>
         <Route path="/formulario/bienvenida" element={<FormularioBienvenida />} />
         <Route path="/formulario/oracion" element={<FormularioOracion />} />
+        <Route path="/formulario/evento/:id" element={<FormularioEvento />} />
         <Route path="*" element={<div className="centro">Formulario no encontrado</div>} />
       </Routes>
     )
@@ -136,6 +140,8 @@ export default function App() {
         <Route path="/proyeccion" element={<Proyeccion />} />
         <Route path="/pistas" element={<Pistas />} />
         <Route path="/control-remoto" element={<ControlRemoto />} />
+        <Route path="/eventos" element={<Eventos />} />
+        <Route path="/inventario" element={<Inventario />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Marco>

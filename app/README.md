@@ -8,7 +8,7 @@ App principal de la Primera Iglesia Bíblica Bautista de Montenegro. Se instala 
 
 Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https://claude.ai/artifact/QetzAGJR1NTGFSZV4B95X4). Decisiones 5 a 7 en `../GOV-001_Metodologia_de_Ingenieria.md`.
 
-## Estado: Fases 0 a 4
+## Estado: Fases 0 a 5 (todas las de la propuesta)
 
 | Listo | Qué hace |
 | --- | --- |
@@ -41,6 +41,8 @@ Propuesta completa: [App principal de la iglesia: propuesta para dos PC](https:/
 | Proyección (salón) | Himnos del himnario (estrofa y coro), avisos y texto libre en el proyector, en una pantalla a pantalla completa en el segundo monitor; negro y logo; teclado y vista previa |
 | FreeShow (opcional) | Si se prefiere FreeShow, la app abre el show por nombre o le manda la letra, y Siguiente, Anterior y Negro también mueven FreeShow |
 | Pistas (salón) | Reproductor de los audios de la carpeta Documentos\PIBB\Pistas; sigue sonando al cambiar de pantalla; "Bajar despacio"; el paso del culto con pista tiene su botón |
+| Eventos e inscripciones | Retiros y conferencias con formulario público por enlace o QR, cupo que no se pasa, acompañantes, pagado y asistió, lista en CSV o impresa, y "Pasar a Personas" |
+| Inventario de bienes | Equipos y muebles por categoría y ubicación, estado, serial, valor, responsable y última revisión; CSV y lista impresa por ubicación para revisar |
 | Control remoto | Un celular en el wifi del templo pasa diapositivas, pone negro o logo, mueve el orden del culto y maneja las pistas. Tiene su propio QR y su propia clave, distinta de la de señales |
 
 ## Tecnología
@@ -135,6 +137,10 @@ Los recibos y constancias de aportes son internos; no son certificados tributari
 - **Pistas:** copie los audios en `Documentos\PIBB\Pistas`. Para que un paso del culto tenga su pista, escriba en el paso el nombre del archivo.
 - **Control remoto:** abra Control remoto en el PC del salón y escanee el QR con el celular de quien maneja proyección y pistas, conectado al mismo wifi. No lo pegue en la pared: ese QR mueve la pantalla. El QR de señales no sirve para esto.
 
-## Próxima fase
+## Eventos
 
-Fase 5: eventos con inscripción e inventario de bienes.
+En Eventos, "Nuevo evento" con fechas, cupo (en personas, contando acompañantes) y valor. Cada evento tiene su QR y su enlace (`https://ibbm-1610e.web.app/#/formulario/evento/ID`) para compartir por WhatsApp. El formulario no necesita cuenta. Las reglas solo aceptan una inscripción si el contador del evento sube con ella, así que el cupo no se pasa aunque dos personas se inscriban a la vez. Para dejar de recibir inscripciones: "Cerrar inscripciones".
+
+## Lo que sigue
+
+Las cinco fases de la propuesta están hechas. Lo siguiente es probarlas en los dos PC y ajustar con lo que salga del uso.

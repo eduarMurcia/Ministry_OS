@@ -1,5 +1,5 @@
 rules_version = '2';
-// Reglas de PIBB Central (Fases 0 a 3). Cada rol ve solo lo que necesita.
+// Reglas de PIBB Central (Fases 0 a 5). Cada rol ve solo lo que necesita.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -190,6 +190,60 @@ service cloud.firestore {
 
     match /actas/{id} {
       allow read, create, update: if tieneRol(['secretaria']);
+      allow delete: if esPastor();
+    }
+
+    // ---------- Fase 5 ----------
+
+    // Eventos: los datos del evento son públicos (los ve el formulario de inscripción por enlace).
+    // El público solo puede subir el contador "inscritos", junto con su propia inscripción nueva y sin pasar del cupo.
+    match /eventos/{id} {
+      function rutaInscripcion(iid) {
+        return /databases/$(database)/documents/eventos/$(id)/inscripciones/$(iid);
+      }
+      allow get: if true;
+      allow list: if activo();
+      allow create, delete: if tieneRol(['secretaria']);
+      allow update: if tieneRol(['secretaria', 'bienvenida'])
+        || (resource.data.abierto == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inscritos', 'ultimaInscripcion'])
+            && request.resource.data.ultimaInscripcion is string
+            && !exists(rutaInscripcion(request.resource.data.ultimaInscripcion))
+            && existsAfter(rutaInscripcion(request.resource.data.ultimaInscripcion))
+            && request.resource.data.inscritos == resource.data.inscritos + 1
+               + getAfter(rutaInscripcion(request.resource.data.ultimaInscripcion)).data.acompanantes
+            && (resource.data.cupo == 0 || request.resource.data.inscritos <= resource.data.cupo));
+
+      match /inscripciones/{iid} {
+        function evento() { return get(/databases/$(database)/documents/eventos/$(id)).data; }
+        function eventoDespues() { return getAfter(/databases/$(database)/documents/eventos/$(id)).data; }
+        allow create: if request.resource.data.keys().hasOnly(['nombres', 'apellidos', 'celular', 'correo', 'acompanantes',
+            'notas', 'autorizaDatos', 'creadoEn', 'pagado', 'asistio'])
+          && texto(request.resource.data.nombres, 80) && request.resource.data.nombres.size() > 0
+          && texto(request.resource.data.apellidos, 80)
+          && texto(request.resource.data.celular, 20) && request.resource.data.celular.size() > 0
+          && texto(request.resource.data.correo, 120)
+          && texto(request.resource.data.notas, 500)
+          && request.resource.data.acompanantes is int
+          && request.resource.data.acompanantes >= 0 && request.resource.data.acompanantes <= 10
+          && request.resource.data.autorizaDatos == true
+          && request.resource.data.creadoEn == request.time
+          && request.resource.data.pagado == false && request.resource.data.asistio == false
+          && evento().abierto == true
+          // La inscripción solo entra si el contador del evento sube con ella en la misma operación.
+          && eventoDespues().ultimaInscripcion == iid
+          && eventoDespues().inscritos == evento().inscritos + 1 + request.resource.data.acompanantes;
+        allow read: if tieneRol(['secretaria', 'bienvenida']);
+        allow update: if tieneRol(['secretaria', 'bienvenida'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pagado', 'asistio']);
+        allow delete: if tieneRol(['secretaria']);
+      }
+    }
+
+    // Inventario: lo ven los usuarios activos; lo lleva secretaría; solo el pastor borra.
+    match /bienes/{id} {
+      allow read: if activo();
+      allow create, update: if tieneRol(['secretaria']);
       allow delete: if esPastor();
     }
   }
