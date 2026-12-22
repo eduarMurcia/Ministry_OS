@@ -1,0 +1,31 @@
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { gruposVisibles } from '../lib/modulos'
+import { useSesion } from '../lib/sesion'
+import type { Modo } from '../lib/tipos'
+import IconoGrupo from '../components/IconoGrupo'
+
+/** Pantalla de un grupo del Inicio, con las opciones de ese grupo. */
+export default function Grupo({ modo }: { modo: Modo }) {
+  const { id } = useParams()
+  const { usuario } = useSesion()
+  const grupo = gruposVisibles(modo, usuario?.roles ?? []).find((g) => g.id === id)
+  if (!grupo) return <Navigate to="/" replace />
+  if (grupo.modulos.length === 1) return <Navigate to={grupo.modulos[0].ruta!} replace />
+
+  return (
+    <>
+      <div className="titulo-grupo">
+        <IconoGrupo id={grupo.id} tamano={32} />
+        <h1>{grupo.nombre}</h1>
+      </div>
+      <div className="mosaico modulos">
+        {grupo.modulos.map((m) => (
+          <Link key={m.id} to={m.ruta!} className="baldosa">
+            <strong>{m.nombre}</strong>
+            <span>{m.descripcion}</span>
+          </Link>
+        ))}
+      </div>
+    </>
+  )
+}

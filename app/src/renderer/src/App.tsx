@@ -49,6 +49,7 @@ const Inventario = lazy(() => import('./pages/Inventario'))
 const Respaldo = lazy(() => import('./pages/Respaldo'))
 const Cumpleanos = lazy(() => import('./pages/Cumpleanos'))
 const PlanAnual = lazy(() => import('./pages/PlanAnual'))
+const Grupo = lazy(() => import('./pages/Grupo'))
 
 export default function App() {
   const ubicacion = useLocation()
@@ -121,6 +122,7 @@ export default function App() {
       <Suspense fallback={<p className="nota">Cargando…</p>}>
       <Routes>
         <Route path="/" element={<Inicio modo={modo} />} />
+        <Route path="/grupo/:id" element={<Grupo modo={modo} />} />
         <Route path="/personas" element={<Personas />} />
         <Route path="/familias" element={<Familias />} />
         <Route path="/usuarios" element={<Usuarios />} />

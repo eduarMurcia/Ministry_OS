@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { actualizarCulto, borrar, marcarPaso, useAvisos, useCultos, useHimnos, useSermones } from '../lib/datos'
+import { actualizarCulto, borrar, marcarPaso, useAvisos, useCultosConEstado, useHimnos, useSermones } from '../lib/datos'
 import { cultoADiapositivas } from '../lib/diapositivas'
 import { avisosVigentes } from './Avisos'
 import { nuevoId } from '../lib/plantillas'
@@ -14,8 +14,9 @@ const nombreHimno = (h: { numero: number | null; titulo: string }) => `${h.numer
 
 export default function Culto() {
   const { id } = useParams()
-  const cultos = useCultos()
+  const { items: cultos, cargado, error } = useCultosConEstado()
   const culto = cultos.find((c) => c.id === id)
+  const [errorPaso, setErrorPaso] = useState('')
   const avisos = useAvisos()
   const [conTexto, setConTexto] = useState<Record<string, boolean>>({})
   const [mensaje, setMensaje] = useState('')
@@ -37,6 +38,8 @@ export default function Culto() {
     }
   }, [culto, items])
 
+  if (error) return <p className="error">No se pudo leer el culto: {error}</p>
+  if (cargado && !culto) return <p>No encontré ese culto. <Link to="/cultos">Volver a Cultos</Link></p>
   if (!culto || !items) return <p>Cargando culto…</p>
   const c = culto
 
@@ -52,7 +55,12 @@ export default function Culto() {
   const sinGuardar = JSON.stringify(items) !== JSON.stringify(c.items) || predica !== c.predica
 
   const hecho = (i: ItemChecklist) => c.hechos?.[i.id] ?? null
-  const marcar = (i: ItemChecklist) => void marcarPaso(c.id, i.id, hecho(i) ? null : usuario?.nombre ?? '?')
+  const marcar = (i: ItemChecklist) => {
+    setErrorPaso('')
+    marcarPaso(c.id, i.id, hecho(i) ? null : usuario?.nombre ?? '?').catch((e: Error) =>
+      setErrorPaso(`No se pudo marcar "${i.texto}": ${e.message}`)
+    )
+  }
 
   const visibles = c.checklist.filter(
     (i) => !soloMios || i.rol === null || roles.includes(i.rol) || roles.includes('pastor')
@@ -60,7 +68,6 @@ export default function Culto() {
 
   return (
     <>
-      <p><Link to="/cultos">← Cultos</Link></p>
       <h1>{c.tipo === 'domingo' ? 'Domingo' : 'Miércoles'}, {fechaLarga(c.fecha)}</h1>
       <div className="fila pestanas">
         <button className={pestana === 'orden' ? '' : 'secundario'} onClick={() => setPestana('orden')}>Orden del culto</button>
@@ -180,6 +187,10 @@ export default function Culto() {
             <input type="checkbox" checked={soloMios} onChange={(e) => setSoloMios(e.target.checked)} />
             Mostrar solo lo de mis roles
           </label>
+          {errorPaso && <p className="error">{errorPaso}</p>}
+          {visibles.length === 0 && (
+            <p className="nota">No hay pasos para sus roles. Quite "Mostrar solo lo de mis roles" para ver todos.</p>
+          )}
           {MOMENTOS.map((m) => {
             const delMomento = visibles.filter((i) => i.momento === m)
             if (delMomento.length === 0) return null

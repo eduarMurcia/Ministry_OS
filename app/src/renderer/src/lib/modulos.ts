@@ -39,6 +39,21 @@ export function gruposVisibles(modo: Modo, roles: Rol[]): { id: string; nombre: 
   return r.filter((g) => g.modulos.length)
 }
 
+/**
+ * A dónde lleva el enlace de volver desde la pantalla abierta: desde una opción, a su grupo;
+ * desde una pantalla interna de una opción (por ejemplo un culto), a esa opción.
+ */
+export function destinoVolver(ruta: string, modo: Modo, roles: Rol[]): { a: string; texto: string } | null {
+  for (const g of gruposVisibles(modo, roles)) {
+    for (const m of g.modulos) {
+      if (!m.ruta) continue
+      if (ruta === m.ruta) return g.modulos.length === 1 ? { a: '/', texto: 'Inicio' } : { a: `/grupo/${g.id}`, texto: g.nombre }
+      if (ruta.startsWith(`${m.ruta}/`)) return { a: m.ruta, texto: m.nombre }
+    }
+  }
+  return null
+}
+
 const PC: Modo[] = ['oficina', 'salon']
 const TODOS: Modo[] = ['oficina', 'salon', 'celular']
 

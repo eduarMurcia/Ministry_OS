@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { crearCultos, useCultos } from '../lib/datos'
+import { crearCultos, useCultos, useCultosConEstado } from '../lib/datos'
 import { fechaLocal } from '../lib/plantillas'
 import { useSesion } from '../lib/sesion'
 
@@ -18,8 +18,12 @@ export default function Cultos() {
   if (verPasados) lista.reverse()
 
   async function crear() {
-    const n = await crearCultos(4)
-    setAviso(n === 0 ? 'Los cultos de las próximas 4 semanas ya estaban creados.' : `Se crearon ${n} cultos.`)
+    try {
+      const n = await crearCultos(4)
+      setAviso(n === 0 ? 'Los cultos de las próximas 4 semanas ya estaban creados.' : `Se crearon ${n} cultos.`)
+    } catch (e) {
+      setAviso(`No se pudieron crear los cultos: ${(e as Error).message}`)
+    }
   }
 
   return (
@@ -49,15 +53,24 @@ export default function Cultos() {
           })}
         </tbody>
       </table>
-      {lista.length === 0 && <p className="nota">No hay cultos en esta lista.</p>}
+      {lista.length === 0 && (
+        <p className="nota">
+          {verPasados
+            ? 'No hay cultos pasados.'
+            : puedeCrear
+              ? 'No hay cultos próximos creados. Toque "Crear las próximas 4 semanas" para tener el orden y la checklist.'
+              : 'No hay cultos próximos creados. Pídale a la secretaría o al pastor que los cree.'}
+        </p>
+      )}
     </>
   )
 }
 
 /** Atajo del módulo Checklist: abre la checklist del culto de hoy o del próximo. */
 export function IrAChecklist() {
-  const cultos = useCultos()
+  const { items: cultos, cargado, error } = useCultosConEstado()
+  if (!cargado) return <p>Cargando…</p>
+  if (error) return <p className="error">No se pudieron leer los cultos: {error}</p>
   const proximo = cultos.find((c) => c.fecha >= fechaLocal())
-  if (cultos.length === 0) return <p>Cargando…</p>
   return proximo ? <Navigate to={`/cultos/${proximo.id}?pestana=checklist`} replace /> : <Navigate to="/cultos" replace />
 }
