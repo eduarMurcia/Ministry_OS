@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom'
 import { useAvisos } from '../lib/datos'
-import { gruposVisibles, modulosVisibles } from '../lib/modulos'
+import { gruposVisibles } from '../lib/modulos'
 import { avisosVigentes } from './Avisos'
 import { useSesion } from '../lib/sesion'
 import type { Modo } from '../lib/tipos'
 import { tieneRol } from '../lib/roles'
 import FechasDeLaSemana from '../components/FechasDeLaSemana'
+import IconoGrupo from '../components/IconoGrupo'
 
+/** Inicio: solo un ícono por grupo. Cada ícono abre la pantalla del grupo con sus opciones. */
 export default function Inicio({ modo }: { modo: Modo }) {
   const { usuario } = useSesion()
-  const modulos = modulosVisibles(modo, usuario?.roles ?? [])
   const grupos = gruposVisibles(modo, usuario?.roles ?? [])
-  const proximos = modulos.filter((m) => !m.ruta).sort((a, b) => a.fase - b.fase)
   const avisos = avisosVigentes(useAvisos())
 
   return (
@@ -22,34 +22,16 @@ export default function Inicio({ modo }: { modo: Modo }) {
           {avisos.map((a) => <p key={a.id}><strong>{a.titulo}</strong> {a.texto}</p>)}
         </div>
       )}
+      <nav className="mosaico grupos" aria-label="Secciones">
+        {grupos.map((g) => (
+          <Link key={g.id} to={g.modulos.length === 1 ? g.modulos[0].ruta! : `/grupo/${g.id}`} className="baldosa grupo">
+            <IconoGrupo id={g.id} />
+            <strong>{g.nombre}</strong>
+            <span>{g.modulos.length === 1 ? g.modulos[0].nombre : `${g.modulos.length} opciones`}</span>
+          </Link>
+        ))}
+      </nav>
       {tieneRol(usuario, 'secretaria', 'bienvenida', 'oracion') && <FechasDeLaSemana />}
-      {grupos.map((g) => (
-        <section key={g.id} className="grupo-modulos">
-          <h2>{g.nombre}</h2>
-          <div className="mosaico modulos">
-            {g.modulos.map((m) => (
-              <Link key={m.id} to={m.ruta!} className="baldosa">
-                <strong>{m.nombre}</strong>
-                <span>{m.descripcion}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
-      {proximos.length > 0 && (
-        <>
-          <h2>Próximamente</h2>
-          <div className="mosaico">
-            {proximos.map((m) => (
-              <div key={m.id} className="baldosa apagada">
-                <strong>{m.nombre}</strong>
-                <span>{m.descripcion}</span>
-                <small>Fase {m.fase}</small>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
     </>
   )
 }

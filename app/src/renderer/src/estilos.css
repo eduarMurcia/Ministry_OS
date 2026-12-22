@@ -275,3 +275,17 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
   .mosaico { grid-template-columns: 1fr 1fr; }
 }
 .diagnostico { font-size: 0.75rem; text-align: center; margin-top: 0.8rem; }
+
+/* Inicio con íconos: un ícono por grupo, cada grupo en su propia pantalla */
+.mosaico.grupos { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem; }
+.baldosa.grupo { align-items: center; justify-content: center; text-align: center; min-height: 150px; gap: 0.5rem; }
+.baldosa.grupo svg { color: var(--acento); }
+.baldosa.grupo:hover { border-color: var(--acento); }
+.titulo-grupo { display: flex; align-items: center; gap: 0.6rem; color: var(--acento); }
+.titulo-grupo h1 { color: inherit; margin: 0.4rem 0 1rem; }
+.volver, button.volver { display: inline-flex; background: none; border: 0; padding: 0; cursor: pointer; align-items: center; gap: 0.3rem; margin-bottom: 0.6rem; text-decoration: none; color: var(--acento); font-size: 0.95rem; }
+@media (max-width: 600px) {
+  .mosaico.grupos { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .baldosa.grupo { min-height: 120px; padding: 0.8rem; }
+  .baldosa.grupo span { display: block; font-size: 0.8rem; }
+}

@@ -68,7 +68,6 @@ export default function Culto() {
 
   return (
     <>
-      <p><Link to="/cultos">← Cultos</Link></p>
       <h1>{c.tipo === 'domingo' ? 'Domingo' : 'Miércoles'}, {fechaLarga(c.fecha)}</h1>
       <div className="fila pestanas">
         <button className={pestana === 'orden' ? '' : 'secundario'} onClick={() => setPestana('orden')}>Orden del culto</button>
