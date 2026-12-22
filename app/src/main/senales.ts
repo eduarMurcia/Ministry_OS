@@ -282,15 +282,17 @@ function paginaControl(): string {
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Control remoto</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
-h2{font-size:14px;color:#aaa;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#16161A;color:#F1E9D8}
+h2{font-size:14px;color:#b9b0a1;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{grid-template-columns:1fr 1fr 1fr}
-button{font-size:18px;padding:18px 8px;border:0;border-radius:12px;color:#fff;background:#2f5fa8;width:100%}
-button.gris{background:#3a3f45}button.rojo{background:#7a1f1f}button.verde{background:#1f7a3d}
+button{font-size:18px;font-weight:600;padding:18px 8px;border:0;border-radius:14px;color:#fff;background:#7A2232;width:100%;
+box-shadow:4px 4px 10px rgba(0,0,0,.5),-3px -3px 8px rgba(255,255,255,.05);transition:transform .08s,box-shadow .08s,filter .08s}
+button:active{transform:scale(.97);filter:brightness(.8);box-shadow:inset 3px 3px 8px rgba(0,0,0,.6)}
+button.gris{background:#2A2A31;color:#F1E9D8}button.rojo{background:#8f1d1d}button.verde{background:#1f7a3d}
 .grande{font-size:24px;padding:28px 8px}
-#ahora{background:#1d2228;border-radius:12px;padding:12px;min-height:70px;white-space:pre-line;font-size:16px}
+#ahora{background:#22222A;border-radius:12px;padding:12px;min-height:70px;white-space:pre-line;font-size:16px}
 #ahora small{color:#9aa4ae;display:block;margin-bottom:4px}
-#pista{background:#1d2228;border-radius:12px;padding:10px;font-size:15px}
+#pista{background:#22222A;border-radius:12px;padding:10px;font-size:15px}
 #estado{margin-top:12px;text-align:center;font-size:13px;color:#9aa4ae}
 </style></head><body>
 <h2>Proyección</h2>
