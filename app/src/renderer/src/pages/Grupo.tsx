@@ -13,21 +13,24 @@ export default function Grupo({ modo }: { modo: Modo }) {
   if (!grupo) return <Navigate to="/" replace />
   if (grupo.modulos.length === 1) return <Navigate to={grupo.modulos[0].ruta!} replace />
 
+  const baldosas = grupo.modulos.map((m) => (
+    <Link key={m.id} to={m.ruta!} className="baldosa">
+      <strong>{m.nombre}</strong>
+      <span>{m.descripcion}</span>
+    </Link>
+  ))
+
   return (
     <>
       <div className="titulo-grupo">
         <IconoGrupo id={grupo.id} tamano={32} />
         <h1>{grupo.nombre}</h1>
       </div>
-      {grupo.id === 'calendario' && <MesCalendario />}
-      <div className="mosaico modulos">
-        {grupo.modulos.map((m) => (
-          <Link key={m.id} to={m.ruta!} className="baldosa">
-            <strong>{m.nombre}</strong>
-            <span>{m.descripcion}</span>
-          </Link>
-        ))}
-      </div>
+      {grupo.id === 'calendario' ? (
+        <MesCalendario lateral={<div className="mosaico modulos lateral">{baldosas}</div>} />
+      ) : (
+        <div className="mosaico modulos">{baldosas}</div>
+      )}
     </>
   )
 }
