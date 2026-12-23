@@ -1,0 +1,276 @@
+/*
+ * Tema visual de PIBB Central: marfil antiguo (60 %), negro piano (30 %) y un color de acento (10 %).
+ * Tarjetas con efecto de vidrio (glassmorphism), botones con relieve suave (neumorfismo)
+ * e Inicio en cuadrícula tipo bento.
+ *
+ * Para cambiar el acento basta con cambiar --acento (una línea).
+ *   Vino / borgoña:  #7A2232   (el actual)
+ *   Dorado antiguo:  #9C7A3C
+ */
+:root {
+  --acento: #7A2232;
+
+  --marfil: #F1E9D8;
+  /* Dorado antiguo: solo en el fondo, debajo del vidrio (como texto no tiene contraste) */
+  --dorado: #B08D57;
+  --marfil-claro: #FCFAF5;
+  /* Superficie de los botones: casi blanca */
+  --superficie: #FBF8F2;
+  --negro: #16161A;
+  --negro-suave: #2A2A31;
+  --texto: #1E1C1A;
+  --texto-suave: #5E574D;
+  --borde: rgba(22, 22, 26, 0.12);
+
+  /* Acento aclarado, para usarlo sobre negro sin perder contraste */
+  --acento-sobre-negro: color-mix(in srgb, var(--acento) 45%, #ffffff);
+  --acento-tenue: color-mix(in srgb, var(--acento) 12%, transparent);
+
+  /* Vidrio */
+  --vidrio: rgba(255, 255, 255, 0.5);
+  --vidrio-borde: rgba(255, 255, 255, 0.8);
+  --vidrio-sombra: 0 8px 32px rgba(22, 22, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  /* Relieve suave */
+  --sombra-oscura: rgba(120, 100, 70, 0.28);
+  --sombra-clara: rgba(255, 255, 255, 0.9);
+  --relieve: 6px 6px 14px var(--sombra-oscura), -6px -6px 14px var(--sombra-clara);
+  --relieve-hundido: inset 4px 4px 10px var(--sombra-oscura), inset -4px -4px 10px var(--sombra-clara);
+
+  color: var(--texto);
+  background: var(--marfil);
+}
+
+/* Fondo con profundidad: marfil que baja a dorado antiguo, con un toque de vino en una esquina.
+   Sin esto el vidrio no se nota sobre un marfil plano. */
+body {
+  background:
+    radial-gradient(circle at 8% 6%, color-mix(in srgb, var(--acento) 9%, transparent), transparent 34%),
+    radial-gradient(circle at 92% 18%, rgba(22, 22, 26, 0.10), transparent 36%),
+    radial-gradient(circle at 78% 88%, color-mix(in srgb, var(--dorado) 45%, transparent), transparent 55%),
+    radial-gradient(circle at 20% 95%, color-mix(in srgb, var(--dorado) 30%, transparent), transparent 45%),
+    linear-gradient(155deg, #ffffff 0%, var(--marfil-claro) 30%, var(--marfil) 60%, color-mix(in srgb, var(--dorado) 40%, var(--marfil)) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+body.en-pantalla { background: #000; }
+
+h1 { color: var(--negro); letter-spacing: -0.01em; }
+h2 { color: var(--texto-suave); }
+label { color: var(--texto-suave); }
+.nota, .modo-culto small, .plan-lista small { color: var(--texto-suave); }
+.error, td.egreso, .egreso { color: #9B1C1C; }
+
+/* ---------- Barra superior: negro piano ---------- */
+.barra { background: var(--negro); color: var(--marfil); border-bottom: 0; box-shadow: 0 4px 18px rgba(22, 22, 26, 0.25); }
+.barra a, .marca { color: var(--marfil); }
+.etiqueta { background: transparent; color: var(--marfil); border: 1px solid rgba(241, 233, 216, 0.35); }
+
+/* ---------- Tarjetas de vidrio ---------- */
+.tarjeta, .baldosa, .tarjeta-form, .fuentes, .lista-marcar, .checklist li,
+.modo-culto .ahora, .modo-culto .siguiente, .tabla {
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: var(--vidrio-sombra);
+}
+.tarjeta, .baldosa, .tarjeta-form, .fuentes, .modo-culto .ahora, .modo-culto .siguiente { border-radius: 18px; }
+.checklist li, .lista-marcar, .tabla { border-radius: 14px; }
+.baldosa { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+a.baldosa:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(22, 22, 26, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+.baldosa span { color: var(--texto-suave); }
+.modo-culto .ahora { border: 2px solid var(--acento); }
+.avisos-hoy { border-left: 4px solid var(--negro); }
+.solicitud.atrasado { background: rgba(155, 28, 28, 0.06); border-color: rgba(155, 28, 28, 0.3); }
+
+.tabla th { background: rgba(22, 22, 26, 0.05); color: var(--texto-suave); }
+.tabla th, .tabla td { border-bottom: 1px solid rgba(22, 22, 26, 0.07); }
+.tabla tbody tr:hover { background: rgba(255, 255, 255, 0.45); }
+.tabla tr.fila-activa, .pasos li.activo { background: var(--acento-tenue); }
+.barra-fondo { background: rgba(22, 22, 26, 0.08); }
+
+/* ---------- Campos: hundidos suavemente ---------- */
+input, select, textarea {
+  background: rgba(255, 252, 245, 0.75);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: inset 2px 2px 5px rgba(120, 100, 70, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+input[type=checkbox], input[type=radio] { box-shadow: none; accent-color: var(--acento); }
+input[type=range] { box-shadow: none; accent-color: var(--acento); background: transparent; border: 0; }
+
+/* ---------- Botones con relieve suave ---------- */
+button, a.boton, label.boton {
+  background: var(--superficie);
+  color: var(--negro);
+  font-weight: 600;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--relieve);
+  transition: box-shadow 0.12s ease, transform 0.12s ease, color 0.12s ease;
+}
+button:hover:not(:disabled), a.boton:hover, label.boton:hover { transform: translateY(-1px); }
+/* Estado presionado bien marcado (importante en el culto) */
+button:active:not(:disabled), a.boton:active, label.boton:active, button[aria-pressed=true] {
+  box-shadow: var(--relieve-hundido);
+  transform: translateY(1px);
+}
+button:focus-visible, a.boton:focus-visible, label.boton:focus-visible, a.baldosa:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 3px;
+}
+button.secundario, a.boton.secundario, label.boton.secundario { background: var(--superficie); color: var(--texto-suave); border: 0; font-weight: 500; }
+button.peligro { color: #9B1C1C; }
+button:disabled { opacity: 0.5; box-shadow: none; cursor: default; }
+button.grande { border-radius: 18px; }
+
+/* Botones que no llevan relieve */
+button.enlace, button.volver, .diapositiva { box-shadow: none; transform: none; }
+button.enlace:active, button.volver:active { box-shadow: none; }
+.diapositiva { font-weight: 400; }
+.diapositiva.activa { border-color: var(--acento-sobre-negro); }
+
+/* Sobre fondos oscuros: relieve oscuro con texto claro */
+.barra button, .barra-pista button {
+  background: var(--negro-suave); color: var(--marfil);
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.06);
+}
+.barra button:active, .barra-pista button:active { box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.55), inset -2px -2px 6px rgba(255, 255, 255, 0.06); }
+.barra-pista { background: var(--negro); }
+.aviso-senal button { background: #fff; color: var(--negro); box-shadow: none; }
+
+/* ---------- Inicio: cuadrícula bento ----------
+   El orden y cuántas columnas ocupa cada baldosa lo decide Inicio.tsx (--col y --col-celular),
+   para que la última fila quede llena. */
+.mosaico.grupos {
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(150px, auto);
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+.baldosa.grupo {
+  grid-column: span var(--col, 1);
+  min-height: 0; align-items: flex-start; justify-content: flex-end; text-align: left; padding: 1.3rem;
+}
+.baldosa.grupo.grande { grid-row: span 2; justify-content: flex-start; }
+.baldosa.grupo svg { color: var(--negro); margin-bottom: auto; flex: 0 0 auto; }
+.baldosa.grupo.grande svg { margin-bottom: 0.6rem; }
+.baldosa.grupo strong { font-size: 1.15rem; color: var(--negro); }
+.baldosa.grupo:hover { border-color: var(--vidrio-borde); }
+
+/* La grande va en negro piano */
+.baldosa.grupo.grande {
+  background: rgba(22, 22, 26, 0.86);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 40px rgba(22, 22, 26, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.baldosa.grupo.grande svg { color: var(--marfil); width: 52px; height: 52px; }
+.baldosa.grupo.grande strong { color: var(--marfil); font-size: 1.6rem; }
+.baldosa.grupo.grande span, .baldosa.grupo.grande small { color: rgba(241, 233, 216, 0.72); }
+
+/* Resumen del día y la semana en la baldosa de Calendario */
+.resumen-calendario { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; margin-top: 0.5rem; }
+.resumen-hoy { display: flex; flex-direction: column; gap: 0.1rem; }
+.resumen-hoy .resumen-fecha { font-size: 1.05rem; font-weight: 600; }
+.baldosa.grupo .resumen-hoy small { font-size: 0.85rem; }
+.resumen-semana { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.92rem; }
+.resumen-semana li { display: flex; gap: 0.5rem; align-items: baseline; border-left: 3px solid rgba(22, 22, 26, 0.25); padding-left: 0.5rem; }
+.resumen-semana b { min-width: 4.2rem; font-weight: 600; }
+.resumen-semana .resumen-mas { border-left-color: transparent; opacity: 0.75; }
+.baldosa.grupo.grande .resumen-semana li { border-left-color: rgba(241, 233, 216, 0.35); color: var(--marfil); }
+.baldosa.grupo.grande .resumen-semana li.actividad-plan, .baldosa.grupo.grande .resumen-semana li.actividad-evento { border-left-color: var(--acento-sobre-negro); }
+.baldosa.grupo.grande .resumen-fecha { color: var(--marfil); }
+
+/* Indicador de Cuidado: alterna miembros y visitantes */
+.indicador-personas { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; width: 100%; }
+.indicador-cifra { color: var(--texto); font-size: 1rem; font-weight: 500; }
+.baldosa.grupo .indicador-cifra b { font-size: 1.6rem; font-weight: 700; color: var(--negro); margin-right: 0.25rem; }
+.baldosa.grupo span.indicador-cifra { color: var(--texto); font-size: 1rem; }
+.indicador-puntos { display: flex; gap: 0.3rem; }
+.indicador-puntos i { width: 7px; height: 7px; border-radius: 50%; background: rgba(22, 22, 26, 0.2); transition: background 0.3s; }
+.indicador-puntos i.activo { background: var(--acento); }
+
+@media (max-width: 700px) {
+  .mosaico.grupos { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(120px, auto); gap: 0.7rem; }
+  .baldosa.grupo { grid-column: span var(--col-celular, 1); padding: 0.9rem; }
+  .baldosa.grupo.grande svg { width: 40px; height: 40px; }
+  .baldosa.grupo.grande strong { font-size: 1.3rem; }
+}
+
+/* ---------- Impresión: sin vidrio ni sombras ---------- */
+@media print {
+  body, :root { background: #fff !important; }
+  .tarjeta, .baldosa, .tabla, .checklist li, .lista-marcar {
+    background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: #ccc;
+  }
+}
+
+/* ---------- Menos acento, más blanco ---------- */
+.titulo-grupo { color: var(--negro); }
+.titulo-grupo svg { color: var(--negro); }
+.volver, button.volver { color: var(--texto-suave); }
+.lista-fechas .cuando { color: var(--negro); }
+.barra-valor { background: var(--negro); }
+.publico h1 { color: var(--negro); }
+
+/* ---------- Baldosa de Culto con accesos directos ----------
+   Un enlace cubre la baldosa entera; los accesos van encima y son enlaces aparte. */
+.baldosa.con-accesos { position: relative; cursor: pointer; }
+.baldosa-enlace { position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
+.baldosa.con-accesos > :not(.baldosa-enlace) { position: relative; z-index: 1; pointer-events: none; }
+.baldosa.con-accesos:hover { transform: translateY(-2px); }
+.resumen-culto { display: flex; flex-direction: column; gap: 0.15rem; width: 100%; }
+.resumen-culto .resumen-fecha { font-weight: 600; font-size: 1.02rem; }
+.baldosa.grupo.grande .resumen-culto .resumen-fecha { color: var(--marfil); }
+.resumen-culto .accesos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; pointer-events: auto; }
+.resumen-culto a.boton.acceso { pointer-events: auto; font-size: 0.95rem; padding: 0.55rem 0.9rem; }
+.baldosa.grupo.grande a.boton.acceso {
+  background: var(--negro-suave); color: var(--marfil);
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.06);
+}
+.baldosa.grupo.grande a.boton.acceso:active { box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.55), inset -2px -2px 6px rgba(255, 255, 255, 0.06); }
+
+/* En el salón todo cabe en una pantalla: dos filas un poco más bajas */
+.mosaico.grupos.modo-salon { grid-auto-rows: minmax(136px, auto); }
+
+/* ---------- Calendario del mes ---------- */
+/* Pantalla Calendario: el mes a la izquierda; el detalle del día y las opciones a la derecha */
+.calendario-pantalla { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
+.calendario-lateral { display: flex; flex-direction: column; gap: 1rem; }
+.mosaico.modulos.lateral { grid-template-columns: 1fr; gap: 0.7rem; }
+.mosaico.modulos.lateral .baldosa { min-height: 0; }
+.mes-calendario { margin: 0; }
+@media (max-width: 900px) { .calendario-pantalla { grid-template-columns: 1fr; } }
+.mes-cabecera { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; }
+.mes-cabecera h2 { margin: 0; color: var(--negro); font-size: 1.2rem; min-width: 10rem; text-align: center; }
+button.icono { padding: 0.4rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; }
+.mes-rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; }
+.mes-dia-semana { text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--texto-suave); padding-bottom: 0.2rem; }
+button.mes-dia {
+  height: 3.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+  padding: 0.2rem; border-radius: 12px; font-weight: 500; color: var(--texto);
+  background: rgba(255, 255, 255, 0.45); box-shadow: none;
+}
+button.mes-dia:hover:not(:disabled) { transform: none; background: rgba(255, 255, 255, 0.8); }
+button.mes-dia.con-actividad { background: var(--superficie); box-shadow: 3px 3px 8px var(--sombra-oscura), -3px -3px 8px var(--sombra-clara); font-weight: 700; }
+button.mes-dia.festivo .mes-numero { color: #9B1C1C; }
+button.mes-dia.hoy .mes-numero { background: var(--negro); color: var(--marfil); border-radius: 999px; min-width: 1.8rem; line-height: 1.8rem; }
+button.mes-dia.elegido { outline: 2px solid var(--negro); outline-offset: 1px; }
+.mes-marcas { display: flex; gap: 0.2rem; min-height: 6px; }
+.mes-marcas i, .mes-leyenda i, .mes-detalle i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.marca-culto { background: var(--negro); }
+.marca-plan { background: var(--acento); }
+.marca-evento { background: var(--dorado); }
+.marca-festivo { background: #9B1C1C; }
+.mes-leyenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.8rem 0 0.4rem; font-size: 0.8rem; color: var(--texto-suave); }
+.mes-leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.festivo-muestra { color: #9B1C1C; }
+.mes-detalle h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.mes-detalle ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.mes-detalle li { display: flex; align-items: center; gap: 0.5rem; }
+.mes-detalle small { color: var(--texto-suave); }
+@media (max-width: 600px) {
+  .mes-rejilla { gap: 0.2rem; }
+  button.mes-dia { border-radius: 9px; font-size: 0.9rem; }
+}
