@@ -3,6 +3,7 @@ import { gruposVisibles } from '../lib/modulos'
 import { useSesion } from '../lib/sesion'
 import type { Modo } from '../lib/tipos'
 import IconoGrupo from '../components/IconoGrupo'
+import MesCalendario from '../components/MesCalendario'
 
 /** Pantalla de un grupo del Inicio, con las opciones de ese grupo. */
 export default function Grupo({ modo }: { modo: Modo }) {
@@ -18,6 +19,7 @@ export default function Grupo({ modo }: { modo: Modo }) {
         <IconoGrupo id={grupo.id} tamano={32} />
         <h1>{grupo.nombre}</h1>
       </div>
+      {grupo.id === 'calendario' && <MesCalendario />}
       <div className="mosaico modulos">
         {grupo.modulos.map((m) => (
           <Link key={m.id} to={m.ruta!} className="baldosa">

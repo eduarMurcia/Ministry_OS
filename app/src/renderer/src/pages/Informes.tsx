@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useAsistencias, useMovimientos, usePersonas, useSeguimientos } from '../lib/datos'
 import { mesDe, nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
@@ -31,6 +31,10 @@ function Barras({ filas, formato = (n: number) => String(n) }: { filas: [string,
   )
 }
 
+function Cifra({ titulo, valor }: { titulo: string; valor: string | number }) {
+  return <div className="tarjeta"><small className="nota">{titulo}</small><div className="cifra">{valor}</div></div>
+}
+
 export default function Informes() {
   const { usuario } = useSesion()
   const verPersonas = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'oracion')
@@ -38,23 +42,29 @@ export default function Informes() {
   const verSeguimientos = tieneRol(usuario, 'bienvenida')
   const meses = useMemo(() => ultimosMeses(12), [])
   const hoy = fechaLocal()
+  // A simple vista solo el mes elegido (el actual al abrir); "Ver todos los meses" muestra los últimos 12.
+  const [mes, setMes] = useState(mesDe(hoy))
+  const [verTodos, setVerTodos] = useState(false)
 
   const personas = usePersonas(verPersonas)
   const asistencias = useAsistencias()
   const seguimientos = useSeguimientos(verSeguimientos ? usuario?.uid : undefined, true)
-  const movs = useMovimientos(`${meses[0]}-01`, hoy, verTesoreria)
+  const desde = mes < meses[0] ? mes : meses[0]
+  const movs = useMovimientos(`${desde}-01`, hoy, verTesoreria)
 
   const porEstado = ESTADOS_PERSONA.map((e) => [e[0].toUpperCase() + e.slice(1), personas.filter((p) => p.estado === e).length] as [string, number])
   const nuevas = meses.map((m) => [corto(m), personas.filter((p) => mesDe(fechaLocal(new Date(p.creadoEn))) === m).length] as [string, number])
   const año = hoy.slice(0, 4)
   const bautizados = personas.filter((p) => p.fechaBautismo?.startsWith(año)).length
 
-  const promedio = (dia: number) => meses.slice(-6).map((m) => {
+  const promedioDe = (m: string, dia: number) => {
     const lista = asistencias.filter((a) => a.tipo === 'culto' && mesDe(a.fecha) === m && new Date(`${a.fecha}T12:00`).getDay() === dia)
     const total = lista.reduce((s, a) => s + a.adultos + a.ninos + a.visitantes, 0)
-    return [corto(m), lista.length ? Math.round(total / lista.length) : 0] as [string, number]
-  })
-  const visitantesMes = meses.slice(-6).map((m) => [corto(m), asistencias.filter((a) => a.tipo === 'culto' && mesDe(a.fecha) === m).reduce((s, a) => s + a.visitantes, 0)] as [string, number])
+    return lista.length ? Math.round(total / lista.length) : 0
+  }
+  const promedio = (dia: number) => meses.slice(-6).map((m) => [corto(m), promedioDe(m, dia)] as [string, number])
+  const visitantesDe = (m: string) => asistencias.filter((a) => a.tipo === 'culto' && mesDe(a.fecha) === m).reduce((s, a) => s + a.visitantes, 0)
+  const visitantesMes = meses.slice(-6).map((m) => [corto(m), visitantesDe(m)] as [string, number])
 
   const pendientes = seguimientos.filter((s) => s.estado === 'pendiente')
   const porResponsable = Object.entries(
@@ -66,35 +76,65 @@ export default function Informes() {
     }, {})
   ).sort((a, b) => b[1].vencidos - a[1].vencidos)
 
-  const ingresosMes = meses.map((m) => [corto(m), movs.filter((x) => x.tipo === 'ingreso' && mesDe(x.fecha) === m).reduce((s, x) => s + x.monto, 0)] as [string, number])
-  const egresosMes = meses.map((m) => [corto(m), movs.filter((x) => x.tipo === 'egreso' && mesDe(x.fecha) === m).reduce((s, x) => s + x.monto, 0)] as [string, number])
-  const diezmantes = meses.slice(-3).map((m) => [corto(m), new Set(movs.filter((x) => x.categoria === 'Diezmo' && x.personaId && mesDe(x.fecha) === m).map((x) => x.personaId)).size] as [string, number])
+  const sumaDe = (m: string, tipo: 'ingreso' | 'egreso') => movs.filter((x) => x.tipo === tipo && mesDe(x.fecha) === m).reduce((s, x) => s + x.monto, 0)
+  const ingresosMes = meses.map((m) => [corto(m), sumaDe(m, 'ingreso')] as [string, number])
+  const egresosMes = meses.map((m) => [corto(m), sumaDe(m, 'egreso')] as [string, number])
+  const porCategoria = Object.entries(
+    movs.filter((x) => x.tipo === 'ingreso' && mesDe(x.fecha) === mes).reduce<Record<string, number>>((r, x) => {
+      r[x.categoria] = (r[x.categoria] ?? 0) + x.monto
+      return r
+    }, {})
+  ).sort((a, b) => b[1] - a[1]) as [string, number][]
+
+  const nombreDelMes = `${nombreMes(mes)} ${mes.slice(0, 4)}`
 
   return (
     <>
-      <h1>Informes</h1>
+      <div className="fila">
+        <h1>Informes</h1>
+        <span className="espacio" />
+        {!verTodos && (
+          <label className="corto-ancho">Mes
+            <input type="month" value={mes} max={mesDe(hoy)} onChange={(e) => e.target.value && setMes(e.target.value)} />
+          </label>
+        )}
+        <button className="secundario" onClick={() => setVerTodos(!verTodos)}>{verTodos ? 'Ver solo un mes' : 'Ver todos los meses'}</button>
+      </div>
+      <p className="nota">{verTodos ? 'Los últimos 12 meses.' : `Mostrando ${nombreDelMes}.`}</p>
+
       {verPersonas && (
         <section>
           <h2>Personas</h2>
-          <div className="mosaico">
-            <div className="tarjeta"><small className="nota">Personas registradas</small><div className="cifra">{personas.length}</div></div>
-            <div className="tarjeta"><small className="nota">Bautizados en {año}</small><div className="cifra">{bautizados}</div></div>
-            <div className="tarjeta"><small className="nota">Con autorización de datos</small><div className="cifra">{personas.filter((p) => p.autorizaDatos).length}</div></div>
-          </div>
-          <div className="mosaico">
-            <div className="tarjeta"><h3>Por estado</h3><Barras filas={porEstado} /></div>
-            <div className="tarjeta"><h3>Registradas cada mes</h3><Barras filas={nuevas} /></div>
-          </div>
+          {verTodos ? (
+            <div className="mosaico">
+              <div className="tarjeta"><h3>Por estado</h3><Barras filas={porEstado} /></div>
+              <div className="tarjeta"><h3>Registradas cada mes</h3><Barras filas={nuevas} /></div>
+            </div>
+          ) : (
+            <div className="mosaico">
+              <Cifra titulo="Personas registradas" valor={personas.length} />
+              <Cifra titulo={`Nuevas en ${nombreMes(mes)}`} valor={personas.filter((p) => mesDe(fechaLocal(new Date(p.creadoEn))) === mes).length} />
+              <Cifra titulo={`Bautizados en ${año}`} valor={bautizados} />
+            </div>
+          )}
         </section>
       )}
 
       <section>
         <h2>Asistencia</h2>
-        <div className="mosaico">
-          <div className="tarjeta"><h3>Promedio los domingos</h3><Barras filas={promedio(0)} /></div>
-          <div className="tarjeta"><h3>Promedio los miércoles</h3><Barras filas={promedio(3)} /></div>
-          <div className="tarjeta"><h3>Visitantes en el mes</h3><Barras filas={visitantesMes} /></div>
-        </div>
+        {verTodos ? (
+          <div className="mosaico">
+            <div className="tarjeta"><h3>Promedio los domingos</h3><Barras filas={promedio(0)} /></div>
+            <div className="tarjeta"><h3>Promedio los miércoles</h3><Barras filas={promedio(3)} /></div>
+            <div className="tarjeta"><h3>Visitantes en el mes</h3><Barras filas={visitantesMes} /></div>
+          </div>
+        ) : (
+          <div className="mosaico">
+            <Cifra titulo="Promedio los domingos" valor={promedioDe(mes, 0)} />
+            <Cifra titulo="Promedio los miércoles" valor={promedioDe(mes, 3)} />
+            <Cifra titulo="Visitantes en el mes" valor={visitantesDe(mes)} />
+          </div>
+        )}
         {asistencias.length === 0 && <p className="nota">Todavía no hay conteos de asistencia. Se registran en Asistencia.</p>}
       </section>
 
@@ -117,11 +157,23 @@ export default function Informes() {
       {verTesoreria && (
         <section>
           <h2>Tesorería</h2>
-          <div className="mosaico">
-            <div className="tarjeta"><h3>Ingresos por mes</h3><Barras filas={ingresosMes} formato={pesos} /></div>
-            <div className="tarjeta"><h3>Egresos por mes</h3><Barras filas={egresosMes} formato={pesos} /></div>
-            <div className="tarjeta"><h3>Personas que diezmaron con nombre</h3><Barras filas={diezmantes} /></div>
-          </div>
+          {verTodos ? (
+            <div className="mosaico">
+              <div className="tarjeta"><h3>Ingresos por mes</h3><Barras filas={ingresosMes} formato={pesos} /></div>
+              <div className="tarjeta"><h3>Egresos por mes</h3><Barras filas={egresosMes} formato={pesos} /></div>
+            </div>
+          ) : (
+            <>
+              <div className="mosaico">
+                <Cifra titulo="Ingresos del mes" valor={pesos(sumaDe(mes, 'ingreso'))} />
+                <Cifra titulo="Egresos del mes" valor={pesos(sumaDe(mes, 'egreso'))} />
+                <Cifra titulo="Diferencia" valor={pesos(sumaDe(mes, 'ingreso') - sumaDe(mes, 'egreso'))} />
+              </div>
+              {porCategoria.length > 0 && (
+                <div className="tarjeta"><h3>Ingresos por categoría</h3><Barras filas={porCategoria} formato={pesos} /></div>
+              )}
+            </>
+          )}
         </section>
       )}
     </>

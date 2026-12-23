@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CONFIG_TESORERIA_INICIAL, borrar, guardarConfig, guardarMovimientos, useCierres, useConfigTesoreria, useCultos,
-  useMovimientos, useMovimientosHasta, usePersonas
+  useMovimientos, useMovimientosHasta
 } from '../lib/datos'
 import { leerPesos, mesDe, nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
@@ -17,7 +17,6 @@ type Borrador = Omit<Movimiento, 'id' | 'monto'> & { id?: string; monto: string 
 export default function Tesoreria() {
   const { usuario } = useSesion()
   const config = useConfigTesoreria()
-  const personas = usePersonas()
   const cierres = useCierres()
   const hoy = fechaLocal()
   const [mes, setMes] = useState(mesDe(hoy))
@@ -29,10 +28,6 @@ export default function Tesoreria() {
   const cerrado = cierres.some((c) => c.id === mes)
   const saldos = useMemo(() => saldosPorFondo(config, todos), [config, todos])
 
-  const nombrePersona = (id: string | null) => {
-    const p = personas.find((x) => x.id === id)
-    return p ? `${p.nombres} ${p.apellidos}`.trim() : ''
-  }
 
   const nuevo = (tipo: 'ingreso' | 'egreso'): Borrador => ({
     fecha: hoy, tipo, categoria: tipo === 'ingreso' ? config.categoriasIngreso[0] : config.categoriasEgreso[0],
@@ -80,14 +75,7 @@ export default function Tesoreria() {
             </select>
           </label>
         </div>
-        {editando.tipo === 'ingreso' ? (
-          <label>Aportante (opcional)
-            <select value={editando.personaId ?? ''} onChange={(e) => setEditando({ ...editando, personaId: e.target.value || null })}>
-              <option value="">Sin nombre (ofrenda general)</option>
-              {personas.map((p) => <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>)}
-            </select>
-          </label>
-        ) : (
+        {editando.tipo === 'egreso' && (
           <label>Pagado a<input value={editando.tercero} placeholder="Empresa o persona" onChange={(e) => setEditando({ ...editando, tercero: e.target.value })} /></label>
         )}
         <label>Descripción<input value={editando.descripcion} onChange={(e) => setEditando({ ...editando, descripcion: e.target.value })} /></label>
@@ -151,13 +139,13 @@ export default function Tesoreria() {
         ))}
       </div>
       <table className="tabla">
-        <thead><tr><th>Fecha</th><th>Categoría</th><th>Quién</th><th>Medio</th><th>Fondo</th><th className="derecha">Valor</th><th /></tr></thead>
+        <thead><tr><th>Fecha</th><th>Categoría</th><th>Pagado a</th><th>Medio</th><th>Fondo</th><th className="derecha">Valor</th><th /></tr></thead>
         <tbody>
           {lista.map((m) => (
             <tr key={m.id} onClick={() => !cerrado && setEditando({ ...m, monto: String(m.monto) })} className={cerrado ? 'sin-hover' : ''}>
               <td>{m.fecha}</td>
               <td>{m.categoria}{m.descripcion ? <><br /><span className="nota">{m.descripcion}</span></> : null}</td>
-              <td>{m.tipo === 'ingreso' ? nombrePersona(m.personaId) : m.tercero}</td>
+              <td>{m.tipo === 'egreso' ? m.tercero : ''}</td>
               <td>{NOMBRE_MEDIO[m.medio]}{m.conciliado ? ' ✓' : ''}</td>
               <td>{m.fondo}</td>
               <td className={`derecha ${m.tipo === 'egreso' ? 'egreso' : ''}`}>{m.tipo === 'egreso' ? '−' : ''}{pesos(m.monto)}</td>
@@ -174,11 +162,10 @@ export default function Tesoreria() {
   )
 }
 
-/** Registro rápido de lo recibido en un culto: ofrendas en efectivo y Nequi, y diezmos con nombre. */
+/** Registro rápido de lo recibido en un culto: ofrendas y diezmos, en efectivo y por Nequi. Solo valores, sin nombres. */
 function OfrendasCulto({ volver }: { volver: () => void }) {
   const { usuario } = useSesion()
   const config = useConfigTesoreria()
-  const personas = usePersonas()
   const cultos = useCultos()
   const cierres = useCierres()
   const hoy = fechaLocal()
@@ -186,7 +173,8 @@ function OfrendasCulto({ volver }: { volver: () => void }) {
   const [cultoId, setCultoId] = useState(recientes[0]?.id ?? '')
   const [efectivo, setEfectivo] = useState('')
   const [nequi, setNequi] = useState('')
-  const [diezmos, setDiezmos] = useState<{ personaId: string; monto: string; medio: Medio }[]>([])
+  const [diezmoEfectivo, setDiezmoEfectivo] = useState('')
+  const [diezmoNequi, setDiezmoNequi] = useState('')
   const [fondo, setFondo] = useState(config.fondos[0] ?? 'General')
   const culto = cultos.find((c) => c.id === cultoId)
 
@@ -200,9 +188,8 @@ function OfrendasCulto({ volver }: { volver: () => void }) {
     const r: Omit<Movimiento, 'id'>[] = []
     if (leerPesos(efectivo) > 0) r.push({ ...base, categoria: 'Ofrenda', medio: 'efectivo', monto: leerPesos(efectivo), descripcion: `${etiqueta}, efectivo` })
     if (leerPesos(nequi) > 0) r.push({ ...base, categoria: 'Ofrenda', medio: 'nequi', monto: leerPesos(nequi), descripcion: `${etiqueta}, Nequi` })
-    for (const d of diezmos) {
-      if (leerPesos(d.monto) > 0) r.push({ ...base, categoria: 'Diezmo', medio: d.medio, monto: leerPesos(d.monto), personaId: d.personaId || null, descripcion: etiqueta })
-    }
+    if (leerPesos(diezmoEfectivo) > 0) r.push({ ...base, categoria: 'Diezmo', medio: 'efectivo', monto: leerPesos(diezmoEfectivo), descripcion: `${etiqueta}, efectivo` })
+    if (leerPesos(diezmoNequi) > 0) r.push({ ...base, categoria: 'Diezmo', medio: 'nequi', monto: leerPesos(diezmoNequi), descripcion: `${etiqueta}, Nequi` })
     return r
   }
   const total = lineas().reduce((s, m) => s + m.monto, 0)
@@ -233,21 +220,10 @@ function OfrendasCulto({ volver }: { volver: () => void }) {
         <label>Ofrenda en efectivo<input inputMode="numeric" value={efectivo} placeholder="0" onChange={(e) => setEfectivo(e.target.value)} /></label>
         <label>Ofrenda por Nequi<input inputMode="numeric" value={nequi} placeholder="0" onChange={(e) => setNequi(e.target.value)} /></label>
       </div>
-      <h2>Diezmos con nombre</h2>
-      {diezmos.map((d, i) => (
-        <div key={i} className="fila">
-          <select value={d.personaId} onChange={(e) => setDiezmos(diezmos.map((x, j) => (j === i ? { ...x, personaId: e.target.value } : x)))}>
-            <option value="">Sin nombre</option>
-            {personas.map((p) => <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>)}
-          </select>
-          <input inputMode="numeric" placeholder="Valor" value={d.monto} onChange={(e) => setDiezmos(diezmos.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
-          <select value={d.medio} onChange={(e) => setDiezmos(diezmos.map((x, j) => (j === i ? { ...x, medio: e.target.value as Medio } : x)))}>
-            {MEDIOS.map((m) => <option key={m} value={m}>{NOMBRE_MEDIO[m]}</option>)}
-          </select>
-          <button className="secundario" onClick={() => setDiezmos(diezmos.filter((_, j) => j !== i))}>✕</button>
-        </div>
-      ))}
-      <p><button className="secundario" onClick={() => setDiezmos([...diezmos, { personaId: '', monto: '', medio: 'efectivo' }])}>Agregar diezmo</button></p>
+      <div className="fila">
+        <label>Diezmos en efectivo<input inputMode="numeric" value={diezmoEfectivo} placeholder="0" onChange={(e) => setDiezmoEfectivo(e.target.value)} /></label>
+        <label>Diezmos por Nequi<input inputMode="numeric" value={diezmoNequi} placeholder="0" onChange={(e) => setDiezmoNequi(e.target.value)} /></label>
+      </div>
       <p>Total del culto: <strong>{pesos(total)}</strong> en {lineas().length} movimientos</p>
       {recientes.length === 0 && <p className="error">No hay cultos pasados. Créelos en Cultos.</p>}
       <div className="fila">

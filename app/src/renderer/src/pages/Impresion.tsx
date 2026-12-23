@@ -17,7 +17,6 @@ export default function Impresion() {
   const [cultoId, setCultoId] = useState('')
   const [personaId, setPersonaId] = useState('')
   const [grupoId, setGrupoId] = useState('')
-  const [año, setAño] = useState(String(Number(hoy.slice(0, 4)) - (hoy.slice(5, 7) === '12' ? 0 : 1)))
   const [carnes, setCarnes] = useState<string[]>([])
   const culto = cultoId || proximos[0]?.id || ''
   const miembros = personas.filter((p) => p.estado === 'miembro')
@@ -50,12 +49,6 @@ export default function Impresion() {
                   : <span className="nota">No tiene fecha de bautismo en su ficha.</span>}
                 {persona.estado === 'miembro' ? <Link className="boton secundario" to={`/imprimir/membresia/${persona.id}`}>Constancia de membresía</Link>
                   : <span className="nota">No está registrada como miembro.</span>}
-                {tieneRol(usuario, 'tesoreria') && (
-                  <>
-                    <label className="corto-ancho">Año<input value={año} inputMode="numeric" onChange={(e) => setAño(e.target.value.replace(/\D/g, '').slice(0, 4))} /></label>
-                    <Link className="boton secundario" to={`/imprimir/aportes/${persona.id}/${año}`}>Constancia de aportes {año}</Link>
-                  </>
-                )}
               </div>
             )}
           </div>

@@ -10,35 +10,36 @@ import FechasDeLaSemana from '../components/FechasDeLaSemana'
 import IconoGrupo from '../components/IconoGrupo'
 import ResumenCalendario from '../components/ResumenCalendario'
 import IndicadorPersonas from '../components/IndicadorPersonas'
+import ResumenCulto from '../components/ResumenCulto'
 
 type Tamano = 'grande' | 'ancha' | 'normal'
 
 /**
  * Orden y tamaño de las baldosas del Inicio (cuadrícula bento).
- * Oficina y celular: Calendario grande, Cuidado ancha, el resto normal y Culto al final, ancha.
- * Salón: Culto grande, Calendario ancha, el resto normal.
- * La última baldosa ocupa lo que falte de su fila, para que no queden huecos.
+ * Oficina y celular: Calendario grande, Cuidado ancha, el resto normal y Culto al final, a lo ancho.
+ * Salón: Culto grande y el resto normal, para que todo quepa en una pantalla sin bajar.
  */
 function disponer(ids: string[], modo: Modo): { id: string; tamano: Tamano }[] {
-  const orden =
-    modo === 'salon'
-      ? ['culto', 'calendario', 'cuidado', 'tesoreria', 'oficina', 'admin']
-      : ['calendario', 'cuidado', 'tesoreria', 'oficina', 'admin', 'culto']
+  const salon = modo === 'salon'
+  const orden = salon
+    ? ['culto', 'calendario', 'cuidado', 'tesoreria', 'oficina', 'admin']
+    : ['calendario', 'cuidado', 'tesoreria', 'oficina', 'admin', 'culto']
   const ordenados = [...ids].sort((a, b) => (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99))
-  return ordenados.map((id, i) => ({ id, tamano: i === 0 ? 'grande' : i === 1 ? 'ancha' : 'normal' }))
+  return ordenados.map((id, i) => ({ id, tamano: i === 0 ? 'grande' : i === 1 && !salon ? 'ancha' : 'normal' }))
 }
 
-/** Cuántas columnas ocupa cada baldosa para cerrar la última fila, con `columnas` columnas. */
-function columnasPorBaldosa(tamanos: Tamano[], columnas: number): number[] {
-  const base = tamanos.map((t) => (t === 'normal' ? 1 : Math.min(2, columnas)))
-  const celdas = tamanos.map((t, i) => (t === 'grande' ? base[i] * 2 : base[i]))
-  const r = base.slice()
+/**
+ * Cuántas columnas ocupa cada baldosa con `columnas` columnas. La última ocupa lo que falte de su fila,
+ * para que no queden huecos. Si `ultimaAncha`, la última nunca queda de una sola columna.
+ */
+function columnasPorBaldosa(tamanos: Tamano[], columnas: number, ultimaAncha: boolean): number[] {
+  const r = tamanos.map((t) => (t === 'normal' ? 1 : Math.min(2, columnas)))
   if (r.length < 2) return r
+  const celdas = tamanos.map((t, i) => (t === 'grande' ? r[i] * 2 : r[i]))
   const usadas = celdas.slice(0, -1).reduce((s, n) => s + n, 0)
   const sobra = usadas % columnas
   let ultima = sobra === 0 ? columnas : columnas - sobra
-  // Si a la última le tocaría una sola columna, la anterior crece y la última va a lo ancho.
-  if (ultima === 1 && tamanos[r.length - 2] === 'normal') {
+  if (ultimaAncha && ultima === 1 && tamanos[r.length - 2] === 'normal') {
     r[r.length - 2] += 1
     ultima = columnas
   }
@@ -55,8 +56,9 @@ export default function Inicio({ modo }: { modo: Modo }) {
 
   const disposicion = disponer(grupos.map((g) => g.id), modo)
   const tamanos = disposicion.map((d) => d.tamano)
-  const enPC = columnasPorBaldosa(tamanos, 4)
-  const enCelular = columnasPorBaldosa(tamanos, 2)
+  const ultimaAncha = modo !== 'salon' && disposicion[disposicion.length - 1]?.id === 'culto'
+  const enPC = columnasPorBaldosa(tamanos, 4, ultimaAncha)
+  const enCelular = columnasPorBaldosa(tamanos, 2, ultimaAncha)
 
   return (
     <>
@@ -66,18 +68,35 @@ export default function Inicio({ modo }: { modo: Modo }) {
           {avisos.map((a) => <p key={a.id}><strong>{a.titulo}</strong> {a.texto}</p>)}
         </div>
       )}
-      <nav className="mosaico grupos" aria-label="Secciones">
+      <nav className={`mosaico grupos modo-${modo}`} aria-label="Secciones">
         {disposicion.map(({ id, tamano }, i) => {
           const g = grupos.find((x) => x.id === id)!
           const estilo = { '--col': enPC[i], '--col-celular': enCelular[i] } as CSSProperties
+          const destino = g.modulos.length === 1 ? g.modulos[0].ruta! : `/grupo/${g.id}`
+          const clase = `baldosa grupo ${tamano} grupo-${g.id}`
+          if (id === 'culto') {
+            // Con accesos directos la baldosa no puede ser un solo enlace: un enlace cubre la baldosa y los accesos van encima.
+            const accesos =
+              tamano === 'grande'
+                ? [
+                    { id: 'checklist', texto: 'Abrir checklist' },
+                    { id: 'proyeccion', texto: 'Proyección y FreeShow' }
+                  ]
+                    .map((a) => ({ ruta: g.modulos.find((m) => m.id === a.id)?.ruta, texto: a.texto }))
+                    .filter((a): a is { ruta: string; texto: string } => !!a.ruta)
+                : []
+            return (
+              <div key={g.id} className={`${clase} con-accesos`} style={estilo}>
+                <Link to={destino} className="baldosa-enlace" aria-label={g.nombre} />
+                <IconoGrupo id={g.id} />
+                <strong>{g.nombre}</strong>
+                <ResumenCulto accesos={accesos} />
+              </div>
+            )
+          }
           const conResumen = id === 'calendario' && tamano !== 'normal'
           return (
-            <Link
-              key={g.id}
-              to={g.modulos.length === 1 ? g.modulos[0].ruta! : `/grupo/${g.id}`}
-              className={`baldosa grupo ${tamano} grupo-${g.id}`}
-              style={estilo}
-            >
+            <Link key={g.id} to={destino} className={clase} style={estilo}>
               <IconoGrupo id={g.id} />
               <strong>{g.nombre}</strong>
               {conResumen ? (

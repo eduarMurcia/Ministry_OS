@@ -47,7 +47,7 @@ export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entra
         detalle: [e.lugar, `${e.inscritos ?? 0} inscritos`].filter(Boolean).join(' · '), enlace: '/eventos' })
     }
     for (const f of festivosColombia(año)) {
-      r.push({ clave: `f-${f.fecha}-${f.nombre}`, fecha: f.fecha, fechaFin: f.fecha, titulo: f.nombre, tipo: f.festivo ? 'festivo' : 'cristiana', detalle: '' })
+      r.push({ clave: `f-${f.fecha}-${f.festivo ? 'festivo' : f.nombre}`, fecha: f.fecha, fechaFin: f.fecha, titulo: f.festivo ? 'Festivo' : f.nombre, tipo: f.festivo ? 'festivo' : 'cristiana', detalle: '' })
     }
     if (conCumpleanos) {
       // Cumpleaños de todo el año: se calculan desde el 1 de enero.
