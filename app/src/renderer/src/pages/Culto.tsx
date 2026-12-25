@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { actualizarCulto, borrar, marcarPaso, useAvisos, useCultosConEstado, useHimnos, useSermones } from '../lib/datos'
 import { cultoADiapositivas } from '../lib/diapositivas'
 import { avisosVigentes } from './Avisos'
-import { nuevoId } from '../lib/plantillas'
+import { nuevoId, ordenModelo } from '../lib/plantillas'
 import { useSesion } from '../lib/sesion'
 import {
   MOMENTOS, NOMBRE_MOMENTO, NOMBRE_ROL, NOMBRE_TIPO_ITEM, TIPOS_ITEM, type ItemChecklist, type ItemCulto, type TipoItem
@@ -85,6 +85,9 @@ export default function Culto() {
             <tbody>
               {items.map((it, i) => (
                 <Fragment key={it.id}>
+                {it.seccion && it.seccion !== items[i - 1]?.seccion && (
+                  <tr className="sin-hover fila-seccion"><td colSpan={puedeEditar ? 7 : 6}>{it.seccion}</td></tr>
+                )}
                 <tr className="sin-hover">
                   <td>{i + 1}</td>
                   <td>
@@ -160,6 +163,9 @@ export default function Culto() {
                   <option key={x.id} value={x.id}>{x.fecha}</option>
                 ))}
               </select>
+              <button className="secundario" onClick={() => {
+                if (confirm('¿Cambiar este orden por el de la plantilla de la iglesia? Se puede ajustar después antes de guardar.')) setItems(ordenModelo(c.tipo))
+              }}>Usar el orden de la plantilla</button>
               <span className="espacio" />
               {sinGuardar && <span className="nota">Hay cambios sin guardar</span>}
               <button disabled={!sinGuardar} onClick={() => void actualizarCulto(c.id, { items, predica })}>Guardar orden</button>
@@ -174,6 +180,8 @@ export default function Culto() {
               }}>Llevar el culto a Proyección</button>
             ) : <span className="nota">En el PC del salón, "Llevar el culto a Proyección" carga todo este orden en la pantalla.</span>}
             {mensaje && <span className="nota">{mensaje}</span>}
+            <span className="espacio" />
+            <Link className="boton secundario" to={`/imprimir/orden/${c.id}`}>Imprimir el orden</Link>
           </div>
           {roles.includes('pastor') && (
             <p><button className="secundario peligro" onClick={() => { if (confirm('¿Borrar este culto?')) void borrar('cultos', c.id) }}>Borrar culto</button></p>

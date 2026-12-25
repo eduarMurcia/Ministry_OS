@@ -9,9 +9,11 @@ import {
 import { nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
 import { finDeMes, mesAnterior, saldosPorFondo, sumarPor, totalDe } from '../lib/tesoreria'
-import { NOMBRE_ESTADO_BIEN, NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Evento, type Culto, type DocumentoSecretaria, type Grupo, type Movimiento, type Persona } from '../lib/tipos'
+import { NOMBRE_ESTADO_BIEN, NOMBRE_MEDIO, NOMBRE_TIPO_ITEM, type Acta, type Evento, type Culto, type DocumentoSecretaria, type Grupo, type ItemCulto, type Movimiento, type Persona } from '../lib/tipos'
 import { numeroDocumento } from './Secretaria'
 import { usarEntradasDelAño } from './PlanAnual'
+import logoAzul from '../assets/marca/logo-azul.png'
+import ornamento from '../assets/marca/ornamento.png'
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const fechaLarga = (f: string) => `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7)) - 1]} de ${f.slice(0, 4)}`
@@ -64,6 +66,7 @@ export default function Imprimir() {
   const { tipo, id, extra } = useParams()
   switch (tipo) {
     case 'boletin': return <Boletin id={id!} />
+    case 'orden': return <OrdenImpreso id={id!} />
     case 'bautismo': return <Bautismo id={id!} />
     case 'membresia': return <Membresia id={id!} />
     case 'carnes': return <Carnes ids={(id ?? '').split(',')} />
@@ -101,6 +104,130 @@ function Boletin({ id }: { id: string }) {
               {vigentes.map((a) => <div key={a.id} className="aviso-boletin"><strong>{a.titulo}</strong><p>{a.texto}</p></div>)}
             </>
           )}
+        </Hoja>
+      )
+    }}</Cargando>
+  )
+}
+
+/**
+ * Orden del culto con el formato de la plantilla de la iglesia (Plantillas PIBB): lo que el culto tiene
+ * escrito sale impreso y lo vacío sale como línea para llenar a mano.
+ */
+function OrdenImpreso({ id }: { id: string }) {
+  const culto = useFicha<Culto>('cultos', id)
+  const avisos = useAvisos()
+  return (
+    <Cargando valor={culto}>{() => {
+      const c = culto!
+      const domingo = c.tipo === 'domingo'
+      const items = c.items
+      // Primer y segundo tiempo: por la sección de cada paso; en cultos viejos sin secciones, el segundo
+      // tiempo empieza con los himnos que van justo antes de la predicación.
+      let corte = items.length
+      if (domingo) {
+        if (items.some((x) => x.seccion)) corte = items.findIndex((x) => x.seccion === 'Segundo tiempo')
+        else {
+          const p = items.findIndex((x) => x.tipo === 'predicacion')
+          if (p >= 0) {
+            corte = p
+            while (corte > 0 && items[corte - 1].tipo === 'himno') corte--
+          }
+        }
+        if (corte < 0) corte = items.length
+      }
+      const t1 = items.slice(0, corte), t2 = items.slice(corte)
+      const generico = /^(himno( final)?|enseñanza|predicación|diezmos( y ofrendas)?|anuncios|peticiones de oración)$/i
+      const valor = (x?: ItemCulto) => (x && x.titulo.trim() && !generico.test(x.titulo.trim()) ? x.titulo.replace(/^(enseñanza|predicación):\s*/i, '').trim() : '')
+      const lineas = (valores: string[], n: number) => [...valores, ...Array.from({ length: Math.max(0, n - valores.length) }, () => '')]
+      const himnosDe = (lista: ItemCulto[]) => lista.filter((x) => x.tipo === 'himno')
+      const respDe = (lista: ItemCulto[]) => lista.find((x) => x.responsable.trim())?.responsable ?? ''
+      const ens = t1.find((x) => x.tipo === 'ensenanza' && !/escuela/i.test(x.titulo))
+      const diezmos = t1.find((x) => x.tipo === 'ofrenda')
+      const grandes = items.find((x) => /grandes/i.test(x.titulo))
+      const pequenos = items.find((x) => /peque/i.test(x.titulo))
+      const pred = items.find((x) => x.tipo === 'predicacion')
+      const peticiones = items.find((x) => x.tipo === 'oracion' && /petici/i.test(x.titulo))
+      const anuncios = avisos.filter((a) => a.desde <= c.fecha && a.hasta >= c.fecha).map((a) => a.titulo)
+      const [a, m, d] = c.fecha.split('-')
+
+      const Lista = ({ valores }: { valores: string[] }) => <>{valores.map((v, i) => <div key={i} className="item"><span className="o">○</span><span>{v}</span></div>)}</>
+      const Linea = ({ texto }: { texto: string }) => <div className="val">{texto}</div>
+      const Resp = ({ texto }: { texto: string }) => <div className="resp"><b>Responsable:</b><span>{texto}</span></div>
+
+      return (
+        <Hoja clase="orden-plantilla" membrete={false}>
+          <img className="logo" src={logoAzul} alt="" />
+          <h1>{domingo ? 'SERVICIO DOMINICAL' : 'SERVICIO DEL MIÉRCOLES'}</h1>
+          <div className="fecha"><b>Fecha:</b> {d} / {m} / {a}</div>
+          <img className="orn" src={ornamento} alt="" />
+          {domingo ? (
+            <>
+              <p className="tiempo">PRIMER TIEMPO</p>
+              <div className="cols">
+                <div>
+                  <div className="lab">Himnos</div>
+                  <Lista valores={lineas(himnosDe(t1).map(valor), 5)} />
+                  <Resp texto={respDe(himnosDe(t1))} />
+                </div>
+                <div>
+                  <div className="lab big">Enseñanza:</div>
+                  <Linea texto={valor(ens)} />
+                  <span className="min">40 min</span>
+                  <Resp texto={ens?.responsable ?? ''} />
+                  <div className="lab big">Diezmos:</div>
+                  <Linea texto={diezmos?.responsable ?? ''} />
+                </div>
+              </div>
+              <div className="escuela">
+                <b>Escuela dominical:</b>
+                <span>○ Grandes: {grandes?.responsable ?? ''}</span>
+                <span>○ Pequeños: {pequenos?.responsable ?? ''}</span>
+              </div>
+              <img className="orn" src={ornamento} alt="" />
+              <p className="tiempo">SEGUNDO TIEMPO</p>
+              <div className="cols">
+                <div>
+                  <div className="lab">Himnos</div>
+                  <Lista valores={lineas(himnosDe(t2).map(valor), 3)} />
+                  <div className="lab big">Predicación:</div>
+                  <Linea texto={c.predica || valor(pred)} />
+                  <span className="min">40 min</span>
+                  <Resp texto={pred?.responsable ?? ''} />
+                </div>
+                <div>
+                  <div className="lab">Anuncios</div>
+                  <Lista valores={lineas(anuncios, 6)} />
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="cols">
+                <div>
+                  <div className="lab">Himnos</div>
+                  <Lista valores={lineas(himnosDe(items).map(valor), 4)} />
+                  <Resp texto={respDe(himnosDe(items))} />
+                  <div className="lab big">Enseñanza:</div>
+                  <Linea texto={valor(ens)} />
+                  <span className="min">40 min</span>
+                  <Resp texto={ens?.responsable ?? ''} />
+                </div>
+                <div>
+                  <div className="lab">Anuncios</div>
+                  <Lista valores={lineas(anuncios, 7)} />
+                </div>
+              </div>
+              <img className="orn" src={ornamento} alt="" />
+              <div className="lab">Peticiones de oración</div>
+              <div className="peticiones">{peticiones?.texto ?? ''}</div>
+            </>
+          )}
+          <footer className="pie-orden">
+            <img className="orn" src={ornamento} alt="" />
+            <b>Primera Iglesia Bíblica Bautista de Montenegro</b>
+            <span>Carrera 8 # 22-55 · Montenegro – Quindío</span>
+          </footer>
         </Hoja>
       )
     }}</Cargando>

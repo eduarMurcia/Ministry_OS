@@ -94,6 +94,8 @@ export interface ItemCulto {
   pista: string
   /** Texto para proyectar en este paso (la lectura, los puntos del sermón…). Un párrafo por diapositiva. */
   texto?: string
+  /** Parte del culto a la que pertenece, como en la plantilla impresa: "Primer tiempo", "Segundo tiempo"… */
+  seccion?: string
 }
 
 export const MOMENTOS = ['dia-antes', 'hora-antes', 'durante', 'despues'] as const

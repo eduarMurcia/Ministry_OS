@@ -3,34 +3,36 @@ import type { ItemChecklist, ItemCulto, Momento, Rol, TipoCulto, TipoItem } from
 
 const id = (): string => Math.random().toString(36).slice(2, 10)
 
-const item = (tipo: TipoItem, titulo: string): ItemCulto => ({
-  id: id(), tipo, titulo, referenciaId: null, responsable: '', pista: ''
+const item = (tipo: TipoItem, titulo: string, seccion?: string): ItemCulto => ({
+  id: id(), tipo, titulo, referenciaId: null, responsable: '', pista: '', ...(seccion ? { seccion } : {})
 })
+const himnos = (n: number, seccion: string): ItemCulto[] => Array.from({ length: n }, () => item('himno', 'Himno', seccion))
 
-/** Basado en el orden de servicio dominical del Alcance v1 (dos tiempos). */
+/**
+ * El mismo orden de la plantilla impresa de la iglesia (Plantillas PIBB, "Orden del culto"):
+ * domingo en dos tiempos (5 himnos, enseñanza, diezmos y escuela dominical; luego 3 himnos,
+ * predicación y anuncios) y miércoles (4 himnos, enseñanza, anuncios y peticiones de oración).
+ */
 export function ordenModelo(tipo: TipoCulto): ItemCulto[] {
   if (tipo === 'miercoles') {
+    const s = 'Servicio'
     return [
-      item('oracion', 'Oración de apertura'),
-      item('himno', 'Himno'),
-      item('lectura', 'Lectura bíblica'),
-      item('ensenanza', 'Estudio bíblico'),
-      item('oracion', 'Peticiones y oración'),
-      item('himno', 'Himno final')
+      ...himnos(4, s),
+      item('ensenanza', 'Enseñanza', s),
+      item('avisos', 'Anuncios', s),
+      item('oracion', 'Peticiones de oración', s)
     ]
   }
+  const t1 = 'Primer tiempo', t2 = 'Segundo tiempo'
   return [
-    item('oracion', 'Bienvenida y oración'),
-    item('himno', 'Himno'),
-    item('lectura', 'Lectura bíblica'),
-    item('ensenanza', 'Escuela dominical por grupos'),
-    item('himno', 'Himno'),
-    item('ofrenda', 'Diezmos y ofrendas'),
-    item('avisos', 'Anuncios'),
-    item('himno', 'Himno'),
-    item('predicacion', 'Predicación'),
-    item('himno', 'Himno final'),
-    item('oracion', 'Oración final')
+    ...himnos(5, t1),
+    item('ensenanza', 'Enseñanza', t1),
+    item('ofrenda', 'Diezmos', t1),
+    item('ensenanza', 'Escuela dominical · Grandes', t1),
+    item('ensenanza', 'Escuela dominical · Pequeños', t1),
+    ...himnos(3, t2),
+    item('predicacion', 'Predicación', t2),
+    item('avisos', 'Anuncios', t2)
   ]
 }
 
