@@ -1,0 +1,76 @@
+/* Hojas de cartas y bosquejos (formato de la página "Plantillas PIBB"). Colores fijos de la marca, no del tema. */
+@font-face { font-family: 'EBG'; font-weight: 400; src: url('./assets/fuentes/eb-garamond-400.ttf'); font-display: block; }
+@font-face { font-family: 'EBG'; font-weight: 400; font-style: italic; src: url('./assets/fuentes/eb-garamond-400-italic.ttf'); font-display: block; }
+@font-face { font-family: 'EBG'; font-weight: 600; src: url('./assets/fuentes/eb-garamond-600.ttf'); font-display: block; }
+@font-face { font-family: 'Corm'; font-style: italic; src: url('./assets/fuentes/cormorant-garamond-400-italic.ttf'); font-display: block; }
+
+.plantillas-mesa { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .plantillas-mesa { grid-template-columns: 1fr; } }
+.plantillas textarea { width: 100%; font-family: 'EBG', Georgia, serif; font-size: 15px; line-height: 1.5; }
+.plantillas .formato { white-space: pre-wrap; font-size: 12px; background: rgba(255, 255, 255, 0.6); border-radius: 8px; padding: 0.6rem; margin: 0.4rem 0 0; }
+.aviso-plantilla { background: #F4DDD3; color: #6B1E2E; border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0; font-size: 0.9rem; }
+.plantillas-vista { min-width: 0; overflow: hidden; }
+.plantillas-escala { transform-origin: 0 0; width: 816px; }
+.plantillas-hojas .pagina { margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23, 43, 72, 0.12), 0 8px 24px rgba(23, 43, 72, 0.12); }
+
+.pagina { width: 816px; height: 1056px; position: relative; overflow: hidden; color: #172B48; background: #F6EBD5; }
+.pagina img { max-width: none; }
+
+/* Carta */
+.pagina.carta { background: #F6EBD5 url('./assets/marca/pergamino.jpg') center / cover; }
+.carta .banda { position: absolute; top: 0; left: 0; right: 0; height: 118px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px 0 26px; }
+.carta .banda img { height: 92px; width: 92px; }
+.carta .tt { text-align: right; }
+.carta h1 { font-family: 'Parode', 'EBG', Georgia, serif; font-weight: 400; color: #F6EBD5; font-size: 30px; letter-spacing: 0.2em; margin: 0; }
+.carta .sub { font-family: 'Corm', serif; font-style: italic; color: #ECD6B1; font-size: 19px; margin-top: 4px; letter-spacing: 0.04em; }
+.carta .wm { position: absolute; right: -70px; bottom: 40px; width: 380px; opacity: 0.07; }
+.carta .cuerpo { position: absolute; top: 146px; left: 76px; right: 76px; height: 800px; }
+.carta .saludo { font-family: 'Parode', 'EBG', Georgia, serif; font-weight: 400; font-size: 34px; margin: 0 0 14px; }
+.carta .blk { font-family: 'EBG', serif; font-size: var(--fs, 15.2px); line-height: 1.47; color: #172B48; margin: 0 0 10px; text-align: justify; }
+.carta ul.blk { padding-left: 22px; margin-top: -2px; }
+.carta ul.blk li { margin-bottom: 3px; }
+.carta strong { font-weight: 600; }
+.carta .firma { text-align: right; margin-top: 10px; }
+.carta .fy { font-family: 'Corm', serif; font-style: italic; font-size: 22px; }
+.carta .nm { font-family: 'EBG', serif; font-size: 14.5px; line-height: 1.4; }
+.carta .pie { position: absolute; bottom: 0; left: 0; width: 445px; height: 96px; }
+.carta .pie svg.forma { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carta .pie .in { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding-left: 36px; }
+.carta .pie .dir { font-family: 'EBG', serif; font-size: 15px; line-height: 1.45; color: #F6EBD5; }
+.carta .qrabs { position: absolute; right: 52px; bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.carta .qrabs img { width: 94px; height: 94px; }
+.carta .qrabs span { font-family: 'Corm', serif; font-style: italic; font-size: 15px; max-width: 140px; text-align: right; line-height: 1.2; }
+.carta .cont { font-family: 'Corm', serif; font-style: italic; font-size: 14px; text-align: right; position: absolute; bottom: 110px; right: 78px; }
+
+/* Bosquejo */
+.pagina.bosq { background: #FBF6EC; }
+.bosq .banda { position: absolute; top: 0; left: 0; right: 0; height: 118px; background: #172B48; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 48px 0 26px; }
+.bosq .banda img { height: 92px; width: 92px; flex: none; }
+.bosq .banda .tt { text-align: right; min-width: 0; flex: 1; }
+.bosq .banda .bs { font: 700 11px system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: #ECD6B1; margin: 0 0 6px; }
+.bosq .banda .bt { font-family: 'Parode', 'EBG', Georgia, serif; font-weight: 400; color: #F6EBD5; font-size: 30px; line-height: 1.08; letter-spacing: 0.06em; margin: 0; }
+.bosq .banda.mini { height: 58px; padding: 0 48px 0 22px; }
+.bosq .banda.mini img { height: 42px; width: 42px; }
+.bosq .banda.mini .bt { font-size: 16px; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bosq .cuerpo { position: absolute; top: 146px; left: 80px; right: 80px; bottom: 86px; }
+.bosq .banda.mini ~ .cuerpo { top: 90px; }
+.bosq .clave { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; border-top: 1px solid #6B1E2E; border-bottom: 1px solid #6B1E2E; padding: 10px 0; margin: 0 0 16px; }
+.bosq .clave dt { font: 700 11px system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #6B1E2E; padding-top: 4px; }
+.bosq .clave dd { margin: 0; font-family: 'EBG', serif; font-size: 15.5px; line-height: 1.4; }
+.bosq .clave .ref { font-family: 'Corm', serif; font-style: italic; font-size: 19px; color: #6B1E2E; }
+.bosq h2 { font-family: 'EBG', serif; font-weight: 600; font-size: 21px; color: #172B48; margin: 18px 0 6px; line-height: 1.2; }
+.bosq .cita { font-family: 'Corm', serif; font-style: italic; font-size: 18.5px; color: #6B1E2E; margin: 8px 0 3px; padding-left: 12px; border-left: 2px solid #6B1E2E; }
+.bosq p { font-family: 'EBG', serif; font-size: var(--fs, 15px); line-height: 1.5; margin: 0 0 8px; text-align: justify; }
+.bosq ul { font-family: 'EBG', serif; font-size: var(--fs, 15px); line-height: 1.45; margin: 0 0 8px; padding-left: 22px; }
+.bosq strong { font-weight: 600; color: #172B48; }
+.bosq .pie { position: absolute; left: 80px; right: 80px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #D9C7A5; padding-top: 8px; font: 400 10.5px system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #54637C; }
+.bosq .pie .n { font-family: 'Corm', serif; font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; color: #6B1E2E; }
+
+@media print {
+  @page { size: letter; margin: 0; }
+  .plantillas .no-imprimir, .volver { display: none !important; }
+  .plantillas-mesa { display: block; }
+  .plantillas-escala { transform: none !important; height: auto !important; }
+  .plantillas-hojas .pagina { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .pagina { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

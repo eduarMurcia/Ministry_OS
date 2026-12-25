@@ -1,0 +1,13 @@
+{
+  "name": "PIBB Central",
+  "short_name": "PIBB",
+  "lang": "es",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F1E9D8",
+  "theme_color": "#16161A",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

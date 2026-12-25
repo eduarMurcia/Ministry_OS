@@ -274,3 +274,10 @@ button.mes-dia.elegido { outline: 2px solid var(--negro); outline-offset: 1px; }
   .mes-rejilla { gap: 0.2rem; }
   button.mes-dia { border-radius: 9px; font-size: 0.9rem; }
 }
+
+/* ---------- Logo de la iglesia ---------- */
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; }
+.marca img { height: 30px; width: auto; }
+.logo-ingreso { display: block; width: 150px; height: auto; margin: 0 auto 0.4rem; }
+.tarjeta-form h1 { text-align: center; }
+@media (max-width: 600px) { .marca img { height: 24px; } .logo-ingreso { width: 120px; } }
