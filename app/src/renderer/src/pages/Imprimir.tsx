@@ -14,6 +14,8 @@ import { numeroDocumento } from './Secretaria'
 import { usarEntradasDelAño } from './PlanAnual'
 import logoAzul from '../assets/marca/logo-azul.png'
 import ornamento from '../assets/marca/ornamento.png'
+import logoClaro from '../assets/marca/logo-claro.png'
+import '../plantillas.css'
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const fechaLarga = (f: string) => `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7)) - 1]} de ${f.slice(0, 4)}`
@@ -46,6 +48,42 @@ function Membrete() {
       <span>{[i.direccion, i.ciudad].filter(Boolean).join(' · ')}</span>
       <span>{[i.telefono, i.correo].filter(Boolean).join(' · ')}</span>
     </header>
+  )
+}
+
+/**
+ * Hoja con el diseño de la iglesia (como las cartas de Plantillas PIBB): banda de color arriba con el logo,
+ * el título y el subtítulo, y el pie con la dirección. Al imprimir, la banda y el pie se repiten en cada hoja.
+ */
+function HojaMarca({ titulo, subtitulo, color = 'azul', children }: { titulo: string; subtitulo?: string; color?: 'azul' | 'vino'; children: ReactNode }) {
+  const navegar = useNavigate()
+  const oscuro = color === 'azul' ? '#172B48' : '#481222'
+  return (
+    <>
+      <div className="fila no-imprimir">
+        <button onClick={() => navegar(-1)} className="secundario">Volver</button>
+        <span className="espacio" />
+        <button onClick={() => window.print()}>Imprimir</button>
+      </div>
+      <article className={`hoja marca marca-${color}`}>
+        <header className="marca-banda" style={{ background: oscuro }}>
+          <img src={logoClaro} alt="" />
+          <div className="tt"><h1>{titulo}</h1>{subtitulo && <div className="sub">{subtitulo}</div>}</div>
+        </header>
+        <table className="marca-flujo">
+          <thead><tr><td><div className="marca-espacio-arriba" /></td></tr></thead>
+          <tbody><tr><td className="marca-cuerpo">{children}</td></tr></tbody>
+          <tfoot><tr><td><div className="marca-espacio-abajo" /></td></tr></tfoot>
+        </table>
+        <footer className="marca-pie">
+          <svg className="forma" viewBox="0 0 445 96" preserveAspectRatio="none"><polygon points="0,0 323,0 445,96 0,96" fill={oscuro} /></svg>
+          <div className="in">
+            <svg viewBox="0 0 24 34" width="22"><path fill="#F6EBD5" d="M12 0C5.4 0 0 5.4 0 12c0 9 12 22 12 22s12-13 12-22C24 5.4 18.6 0 12 0z" /><circle cx="12" cy="12" r="4.6" fill={oscuro} /></svg>
+            <div className="dir">Carrera 8 # 22-55<br />Montenegro · Quindío</div>
+          </div>
+        </footer>
+      </article>
+    </>
   )
 }
 
@@ -392,9 +430,8 @@ function InformeMensual({ mes }: { mes: string }) {
   const egresos = sumarPor(movs.filter((m) => m.tipo === 'egreso'), (m) => m.categoria)
   const tesorero = usuarios.find((u) => u.activo && u.roles.includes('tesoreria'))?.nombre ?? ''
   return (
-    <Hoja>
-      <h1>Informe de tesorería</h1>
-      <p className="centrado">{nombreMes(mes)} · {cierre ? `Mes cerrado el ${new Date(cierre.cerradoEn).toLocaleDateString('es-CO')}` : 'Mes sin cerrar (borrador)'}</p>
+    <HojaMarca titulo="INFORME DE TESORERÍA" subtitulo={nombreMes(mes).charAt(0).toUpperCase() + nombreMes(mes).slice(1)}>
+      <p className="estado-informe">{cierre ? `Mes cerrado el ${new Date(cierre.cerradoEn).toLocaleDateString('es-CO')}` : 'Mes sin cerrar (borrador)'}</p>
       <h2>Ingresos</h2>
       <table className="tabla-doc">
         <tbody>
@@ -419,7 +456,7 @@ function InformeMensual({ mes }: { mes: string }) {
       <p>Resultado del mes: <strong>{pesos(totalDe(movs, 'ingreso') - totalDe(movs, 'egreso'))}</strong>. Movimientos registrados: {movs.length}.
         {movs.some((m) => m.medio !== 'efectivo' && !m.conciliado) ? ' Hay movimientos de banco o Nequi sin conciliar.' : ''}</p>
       <div className="firmas"><Firma nombre={tesorero} cargo="Tesorería" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
-    </Hoja>
+    </HojaMarca>
   )
 }
 
@@ -444,14 +481,13 @@ function ActaImpresa({ id }: { id: string }) {
   const i = useDatosIglesia()
   return (
     <Cargando valor={a}>{() => (
-      <Hoja>
-        <h1>{a!.titulo}</h1>
-        <p className="centrado">{fechaLarga(a!.fecha)}</p>
+      <HojaMarca titulo="ACTA" subtitulo={fechaLarga(a!.fecha)}>
+        <h2 className="titulo-acta">{a!.titulo}</h2>
         <h2>Asistentes</h2><div className="cuerpo">{a!.asistentes}</div>
         <h2>Temas tratados</h2><div className="cuerpo">{a!.temas}</div>
         <h2>Decisiones</h2><div className="cuerpo">{a!.decisiones}</div>
         <div className="firmas"><Firma nombre={a!.redacto} cargo="Redactó" /><Firma nombre={i.pastor} cargo="Pastor" /></div>
-      </Hoja>
+      </HojaMarca>
     )}</Cargando>
   )
 }

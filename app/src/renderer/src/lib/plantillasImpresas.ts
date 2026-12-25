@@ -24,6 +24,12 @@ export interface DatosCarta {
   texto: string
 }
 
+/** Hoja con membrete: el nombre de la iglesia arriba y el pie abajo; el texto es opcional (vacía se llena a mano). */
+export interface DatosHoja {
+  color: 'azul' | 'vino'
+  texto: string
+}
+
 export const FORMATO_CARTA = `Apreciados hermanos:        ← saludo (línea que termina en ":")
 Párrafos separados por una línea en blanco.
 **negrita**   *cursiva*
@@ -71,7 +77,7 @@ function leerCarta(texto: string) {
 }
 
 /** Arma la carta en `destino` y devuelve los avisos (lo que falta en el texto). */
-export function armarCarta(destino: HTMLElement, c: DatosCarta): string[] {
+export function armarCarta(destino: HTMLElement, c: DatosCarta, membrete = false): string[] {
   destino.textContent = ''
   destino.style.removeProperty('--fs')
   const oscuro = c.color === 'azul' ? '#172B48' : '#481222'
@@ -82,12 +88,12 @@ export function armarCarta(destino: HTMLElement, c: DatosCarta): string[] {
   fuente.innerHTML =
     (d.saludo ? `<h2 class="saludo" style="color:${acento}">${esc(d.saludo)}</h2>` : '') +
     d.bloques.map(([k, h]) => (k === 'p' ? `<p class="blk">${h}</p>` : `<ul class="blk">${h}</ul>`)).join('') +
-    `<div class="blk firma"><div class="fy" style="color:${acento}">${esc(d.despedida)}</div><div class="nm">${d.firma.map(esc).join('<br>')}</div></div>`
+    (membrete && !d.firma.length ? '' : `<div class="blk firma"><div class="fy" style="color:${acento}">${esc(d.despedida)}</div><div class="nm">${d.firma.map(esc).join('<br>')}</div></div>`)
   fuente.querySelectorAll('strong,em').forEach((e) => ((e as HTMLElement).style.color = acento))
 
   const nuevaHoja = (): HTMLElement => {
     const hoja = document.createElement('section')
-    hoja.className = 'pagina carta'
+    hoja.className = `pagina carta${membrete ? ' membrete' : ''}`
     hoja.innerHTML =
       `<header class="banda" style="background:${oscuro}"><img src="${logoClaro}" alt=""><div class="tt"><h1>${esc(c.titulo)}</h1>${c.subtitulo.trim() ? `<div class="sub">${esc(c.subtitulo)}</div>` : ''}</div></header>` +
       `<img class="wm" src="${c.color === 'azul' ? logoAzul : logoVino}" alt=""><main class="cuerpo"${d.qr ? ' style="height:790px"' : ''}></main>` +
@@ -132,6 +138,7 @@ export function armarCarta(destino: HTMLElement, c: DatosCarta): string[] {
     q.innerHTML = `<span style="color:${acento}">${ingles ? 'Scan the code to get to know us' : 'Escanea el código para conocernos y contactarnos'}</span><img src="${qrContacto}" alt="" style="border:1px solid ${acento}40">`
     hojas[hojas.length - 1].appendChild(q)
   }
+  if (membrete) return []
   const avisos: string[] = []
   if (!d.saludo) avisos.push('No encontré el saludo: la primera línea debe terminar en ":" (por ejemplo "Apreciados hermanos:").')
   if (!d.firma.length) avisos.push('Falta la firma después de "Firmes y adelante".')
@@ -218,4 +225,9 @@ export function armarBosquejo(destino: HTMLElement, texto: string): string[] {
   if (/\bHechos\s+\d/.test(texto)) avisos.push('Dice "Hechos": la norma de la iglesia es escribir "Actos".')
   if (!d.titulo) avisos.push('Falta el título: una línea que empiece con "# ".')
   return avisos
+}
+
+/** Arma la hoja con membrete (multiuso). */
+export function armarHoja(destino: HTMLElement, h: DatosHoja): string[] {
+  return armarCarta(destino, { titulo: 'PRIMERA IGLESIA BÍBLICA BAUTISTA', subtitulo: 'de Montenegro · Valera 1865', color: h.color, texto: h.texto }, true)
 }

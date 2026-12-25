@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { armarBosquejo, armarCarta, FORMATO_BOSQUEJO, FORMATO_CARTA, TITULOS_CARTA, type DatosCarta } from '../lib/plantillasImpresas'
+import { armarBosquejo, armarCarta, armarHoja, FORMATO_BOSQUEJO, FORMATO_CARTA, TITULOS_CARTA, type DatosCarta, type DatosHoja } from '../lib/plantillasImpresas'
 import '../plantillas.css'
 
-type Pestana = 'carta' | 'bosquejo'
+type Pestana = 'carta' | 'hoja' | 'bosquejo'
 
 const CARTA_INICIAL: DatosCarta = {
   titulo: 'CARTA DE ORACIÓN',
@@ -56,6 +56,7 @@ export default function Plantillas() {
   const [pestana, setPestana] = useState<Pestana>(() => leer('pibb-plantilla-pestana', 'carta' as Pestana))
   const [carta, setCarta] = useState<DatosCarta>(() => leer('pibb-plantilla-carta', CARTA_INICIAL))
   const [bosquejo, setBosquejo] = useState<string>(() => leer('pibb-plantilla-bosquejo', BOSQUEJO_INICIAL))
+  const [hoja, setHoja] = useState<DatosHoja>(() => leer('pibb-plantilla-hoja', { color: 'azul', texto: '' } as DatosHoja))
   const [avisos, setAvisos] = useState<string[]>([])
   const [paginas, setPaginas] = useState(0)
   const [escala, setEscala] = useState(1)
@@ -66,15 +67,16 @@ export default function Plantillas() {
   useEffect(() => { localStorage.setItem('pibb-plantilla-pestana', JSON.stringify(pestana)) }, [pestana])
   useEffect(() => { localStorage.setItem('pibb-plantilla-carta', JSON.stringify(carta)) }, [carta])
   useEffect(() => { localStorage.setItem('pibb-plantilla-bosquejo', JSON.stringify(bosquejo)) }, [bosquejo])
+  useEffect(() => { localStorage.setItem('pibb-plantilla-hoja', JSON.stringify(hoja)) }, [hoja])
   // Las hojas se arman midiendo el texto, así que se vuelven a armar cuando terminan de cargar las letras.
   useEffect(() => { void document.fonts.ready.then(() => setLetras((n) => n + 1)) }, [])
 
   useLayoutEffect(() => {
     const destino = hojas.current
     if (!destino) return
-    setAvisos(pestana === 'carta' ? armarCarta(destino, carta) : armarBosquejo(destino, bosquejo))
+    setAvisos(pestana === 'carta' ? armarCarta(destino, carta) : pestana === 'hoja' ? armarHoja(destino, hoja) : armarBosquejo(destino, bosquejo))
     setPaginas(destino.querySelectorAll('.pagina').length)
-  }, [pestana, carta, bosquejo, letras])
+  }, [pestana, carta, hoja, bosquejo, letras])
 
   useLayoutEffect(() => {
     const ajustar = () => { if (marco.current) setEscala(Math.min(1, marco.current.clientWidth / 816)) }
@@ -89,9 +91,10 @@ export default function Plantillas() {
   return (
     <div className="plantillas">
       <div className="fila no-imprimir">
-        <h1>Cartas y bosquejos</h1>
+        <h1>Cartas y plantillas</h1>
         <span className="espacio" />
         <button className={pestana === 'carta' ? '' : 'secundario'} onClick={() => setPestana('carta')}>Carta</button>
+        <button className={pestana === 'hoja' ? '' : 'secundario'} onClick={() => setPestana('hoja')}>Hoja con membrete</button>
         <button className={pestana === 'bosquejo' ? '' : 'secundario'} onClick={() => setPestana('bosquejo')}>Bosquejo del sermón</button>
       </div>
       <p className="nota no-imprimir">
@@ -119,6 +122,19 @@ export default function Plantillas() {
               <label>Subtítulo (periodo)<input value={carta.subtitulo} placeholder="Diciembre 2026 – Enero 2027" onChange={(e) => setCarta({ ...carta, subtitulo: e.target.value })} /></label>
               <label>Texto de la carta<textarea rows={16} value={carta.texto} onChange={(e) => setCarta({ ...carta, texto: e.target.value })} /></label>
               <details><summary>Formato del texto</summary><pre className="formato">{FORMATO_CARTA}</pre></details>
+            </>
+          ) : pestana === 'hoja' ? (
+            <>
+              <label>Color
+                <select value={hoja.color} onChange={(e) => setHoja({ ...hoja, color: e.target.value as DatosHoja['color'] })}>
+                  <option value="azul">Azul profundo</option>
+                  <option value="vino">Vino</option>
+                </select>
+              </label>
+              <label>Texto (opcional)
+                <textarea rows={16} value={hoja.texto} placeholder="Déjelo vacío para imprimir la hoja en blanco y escribir a mano." onChange={(e) => setHoja({ ...hoja, texto: e.target.value })} />
+              </label>
+              <p className="nota">Sirve para cartas, agradecimientos, constancias o avisos. Usa el mismo formato de texto de la carta; la firma es opcional.</p>
             </>
           ) : (
             <>

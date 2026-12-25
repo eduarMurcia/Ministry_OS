@@ -42,6 +42,10 @@
 .carta .qrabs span { font-family: 'Corm', serif; font-style: italic; font-size: 15px; max-width: 140px; text-align: right; line-height: 1.2; }
 .carta .cont { font-family: 'Corm', serif; font-style: italic; font-size: 14px; text-align: right; position: absolute; bottom: 110px; right: 78px; }
 
+/* Hoja con membrete: el nombre de la iglesia en la banda es más largo que un título */
+.carta.membrete h1 { font-size: 21px; letter-spacing: 0.12em; }
+.carta.membrete .sub { font-size: 17px; }
+
 /* Bosquejo */
 .pagina.bosq { background: #FBF6EC; }
 .bosq .banda { position: absolute; top: 0; left: 0; right: 0; height: 118px; background: #172B48; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 48px 0 26px; }
@@ -66,7 +70,34 @@
 .bosq .pie { position: absolute; left: 80px; right: 80px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #D9C7A5; padding-top: 8px; font: 400 10.5px system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #54637C; }
 .bosq .pie .n { font-family: 'Corm', serif; font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; color: #6B1E2E; }
 
+/* Documentos de la app con el diseño de la iglesia (informe de tesorería, actas…) */
+.hoja.marca { position: relative; padding: 0; width: 816px; min-height: 1056px; background: #F6EBD5 url('./assets/marca/pergamino.jpg') center / cover; color: #172B48; font-family: 'EBG', Georgia, serif; font-size: 15px; }
+.marca-banda { position: absolute; top: 0; left: 0; right: 0; height: 118px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px 0 26px; }
+.marca-banda img { height: 92px; width: 92px; }
+.marca-banda .tt { text-align: right; }
+.marca-banda h1 { font-family: 'Parode', 'EBG', Georgia, serif; font-weight: 400; color: #F6EBD5; font-size: 28px; letter-spacing: 0.18em; margin: 0; text-align: right; }
+.marca-banda .sub { font-family: 'Corm', serif; font-style: italic; color: #ECD6B1; font-size: 19px; margin-top: 4px; }
+.marca-flujo { width: 100%; border-collapse: collapse; }
+.marca-flujo td { padding: 0; }
+.marca-espacio-arriba { height: 146px; }
+.marca-espacio-abajo { height: 120px; }
+.marca-cuerpo { padding: 0 76px !important; }
+.marca-cuerpo h2 { font-family: 'EBG', serif; font-weight: 600; font-size: 18px; color: #172B48; margin: 1rem 0 0.3rem; border-bottom: 1px solid #D9C7A5; }
+.marca-cuerpo h2.titulo-acta { font-size: 22px; border-bottom: 0; margin-top: 0; }
+.marca-cuerpo .tabla-doc { background: rgba(255, 255, 255, 0.35); }
+.marca-cuerpo .tabla-doc th, .marca-cuerpo .tabla-doc td { border-color: #D9C7A5; }
+.marca-cuerpo .tabla-doc th { background: rgba(23, 43, 72, 0.06); }
+.marca-cuerpo .estado-informe { font-family: 'Corm', serif; font-style: italic; font-size: 16px; color: #6B1E2E; margin: 0 0 0.6rem; }
+.marca-cuerpo .firmas { padding-top: 3rem; }
+.marca-pie { position: absolute; bottom: 0; left: 0; width: 445px; height: 96px; }
+.marca-pie svg.forma { position: absolute; inset: 0; width: 100%; height: 100%; }
+.marca-pie .in { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding-left: 36px; }
+.marca-pie .dir { font-family: 'EBG', serif; font-size: 15px; line-height: 1.45; color: #F6EBD5; }
+
 @media print {
+  .hoja.marca { width: auto; min-height: 0; background: #F6EBD5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hoja.marca .marca-banda { position: fixed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hoja.marca .marca-pie { position: fixed; }
   @page { size: letter; margin: 0; }
   .plantillas .no-imprimir, .volver { display: none !important; }
   .plantillas-mesa { display: block; }

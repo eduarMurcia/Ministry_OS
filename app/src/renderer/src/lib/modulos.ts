@@ -80,7 +80,7 @@ export const MODULOS: Modulo[] = [
   { id: 'tesoreria', nombre: 'Tesorería', descripcion: 'Ingresos, egresos y fondos', fase: 3, modos: ['oficina', 'celular'], roles: ['tesoreria'], ruta: '/tesoreria' },
   { id: 'cierre', nombre: 'Cierre de mes', descripcion: 'Conciliación e informe para el contador', fase: 3, modos: ['oficina'], roles: ['tesoreria'], ruta: '/cierre' },
   { id: 'impresion', nombre: 'Impresión de documentos', descripcion: 'Boletín, certificados, recibos, carnés', fase: 3, modos: ['oficina'], roles: ['secretaria', 'tesoreria'], ruta: '/impresion' },
-  { id: 'plantillas', nombre: 'Cartas y bosquejos', descripcion: 'Cartas de oración y bosquejos del sermón con el formato de la iglesia', fase: 5, modos: PC, roles: ['secretaria'], ruta: '/plantillas' },
+  { id: 'plantillas', nombre: 'Cartas y plantillas', descripcion: 'Cartas de oración, hoja con membrete y bosquejo del sermón, con el formato de la iglesia', fase: 5, modos: PC, roles: ['secretaria'], ruta: '/plantillas' },
   { id: 'secretaria', nombre: 'Secretaría', descripcion: 'Actas, cartas y constancias', fase: 3, modos: ['oficina'], roles: ['secretaria'], ruta: '/secretaria' },
   { id: 'inventario', nombre: 'Inventario de bienes', descripcion: 'Equipos y muebles', fase: 5, modos: PC, roles: ['secretaria', 'tesoreria', 'sonido', 'proyeccion'], ruta: '/inventario' },
   // Salón
