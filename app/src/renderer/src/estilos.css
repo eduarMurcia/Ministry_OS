@@ -289,3 +289,32 @@ button.enlace { background: none; border: 0; padding: 0.1rem 0; color: var(--ace
   .baldosa.grupo { min-height: 120px; padding: 0.8rem; }
   .baldosa.grupo span { display: block; font-size: 0.8rem; }
 }
+
+/* Orden del culto con el formato de la plantilla de la iglesia (Plantillas PIBB) */
+.hoja.orden-plantilla { background: #fff; color: #172B48; font-family: 'Lato', system-ui, 'Segoe UI', sans-serif; font-size: 11pt; line-height: 1.35; padding: 1.3cm 1.9cm 0.8cm; }
+.orden-plantilla .logo { display: block; width: 1.95cm; height: 1.95cm; margin: 0 auto 0.15cm; }
+.orden-plantilla h1 { font-family: 'Parode', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 22pt; letter-spacing: 0.06em; text-align: center; margin: 0; color: #172B48; }
+.orden-plantilla .fecha { text-align: center; font-size: 10pt; margin-top: 0.15cm; color: #54637C; }
+.orden-plantilla .fecha b { color: #6B1E2E; }
+.orden-plantilla .orn { display: block; width: 100%; height: auto; margin: 0.35cm 0 0.25cm; }
+.orden-plantilla .tiempo { text-align: center; font-weight: 700; font-size: 9pt; letter-spacing: 0.32em; color: #6B1E2E; margin: 0 0 0.25cm; }
+.orden-plantilla .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7cm; }
+.orden-plantilla .lab { font-weight: 700; color: #6B1E2E; font-size: 10.5pt; padding-bottom: 2px; border-bottom: 1.5px solid #6B1E2E; margin: 0.25cm 0 0.15cm; }
+.orden-plantilla .lab.big { font-size: 12pt; border-bottom: 0; margin-bottom: 0; }
+.orden-plantilla .item { display: flex; align-items: baseline; gap: 6px; min-height: 0.7cm; padding: 2px 0; border-bottom: 1px solid #C9D0DA; }
+.orden-plantilla .item .o { font-size: 9pt; }
+.orden-plantilla .val { min-height: 0.7cm; padding: 2px 0; border-bottom: 1px solid #C9D0DA; }
+.orden-plantilla .min { display: inline-block; background: #ECD6B1; font-weight: 700; font-size: 8pt; padding: 1px 6px; margin: 0.15cm 0 0.05cm; }
+.orden-plantilla .resp { display: flex; gap: 5px; align-items: baseline; font-size: 10pt; padding: 2px 0 3px; border-bottom: 1px solid #C9D0DA; }
+.orden-plantilla .resp b { color: #6B1E2E; font-size: 9pt; }
+.orden-plantilla .escuela { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.4cm; align-items: end; margin-top: 0.35cm; font-size: 10pt; }
+.orden-plantilla .escuela b { color: #6B1E2E; }
+.orden-plantilla .escuela span { border-bottom: 1px solid #C9D0DA; padding: 2px 0; }
+.orden-plantilla .peticiones { min-height: 6.5cm; border-bottom: 1px solid #172B48; white-space: pre-wrap; padding-top: 4px; font-family: Georgia, serif; }
+.orden-plantilla .pie-orden { margin-top: auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.orden-plantilla .pie-orden .orn { margin: 0 0 0.15cm; }
+.orden-plantilla .pie-orden b { font-size: 9pt; }
+.orden-plantilla .pie-orden span { font-size: 8.5pt; color: #54637C; }
+
+/* Encabezado de cada parte del culto en el editor del orden */
+.tabla tr.fila-seccion td { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave, #5b6774); padding-top: 0.9rem; }

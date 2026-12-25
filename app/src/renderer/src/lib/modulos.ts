@@ -20,7 +20,7 @@ export const GRUPOS = [
   { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
   { id: 'calendario', nombre: 'Calendario', modulos: ['plan', 'eventos'] },
   { id: 'tesoreria', nombre: 'Tesorería', modulos: ['tesoreria', 'cierre'] },
-  { id: 'oficina', nombre: 'Secretaría y oficina', modulos: ['secretaria', 'impresion', 'bandeja', 'archivos', 'inventario', 'informes'] },
+  { id: 'oficina', nombre: 'Secretaría y oficina', modulos: ['secretaria', 'plantillas', 'impresion', 'bandeja', 'archivos', 'inventario', 'informes'] },
   { id: 'admin', nombre: 'Administración', modulos: ['usuarios', 'respaldo'] }
 ] as const
 
@@ -80,6 +80,7 @@ export const MODULOS: Modulo[] = [
   { id: 'tesoreria', nombre: 'Tesorería', descripcion: 'Ingresos, egresos y fondos', fase: 3, modos: ['oficina', 'celular'], roles: ['tesoreria'], ruta: '/tesoreria' },
   { id: 'cierre', nombre: 'Cierre de mes', descripcion: 'Conciliación e informe para el contador', fase: 3, modos: ['oficina'], roles: ['tesoreria'], ruta: '/cierre' },
   { id: 'impresion', nombre: 'Impresión de documentos', descripcion: 'Boletín, certificados, recibos, carnés', fase: 3, modos: ['oficina'], roles: ['secretaria', 'tesoreria'], ruta: '/impresion' },
+  { id: 'plantillas', nombre: 'Cartas y plantillas', descripcion: 'Cartas de oración, hoja con membrete y bosquejo del sermón, con el formato de la iglesia', fase: 5, modos: PC, roles: ['secretaria'], ruta: '/plantillas' },
   { id: 'secretaria', nombre: 'Secretaría', descripcion: 'Actas, cartas y constancias', fase: 3, modos: ['oficina'], roles: ['secretaria'], ruta: '/secretaria' },
   { id: 'inventario', nombre: 'Inventario de bienes', descripcion: 'Equipos y muebles', fase: 5, modos: PC, roles: ['secretaria', 'tesoreria', 'sonido', 'proyeccion'], ruta: '/inventario' },
   // Salón

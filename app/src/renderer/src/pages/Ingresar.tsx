@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import logoVino from '../assets/marca/logo-vino.png'
 import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, updateProfile } from 'firebase/auth'
 import { registro } from '../lib/sesion'
 import { auth, configFirebase } from '../lib/firebase'
@@ -89,6 +90,7 @@ export default function Ingresar() {
 
   return (
     <form className="centro tarjeta-form" onSubmit={entrar}>
+      <img className="logo-ingreso" src={logoVino} alt="Primera Iglesia Bíblica Bautista de Montenegro" />
       <h1>PIBB Central</h1>
       {nueva && <label>Nombre completo<input value={nombre} onChange={(e) => setNombre(e.target.value)} required /></label>}
       <label>Correo<input type="email" value={correo} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" onChange={(e) => setCorreo(e.target.value)} required autoFocus /></label>

@@ -28,12 +28,17 @@ export default function Impresion() {
       <p className="nota">Cada documento se abre listo para imprimir. Los datos del membrete se cambian en Secretaría, Datos de la iglesia.</p>
       <div className="mosaico">
         <div className="tarjeta">
-          <h2>Boletín del culto</h2>
-          <p className="nota">Orden del culto y avisos vigentes ese día.</p>
+          <h2>Orden del culto</h2>
+          <p className="nota">La hoja de la plantilla de la iglesia (lo vacío sale como línea para llenar a mano), o el boletín con los avisos.</p>
           <select value={culto} onChange={(e) => setCultoId(e.target.value)}>
             {proximos.map((c) => <option key={c.id} value={c.id}>{c.tipo === 'domingo' ? 'Domingo' : 'Miércoles'} {c.fecha}</option>)}
           </select>
-          {culto ? <Link className="boton" to={`/imprimir/boletin/${culto}`}>Abrir</Link> : <p className="nota">No hay cultos próximos.</p>}
+          {culto ? (
+            <div className="fila">
+              <Link className="boton" to={`/imprimir/orden/${culto}`}>Orden del culto</Link>
+              <Link className="boton secundario" to={`/imprimir/boletin/${culto}`}>Boletín</Link>
+            </div>
+          ) : <p className="nota">No hay cultos próximos.</p>}
         </div>
 
         {verPersonas && (

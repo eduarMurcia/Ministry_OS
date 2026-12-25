@@ -10,6 +10,7 @@ import RevisorBandeja from './RevisorBandeja'
 import AvisoActualizacion from './AvisoActualizacion'
 import ControlSalon from './ControlSalon'
 import { ProveedorReproductor } from '../lib/reproductor'
+import bibliaClara from '../assets/marca/biblia-clara.png'
 
 const NOMBRE_MODO: Record<Modo, string> = { oficina: 'Oficina', salon: 'Salón', celular: 'Celular' }
 
@@ -28,7 +29,7 @@ export default function Marco({ modo, children }: { modo: Modo; children: ReactN
     <ProveedorReproductor>
     <div className="marco">
       <header className="barra">
-        <Link to="/" className="marca">PIBB Central</Link>
+        <Link to="/" className="marca"><img src={bibliaClara} alt="" />PIBB Central</Link>
         <span className="etiqueta">{NOMBRE_MODO[modo]}</span>
         <span className="espacio" />
         <span>{usuario?.nombre}</span>
