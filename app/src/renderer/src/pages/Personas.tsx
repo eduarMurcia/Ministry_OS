@@ -1,7 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { guardarPersona, importarPersonas, useFamilias, usePersonas, type PersonaNueva } from '../lib/datos'
 import { adivinarColumnas, leerCSV } from '../lib/csv'
-import { ESTADOS_PERSONA, type EstadoPersona, type Persona } from '../lib/tipos'
+import { ESTADOS_FORMACION, ESTADOS_PERSONA, FORMACIONES, NOMBRE_ESTADO_FORMACION, NOMBRE_FORMACION, type EstadoFormacion, type EstadoPersona, type Persona } from '../lib/tipos'
+
+const CARGOS = ['Pastor', 'Diácono', 'Tesorera', 'Secretaria', 'Maestro de escuela dominical', 'Maestra de escuela dominical', 'Líder de jóvenes', 'Líder de damas', 'Músico', 'Ujier', 'Proyección', 'Sonido']
 
 const VACIA: PersonaNueva = {
   nombres: '', apellidos: '', celular: '', correo: '', estado: 'visitante',
@@ -138,6 +140,25 @@ export default function Personas() {
           <label>Fecha de bautismo<input type="date" value={editando.fechaBautismo ?? ''} onChange={(e) => campo('fechaBautismo', e.target.value || null)} /></label>
           <label>Fecha de matrimonio<input type="date" value={editando.fechaMatrimonio ?? ''} onChange={(e) => campo('fechaMatrimonio', e.target.value || null)} /></label>
         </div>
+        <div className="fila">
+          <label>Cargo en la iglesia
+            <input list="lista-cargos" value={editando.cargo ?? ''} placeholder="Sin cargo" onChange={(e) => campo('cargo', e.target.value)} />
+            <datalist id="lista-cargos">{CARGOS.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+        </div>
+        <fieldset className="formacion">
+          <legend>Formación</legend>
+          <div className="fila">
+            {FORMACIONES.map((f) => (
+              <label key={f}>{NOMBRE_FORMACION[f]}
+                <select value={editando.formacion?.[f] ?? 'no'}
+                  onChange={(e) => campo('formacion', { ...(editando.formacion ?? {}), [f]: e.target.value as EstadoFormacion })}>
+                  {ESTADOS_FORMACION.map((x) => <option key={x} value={x}>{NOMBRE_ESTADO_FORMACION[x]}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label>Notas<textarea value={editando.notas} onChange={(e) => campo('notas', e.target.value)} rows={3} /></label>
         <label className="casilla">
           <input
@@ -173,13 +194,14 @@ export default function Personas() {
       <input className="buscador" placeholder="Buscar por nombre, celular o correo" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       <p className="nota">{filtradas.length} de {personas.length} personas</p>
       <table className="tabla">
-        <thead><tr><th>Nombre</th><th>Celular</th><th>Estado</th><th>Familia</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Celular</th><th>Estado</th><th>Cargo</th><th>Familia</th></tr></thead>
         <tbody>
           {filtradas.map((p: Persona) => (
             <tr key={p.id} onClick={() => setEditando({ ...p })}>
               <td>{p.nombres} {p.apellidos}</td>
               <td>{p.celular}</td>
               <td>{p.estado}</td>
+              <td>{p.cargo ?? ''}</td>
               <td>{nombreFamilia(p.familiaId)}</td>
             </tr>
           ))}

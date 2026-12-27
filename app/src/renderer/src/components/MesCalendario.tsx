@@ -68,7 +68,7 @@ export default function MesCalendario({ lateral }: { lateral?: ReactNode }) {
           <span><i className="marca-culto" /> Culto</span>
           <span><i className="marca-plan" /> Plan del año</span>
           <span><i className="marca-evento" /> Evento</span>
-          <span><b className="festivo-muestra">15</b> Festivo</span>
+          <span><b className="festivo-muestra">Número en rojo</b> = festivo</span>
         </div>
       </section>
       <aside className="calendario-lateral">
