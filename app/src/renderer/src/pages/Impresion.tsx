@@ -8,7 +8,7 @@ import { useSesion } from '../lib/sesion'
 /** Menú de documentos para imprimir. Cada documento se abre en su propia pantalla con el botón Imprimir. */
 export default function Impresion() {
   const { usuario } = useSesion()
-  const verPersonas = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria')
+  const verPersonas = tieneRol(usuario, 'secretaria', 'bienvenida')
   const cultos = useCultos()
   const personas = usePersonas(verPersonas)
   const grupos = useGrupos()

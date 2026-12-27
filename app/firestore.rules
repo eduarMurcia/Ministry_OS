@@ -34,14 +34,16 @@ service cloud.firestore {
     }
 
     match /personas/{id} {
-      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'oracion']);
+      // Tesorería y el equipo de oración no ven la lista de personas: los aportes van sin nombre
+      // y las peticiones traen su propio nombre.
+      allow read: if tieneRol(['secretaria', 'bienvenida']);
       allow create, update: if tieneRol(['secretaria', 'bienvenida'])
         && request.resource.data.autorizaDatos == true;
       allow delete: if esPastor();
     }
 
     match /familias/{id} {
-      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria']);
+      allow read: if tieneRol(['secretaria', 'bienvenida']);
       allow write: if tieneRol(['secretaria']);
     }
 

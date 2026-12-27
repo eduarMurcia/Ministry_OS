@@ -52,7 +52,7 @@ export default function Inicio({ modo }: { modo: Modo }) {
   const { usuario } = useSesion()
   const grupos = gruposVisibles(modo, usuario?.roles ?? [])
   const avisos = avisosVigentes(useAvisos())
-  const puedeVerPersonas = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'oracion')
+  const puedeVerPersonas = tieneRol(usuario, 'secretaria', 'bienvenida')
 
   const disposicion = disponer(grupos.map((g) => g.id), modo)
   const tamanos = disposicion.map((d) => d.tamano)
@@ -111,7 +111,7 @@ export default function Inicio({ modo }: { modo: Modo }) {
           )
         })}
       </nav>
-      {tieneRol(usuario, 'secretaria', 'bienvenida', 'oracion') && <FechasDeLaSemana />}
+      {tieneRol(usuario, 'secretaria', 'bienvenida') && <FechasDeLaSemana />}
     </>
   )
 }

@@ -10,9 +10,9 @@ export const tieneRol = (u: Usuario | null, ...roles: Rol[]): boolean =>
  */
 export const PERFILES: { id: string; nombre: string; roles: Rol[]; ve: string }[] = [
   { id: 'pastor', nombre: 'Pastor', roles: ['pastor'], ve: 'Todo' },
-  { id: 'iglesia', nombre: 'Iglesia (cuenta del templo)', roles: ['proyeccion', 'sonido'], ve: 'Cultos, proyección, pistas, señales, himnario, avisos y calendario. No ve personas ni dinero.' },
-  { id: 'tesorera', nombre: 'Tesorera', roles: ['tesoreria'], ve: 'Tesorería, cierre de mes, informes y calendario' },
-  { id: 'secretaria', nombre: 'Secretaria', roles: ['secretaria', 'bienvenida'], ve: 'Personas, familias, cultos, secretaría, plantillas, impresión, bienvenida por QR y calendario' }
+  { id: 'iglesia', nombre: 'Iglesia (cuenta del templo)', roles: ['proyeccion', 'sonido'], ve: 'Cultos, checklist, proyección, videos de himnos, pistas, señales, himnario, avisos y calendario. No ve personas ni dinero.' },
+  { id: 'tesorera', nombre: 'Tesorera', roles: ['tesoreria'], ve: 'Tesorería, cierre de mes, informes de dinero y calendario. No ve personas.' },
+  { id: 'secretaria', nombre: 'Secretaria', roles: ['secretaria', 'bienvenida'], ve: 'Personas, familias, cultos, secretaría, plantillas, impresión, bienvenida por QR, seguimientos, grupos y calendario' }
 ]
 
 /** ¿La cuenta tiene todos los roles de ese perfil? Una cuenta puede tener varios perfiles a la vez. */
