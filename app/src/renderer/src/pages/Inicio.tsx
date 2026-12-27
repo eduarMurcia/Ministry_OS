@@ -72,7 +72,8 @@ export default function Inicio({ modo }: { modo: Modo }) {
         {disposicion.map(({ id, tamano }, i) => {
           const g = grupos.find((x) => x.id === id)!
           const estilo = { '--col': enPC[i], '--col-celular': enCelular[i] } as CSSProperties
-          const destino = g.modulos.length === 1 ? g.modulos[0].ruta! : `/grupo/${g.id}`
+          // El calendario abre siempre la vista del mes, aunque la cuenta solo tenga el Plan del año.
+          const destino = g.modulos.length === 1 && g.id !== 'calendario' ? g.modulos[0].ruta! : `/grupo/${g.id}`
           const clase = `baldosa grupo ${tamano} grupo-${g.id}`
           if (id === 'culto') {
             // Con accesos directos la baldosa no puede ser un solo enlace: un enlace cubre la baldosa y los accesos van encima.

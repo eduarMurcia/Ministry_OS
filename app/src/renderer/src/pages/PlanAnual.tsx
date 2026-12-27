@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { borrar, guardar, useEventos, usePersonas, usePlan } from '../lib/datos'
-import { fechasProximas } from '../lib/fechasEspeciales'
+import { borrar, guardar, useDirectorio, useEventos, useGrupos, usePlan } from '../lib/datos'
+import { cumpleanosEnRango } from '../lib/fechasEspeciales'
 import { festivosColombia } from '../lib/festivos'
 import { fechaLocal } from '../lib/plantillas'
 import { tieneRol } from '../lib/roles'
@@ -32,7 +32,7 @@ type Borrador = Omit<FechaPlan, 'id'> & { id?: string }
 export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entrada[] {
   const plan = usePlan()
   const eventos = useEventos()
-  const personas = usePersonas(conCumpleanos)
+  const directorio = useDirectorio(conCumpleanos)
   return useMemo(() => {
     const desde = `${año}-01-01`, hasta = `${año}-12-31`
     const r: Entrada[] = []
@@ -51,18 +51,19 @@ export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entra
     }
     if (conCumpleanos) {
       // Cumpleaños de todo el año: se calculan desde el 1 de enero.
-      for (const c of fechasProximas(personas, 366, desde).filter((x) => x.tipo === 'cumpleanos' && x.fecha <= hasta)) {
-        r.push({ clave: `c-${c.persona.id}`, fecha: c.fecha, fechaFin: c.fecha, titulo: `${c.persona.nombres} ${c.persona.apellidos}`, tipo: 'cumpleanos', detalle: '' })
+      const gente = directorio.filter((d) => d.cumpleanos && d.estado !== 'inactivo').map((d) => ({ item: d, md: d.cumpleanos! }))
+      for (const c of cumpleanosEnRango(gente, desde, hasta)) {
+        r.push({ clave: `c-${c.item.id}`, fecha: c.fecha, fechaFin: c.fecha, titulo: c.item.nombre, tipo: 'cumpleanos', detalle: '' })
       }
     }
     return r.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.titulo.localeCompare(b.titulo))
-  }, [plan, eventos, personas, año, conCumpleanos])
+  }, [plan, eventos, directorio, año, conCumpleanos])
 }
 
 export default function PlanAnual() {
   const { usuario } = useSesion()
   const puedeEditar = tieneRol(usuario, 'secretaria')
-  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida')
+  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'sonido')
   const hoy = fechaLocal()
   const [año, setAño] = useState(Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) === '12' ? 1 : 0))
   const [mesAbierto, setMesAbierto] = useState<number | null>(null)
@@ -114,11 +115,9 @@ export default function PlanAnual() {
         <strong>{año}</strong>
         <button className="secundario" onClick={() => setAño(año + 1)}>{año + 1} ›</button>
         {puedeVerCumpleanos && <label className="casilla"><input type="checkbox" checked={cumpleanos} onChange={(e) => setCumpleanos(e.target.checked)} /> Cumpleaños</label>}
+        <Link className="boton secundario" to="/grupo/calendario">Ver el mes</Link>
         <Link className="boton secundario" to={`/imprimir/plan/${año}`}>Imprimir</Link>
         {puedeEditar && <button onClick={() => setEditando(nueva(Number(hoy.slice(0, 4)) === año ? Number(hoy.slice(5, 7)) - 1 : 0))}>Agregar fecha</button>}
-      </div>
-      <div className="leyenda no-imprimir">
-        {(['culto', 'reunion', 'campana', 'celebracion', 'ministerio', 'evento', 'festivo', 'cristiana'] as const).map((t) => <span key={t} className={`plan-${t}`}>{NOMBRE_TIPO[t]}</span>)}
       </div>
       <div className="plan-año">
         {MESES.map((nombre, m) => (
@@ -137,6 +136,7 @@ export default function PlanAnual() {
 
 function EditarFecha({ borrador, cerrar, puedeBorrar }: { borrador: Borrador; cerrar: () => void; puedeBorrar: boolean }) {
   const [b, setB] = useState(borrador)
+  const ministerios = useGrupos().filter((g) => g.tipo !== 'equipo')
   async function enviar(e: FormEvent) {
     e.preventDefault()
     await guardar('plan', { ...b, fechaFin: b.fechaFin && b.fechaFin >= b.fecha ? b.fechaFin : b.fecha, actualizadoEn: Date.now() })
@@ -155,6 +155,12 @@ function EditarFecha({ borrador, cerrar, puedeBorrar }: { borrador: Borrador; ce
           </select>
         </label>
       </div>
+      <label>Ministerio o grupo (opcional)
+        <select value={b.grupoId ?? ''} onChange={(e) => setB({ ...b, grupoId: e.target.value || null })}>
+          <option value="">De toda la iglesia</option>
+          {ministerios.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
+        </select>
+      </label>
       <label>A cargo de<input value={b.responsable} onChange={(e) => setB({ ...b, responsable: e.target.value })} maxLength={120} /></label>
       <label>Notas<textarea rows={3} value={b.notas} onChange={(e) => setB({ ...b, notas: e.target.value })} maxLength={1000} /></label>
       <p className="nota">Para un evento con inscripción (retiro, conferencia) use Eventos: sale aquí solo.</p>

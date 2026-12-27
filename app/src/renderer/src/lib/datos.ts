@@ -1,14 +1,15 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, increment, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
+  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
   where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
-import { checklistModelo, ordenModelo, proximasFechas } from './plantillas'
+import { cumpleDe } from './fechasEspeciales'
+import { checklistModelo, fechaLocal, ordenModelo, proximasFechas } from './plantillas'
 import type {
   Acta, Bien, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Evento, FechaPlan, Inscripcion, Movimiento,
-  Archivo, Asistencia, Aviso, Culto, Familia, Grupo, Himno, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
+  Archivo, Asistencia, Aviso, Culto, EntradaDirectorio, Familia, Grupo, Himno, ListaCulto, Persona, Peticion, Seguimiento, Sermon, Solicitud, TipoContacto, Usuario
 } from './tipos'
 
 /** Toda una colección, ordenada. Con `activo` en false no lee nada (para roles que no tienen acceso). */
@@ -194,6 +195,103 @@ export const useSeguimientos = (uid: string | undefined, verTodos: boolean) =>
 
 export const useGrupos = () => useColeccion<Grupo>('grupos', 'nombre')
 export const useAsistencias = () => useColeccion<Asistencia>('asistencias', 'fecha')
+
+// ---------- Lista de asistencia de miembros por culto ----------
+
+/** Las listas de los últimos cultos, de la más nueva a la más vieja. */
+export function useListasRecientes(cantidad: number, activo = true): ListaCulto[] {
+  const [listas, setListas] = useState<ListaCulto[]>([])
+  useEffect(() => {
+    if (!activo) return
+    return onSnapshot(
+      query(collection(db, 'listas'), orderBy('fecha', 'desc'), limit(cantidad)),
+      (s) => setListas(s.docs.map((d) => ({ id: d.id, ...d.data() }) as ListaCulto)),
+      () => setListas([])
+    )
+  }, [cantidad, activo])
+  return listas
+}
+
+export const useDirectorio = (activo = true) => useColeccion<EntradaDirectorio>('directorio', 'nombre', activo)
+
+/** Copia nombre y estado de las personas al directorio (lo hace quien puede ver personas). Solo escribe lo que cambió. */
+export async function sincronizarDirectorio(personas: Persona[], directorio: EntradaDirectorio[]): Promise<number> {
+  const actual = new Map(directorio.map((d) => [d.id, d]))
+  const cambios: (() => void)[] = []
+  const lote = writeBatch(db)
+  for (const p of personas) {
+    const nombre = `${p.nombres} ${p.apellidos}`.trim().slice(0, 120)
+    const cumpleanos = cumpleDe(p) ?? ''
+    const d = actual.get(p.id)
+    if (!d || d.nombre !== nombre || d.estado !== p.estado || (d.cumpleanos ?? '') !== cumpleanos) {
+      cambios.push(() => lote.set(doc(db, 'directorio', p.id), { nombre, estado: p.estado, cumpleanos }))
+    }
+    actual.delete(p.id)
+  }
+  for (const id of actual.keys()) cambios.push(() => lote.delete(doc(db, 'directorio', id)))
+  if (!cambios.length) return 0
+  for (const c of cambios.slice(0, 450)) c()
+  await lote.commit()
+  return cambios.length
+}
+
+export function useLista(cultoId: string | null): ListaCulto | null {
+  const [lista, setLista] = useState<ListaCulto | null>(null)
+  useEffect(() => {
+    setLista(null)
+    if (!cultoId) return
+    return onSnapshot(doc(db, 'listas', cultoId), (d) => setLista(d.exists() ? ({ id: d.id, ...d.data() } as ListaCulto) : null), () => setLista(null))
+  }, [cultoId])
+  return lista
+}
+
+/** Marca o desmarca a una persona. Usa arrayUnion/arrayRemove para que dos personas puedan marcar a la vez. */
+export async function marcarPresente(culto: Culto, personaId: string, presente: boolean): Promise<void> {
+  await setDoc(doc(db, 'listas', culto.id), {
+    cultoId: culto.id, fecha: culto.fecha, tipo: culto.tipo,
+    presentes: presente ? arrayUnion(personaId) : arrayRemove(personaId),
+    actualizadoEn: Date.now()
+  }, { merge: true })
+}
+
+/**
+ * Quiénes faltaron dos domingos seguidos: no aparecen en la lista de este domingo, ni en la del domingo anterior,
+ * ni en las de los cultos entre los dos (el miércoles cuenta como asistencia). Quien ya pasó a seguimiento
+ * por la misma racha (en la lista del domingo anterior) no se repite. Si el domingo anterior no tiene lista,
+ * no se marca a nadie: sin datos no se puede saber quién faltó.
+ */
+export async function ausentesDosDomingos(culto: Culto, cultos: Culto[], directorio: EntradaDirectorio[]): Promise<{ ausentes: EntradaDirectorio[]; motivo: string }> {
+  if (culto.tipo !== 'domingo') return { ausentes: [], motivo: 'Solo la lista del domingo revisa las ausencias.' }
+  const anterior = cultos.filter((c) => c.tipo === 'domingo' && c.fecha < culto.fecha).sort((a, b) => b.fecha.localeCompare(a.fecha))[0]
+  if (!anterior) return { ausentes: [], motivo: 'No hay un domingo anterior con qué comparar.' }
+  const s = await getDocs(query(collection(db, 'listas'), where('fecha', '>=', anterior.fecha), where('fecha', '<=', culto.fecha)))
+  const listas = s.docs.map((d) => ({ id: d.id, ...d.data() }) as ListaCulto)
+  const listaAnterior = listas.find((l) => l.cultoId === anterior.id)
+  if (!listaAnterior) return { ausentes: [], motivo: `El domingo ${anterior.fecha} no tiene lista, así que todavía no se puede saber quién faltó dos domingos.` }
+  const fueron = new Set(listas.flatMap((l) => l.presentes ?? []))
+  const yaEnSeguimiento = new Set(listaAnterior.alSeguimiento ?? [])
+  const ausentes = directorio.filter((p) => (p.estado === 'miembro' || p.estado === 'asistente') && !fueron.has(p.id) && !yaEnSeguimiento.has(p.id))
+  return { ausentes, motivo: '' }
+}
+
+/** Cierra la lista y crea un seguimiento de llamada para cada ausente, a nombre del responsable. */
+export async function cerrarLista(culto: Culto, cerradaPor: string, ausentes: EntradaDirectorio[], responsable: { uid: string; nombre: string } | null): Promise<void> {
+  const lote = writeBatch(db)
+  const hoy = fechaLocal()
+  const alSeguimiento = responsable ? ausentes.map((a) => a.id) : []
+  lote.set(doc(db, 'listas', culto.id), {
+    cultoId: culto.id, fecha: culto.fecha, tipo: culto.tipo, cerrada: true, cerradaPor: cerradaPor.slice(0, 80), alSeguimiento, actualizadoEn: Date.now()
+  }, { merge: true })
+  if (responsable) {
+    for (const a of ausentes) {
+      lote.set(doc(collection(db, 'seguimientos')), {
+        personaId: a.id, personaNombre: a.nombre, celular: '', responsableUid: responsable.uid, responsableNombre: responsable.nombre,
+        tipo: 'llamada', fecha: hoy, motivo: 'Faltó a los cultos dos domingos seguidos', estado: 'pendiente', notas: '', creadoEn: Date.now()
+      })
+    }
+  }
+  await lote.commit()
+}
 
 // Formularios públicos (sin sesión). Las reglas solo dejan crear, nunca leer.
 

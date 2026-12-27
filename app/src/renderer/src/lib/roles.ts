@@ -12,6 +12,7 @@ export const PERFILES: { id: string; nombre: string; roles: Rol[]; ve: string }[
   { id: 'pastor', nombre: 'Pastor', roles: ['pastor'], ve: 'Todo' },
   { id: 'iglesia', nombre: 'Iglesia (cuenta del templo)', roles: ['proyeccion', 'sonido'], ve: 'Cultos, checklist, proyección, videos de himnos, pistas, señales, himnario, avisos y calendario. No ve personas ni dinero.' },
   { id: 'tesorera', nombre: 'Tesorera', roles: ['tesoreria'], ve: 'Tesorería, cierre de mes, informes de dinero y calendario. No ve personas.' },
+  { id: 'lider', nombre: 'Líder de ministerio', roles: ['lider'], ve: 'Mi ministerio: sus integrantes, quién viene a los cultos, cumpleaños y fechas del grupo. Calendario.' },
   { id: 'secretaria', nombre: 'Secretaria', roles: ['secretaria', 'bienvenida'], ve: 'Personas, familias, cultos, secretaría, plantillas, impresión, bienvenida por QR, seguimientos, grupos y calendario' }
 ]
 

@@ -16,7 +16,7 @@ export interface Modulo {
 
 /** Grupos del Inicio, en el orden en que se muestran. */
 export const GRUPOS = [
-  { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'peticiones', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
+  { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'peticiones', 'mi-ministerio', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
   { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'videos', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
   { id: 'calendario', nombre: 'Calendario', modulos: ['plan', 'eventos'] },
   { id: 'tesoreria', nombre: 'Tesorería', modulos: ['tesoreria', 'cierre'] },
@@ -89,7 +89,7 @@ export const MODULOS: Modulo[] = [
   // Salón
   { id: 'modo-culto', nombre: 'Modo culto', descripcion: 'El culto paso a paso', fase: 1, modos: ['salon'], roles: ['proyeccion', 'sonido'], ruta: '/modo-culto' },
   { id: 'senales', nombre: 'Señales de sonido', descripcion: 'Lo que pide la persona de atrás', fase: 1, modos: ['salon'], roles: ['sonido'], ruta: '/senales' },
-  { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Conteo por culto y lista por grupo', fase: 2, modos: TODOS, roles: ['bienvenida', 'secretaria'], ruta: '/asistencia' },
+  { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Lista de miembros por culto, conteo y lista por grupo', fase: 2, modos: TODOS, roles: ['bienvenida', 'secretaria', 'tesoreria', 'sonido'], ruta: '/asistencia' },
   { id: 'videos', nombre: 'Videos de himnos', descripcion: 'Los himnos en video, con su audio, en el proyector', fase: 4, modos: ['salon'], roles: ['proyeccion'], ruta: '/videos' },
   { id: 'proyeccion', nombre: 'Proyección', descripcion: 'Himnos, textos y avisos en el proyector, o con FreeShow', fase: 4, modos: ['salon'], roles: ['proyeccion'], ruta: '/proyeccion' },
   { id: 'pistas', nombre: 'Pistas', descripcion: 'Reproductor de pistas del culto', fase: 4, modos: ['salon'], roles: ['sonido', 'proyeccion'], ruta: '/pistas' },
@@ -97,6 +97,7 @@ export const MODULOS: Modulo[] = [
   { id: 'senales-atras', nombre: 'Señales desde atrás', descripcion: 'Se abre con el QR pegado atrás, en el wifi del templo', fase: 1, modos: ['celular'], roles: ['sonido'], ruta: '/senales-atras' },
   { id: 'qr', nombre: 'Bienvenida y oración por QR', descripcion: 'Personas nuevas del formulario y códigos QR', fase: 2, modos: ['celular', 'oficina'], roles: ['bienvenida'], ruta: '/bienvenida' },
   { id: 'seguimiento', nombre: 'Seguimiento y cuidado', descripcion: 'Seguimientos a visitantes y personas', fase: 2, modos: TODOS, roles: ['bienvenida'], ruta: '/seguimientos' },
+  { id: 'mi-ministerio', nombre: 'Mi ministerio', descripcion: 'Integrantes, asistencia, cumpleaños y fechas de su grupo', fase: 5, modos: TODOS, roles: ['lider'], ruta: '/mi-ministerio' },
   { id: 'peticiones', nombre: 'Peticiones de oración', descripcion: 'Los motivos de oración compartidos con el equipo', fase: 2, modos: TODOS, roles: ['oracion'], ruta: '/peticiones' },
   { id: 'control', nombre: 'Control remoto', descripcion: 'Pasar diapositivas y pistas desde el celular', fase: 4, modos: ['celular', 'salon'], roles: ['proyeccion', 'sonido'], ruta: '/control-remoto' }
 ]

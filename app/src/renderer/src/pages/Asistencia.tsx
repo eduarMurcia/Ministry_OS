@@ -3,10 +3,21 @@ import { guardar, useAsistencias, useCultos, useGrupos, usePersonas } from '../l
 import { fechaLocal } from '../lib/plantillas'
 import type { Asistencia as TAsistencia } from '../lib/tipos'
 import { fechaLarga } from './Cultos'
+import ListaMiembros from '../components/ListaMiembros'
+import { tieneRol } from '../lib/roles'
+import { useSesion } from '../lib/sesion'
 
 type Borrador = Omit<TAsistencia, 'id'> & { id?: string }
 
 export default function Asistencia() {
+  const { usuario } = useSesion()
+  // Tesorería y sonido solo llevan la lista de miembros; el conteo y los grupos son de secretaría y bienvenida.
+  const cuenta = tieneRol(usuario, 'secretaria', 'bienvenida')
+  if (!cuenta) return (<><h1>Asistencia</h1><ListaMiembros /></>)
+  return <AsistenciaCompleta />
+}
+
+function AsistenciaCompleta() {
   const asistencias = useAsistencias()
   const cultos = useCultos()
   const grupos = useGrupos()
@@ -89,6 +100,7 @@ export default function Asistencia() {
   return (
     <>
       <h1>Asistencia</h1>
+      <ListaMiembros />
       <div className="fila arriba">
         <div className="tarjeta">
           <h2>Culto</h2>

@@ -9,7 +9,8 @@ export const ROLES = [
   'proyeccion',
   'sonido',
   'bienvenida',
-  'oracion'
+  'oracion',
+  'lider'
 ] as const
 export type Rol = (typeof ROLES)[number]
 
@@ -20,7 +21,8 @@ export const NOMBRE_ROL: Record<Rol, string> = {
   proyeccion: 'Proyección',
   sonido: 'Sonido',
   bienvenida: 'Bienvenida',
-  oracion: 'Oración'
+  oracion: 'Oración',
+  lider: 'Líder de ministerio'
 }
 
 /** usuarios/{uid}: quién puede entrar a la app y con qué roles. */
@@ -61,6 +63,8 @@ export interface Persona {
   familiaId: string | null
   parentesco: string
   fechaNacimiento: string | null
+  /** Cumpleaños sin año, MM-DD. Opcional: si falta, se toma de la fecha de nacimiento. */
+  cumpleanos?: string | null
   fechaBautismo: string | null
   /** Para el aniversario de bodas. Opcional: las fichas viejas no lo tienen. */
   fechaMatrimonio?: string | null
@@ -268,6 +272,8 @@ export interface Grupo {
   lider: string
   reunion: string
   miembros: string[] // ids de personas
+  /** Cuenta del líder en la app (rol Líder de ministerio): ve y lleva solo este grupo. */
+  liderUid?: string | null
 }
 
 /** asistencias/{id}: conteo de un culto o una reunión de grupo. */
@@ -282,6 +288,33 @@ export interface Asistencia {
   visitantes: number
   presentes: string[] // ids de personas (grupos)
   notas: string
+}
+
+/**
+ * directorio/{personaId}: solo el nombre y el estado de cada persona, para la lista de asistencia.
+ * Lo pueden leer tesorería y sonido, que no ven la ficha completa de las personas.
+ */
+export interface EntradaDirectorio {
+  id: string
+  nombre: string
+  estado: EstadoPersona
+  /** Cumpleaños MM-DD (sin año), para el calendario. */
+  cumpleanos?: string
+}
+
+/** listas/{cultoId}: quiénes de la iglesia fueron a un culto (lista de chequeo de miembros). */
+export interface ListaCulto {
+  id: string
+  cultoId: string
+  fecha: string
+  tipo: TipoCulto
+  presentes: string[]
+  /** Se cerró la lista y se revisaron las ausencias. */
+  cerrada: boolean
+  cerradaPor: string
+  /** Personas que esta lista pasó a seguimiento por faltar dos domingos seguidos. */
+  alSeguimiento: string[]
+  actualizadoEn: number
 }
 
 // ---------- Fase 3: oficina ----------
@@ -455,4 +488,6 @@ export interface FechaPlan {
   notas: string
   creadoPor: string
   actualizadoEn: number
+  /** Ministerio o grupo al que pertenece la fecha, si es de uno. */
+  grupoId?: string | null
 }

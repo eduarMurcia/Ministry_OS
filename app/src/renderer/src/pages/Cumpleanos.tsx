@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { ListaFechas } from '../components/FechasDeLaSemana'
 import { usePersonas } from '../lib/datos'
-import { fechasProximas } from '../lib/fechasEspeciales'
+import { cumpleDe, fechasProximas } from '../lib/fechasEspeciales'
 
 export default function Cumpleanos() {
   const personas = usePersonas()
   const [dias, setDias] = useState(30)
   const fechas = fechasProximas(personas, dias)
-  const sinFecha = personas.filter((p) => p.estado !== 'inactivo' && !p.fechaNacimiento).length
+  const sinFecha = personas.filter((p) => p.estado !== 'inactivo' && !cumpleDe(p)).length
   return (
     <>
       <div className="fila">
