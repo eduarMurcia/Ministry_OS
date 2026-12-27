@@ -288,3 +288,4 @@ fieldset.formacion legend { font-weight: 600; color: var(--texto-suave); padding
 /* Usuarios: qué ve cada perfil */
 .lista-perfiles { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--texto-suave); font-size: 0.92rem; }
 .lista-perfiles li { margin: 0.2rem 0; }
+.perfiles-celda { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.88rem; white-space: nowrap; }

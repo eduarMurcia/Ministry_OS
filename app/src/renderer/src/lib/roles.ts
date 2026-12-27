@@ -15,7 +15,17 @@ export const PERFILES: { id: string; nombre: string; roles: Rol[]; ve: string }[
   { id: 'secretaria', nombre: 'Secretaria', roles: ['secretaria', 'bienvenida'], ve: 'Personas, familias, cultos, secretaría, plantillas, impresión, bienvenida por QR y calendario' }
 ]
 
-export function perfilDe(roles: Rol[]): string {
-  const clave = [...roles].sort().join(',')
-  return PERFILES.find((p) => [...p.roles].sort().join(',') === clave)?.id ?? 'personalizado'
+/** ¿La cuenta tiene todos los roles de ese perfil? Una cuenta puede tener varios perfiles a la vez. */
+export const tienePerfil = (roles: Rol[], id: string): boolean => {
+  const p = PERFILES.find((x) => x.id === id)
+  return !!p && p.roles.every((r) => roles.includes(r))
+}
+
+/** Suma o quita un perfil sin tocar los roles que dan los otros perfiles que la cuenta conserva. */
+export function alternarPerfil(roles: Rol[], id: string): Rol[] {
+  const p = PERFILES.find((x) => x.id === id)
+  if (!p) return roles
+  if (!tienePerfil(roles, id)) return [...new Set([...roles, ...p.roles])]
+  const deOtros = new Set(PERFILES.filter((x) => x.id !== id && tienePerfil(roles, x.id)).flatMap((x) => x.roles))
+  return roles.filter((r) => !p.roles.includes(r) || deOtros.has(r))
 }
