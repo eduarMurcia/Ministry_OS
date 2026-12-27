@@ -11,11 +11,11 @@ export default function Grupo({ modo }: { modo: Modo }) {
   const { usuario } = useSesion()
   const grupo = gruposVisibles(modo, usuario?.roles ?? []).find((g) => g.id === id)
   if (!grupo) return <Navigate to="/" replace />
-  if (grupo.modulos.length === 1) return <Navigate to={grupo.modulos[0].ruta!} replace />
+  if (grupo.modulos.length === 1 && grupo.id !== 'calendario') return <Navigate to={grupo.modulos[0].ruta!} replace />
 
   const baldosas = grupo.modulos.map((m) => (
     <Link key={m.id} to={m.ruta!} className="baldosa">
-      <strong>{m.nombre}</strong>
+      <strong>{grupo.id === 'calendario' && m.id === 'plan' ? 'Ver el año por meses' : m.nombre}</strong>
       <span>{m.descripcion}</span>
     </Link>
   ))

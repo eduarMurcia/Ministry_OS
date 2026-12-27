@@ -284,6 +284,31 @@ export interface Asistencia {
   notas: string
 }
 
+/**
+ * directorio/{personaId}: solo el nombre y el estado de cada persona, para la lista de asistencia.
+ * Lo pueden leer tesorería y sonido, que no ven la ficha completa de las personas.
+ */
+export interface EntradaDirectorio {
+  id: string
+  nombre: string
+  estado: EstadoPersona
+}
+
+/** listas/{cultoId}: quiénes de la iglesia fueron a un culto (lista de chequeo de miembros). */
+export interface ListaCulto {
+  id: string
+  cultoId: string
+  fecha: string
+  tipo: TipoCulto
+  presentes: string[]
+  /** Se cerró la lista y se revisaron las ausencias. */
+  cerrada: boolean
+  cerradaPor: string
+  /** Personas que esta lista pasó a seguimiento por faltar dos domingos seguidos. */
+  alSeguimiento: string[]
+  actualizadoEn: number
+}
+
 // ---------- Fase 3: oficina ----------
 
 export const MEDIOS = ['efectivo', 'nequi', 'banco'] as const

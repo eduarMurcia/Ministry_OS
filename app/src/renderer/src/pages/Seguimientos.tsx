@@ -43,7 +43,9 @@ export default function Seguimientos() {
     setNuevo(null)
   }
 
-  const tarjeta = (s: Seguimiento) => {
+  const tarjeta = (seg: Seguimiento) => {
+    // Los seguimientos que crea la lista de asistencia van sin celular: se toma de la ficha de la persona.
+    const s = { ...seg, celular: seg.celular || personas.find((p) => p.id === seg.personaId)?.celular || '' }
     const wa = enlaceWhatsApp(s.celular, `Hola ${s.personaNombre.split(' ')[0]}, le saluda ${usuario?.nombre.split(' ')[0]} de la Primera Iglesia Bíblica Bautista de Montenegro.`)
     return (
       <div key={s.id} className={`tarjeta solicitud ${s.estado === 'pendiente' && s.fecha < hoy ? 'atrasado' : ''}`}>

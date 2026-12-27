@@ -114,6 +114,7 @@ export default function PlanAnual() {
         <strong>{año}</strong>
         <button className="secundario" onClick={() => setAño(año + 1)}>{año + 1} ›</button>
         {puedeVerCumpleanos && <label className="casilla"><input type="checkbox" checked={cumpleanos} onChange={(e) => setCumpleanos(e.target.checked)} /> Cumpleaños</label>}
+        <Link className="boton secundario" to="/grupo/calendario">Ver el mes</Link>
         <Link className="boton secundario" to={`/imprimir/plan/${año}`}>Imprimir</Link>
         {puedeEditar && <button onClick={() => setEditando(nueva(Number(hoy.slice(0, 4)) === año ? Number(hoy.slice(5, 7)) - 1 : 0))}>Agregar fecha</button>}
       </div>

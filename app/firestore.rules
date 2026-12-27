@@ -130,6 +130,26 @@ service cloud.firestore {
       allow write: if tieneRol(['secretaria']);
     }
 
+    // Directorio: solo nombre y estado de cada persona, para la lista de asistencia de tesorería y sonido.
+    match /directorio/{id} {
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido']);
+      allow create, update: if tieneRol(['secretaria', 'bienvenida'])
+        && request.resource.data.keys().hasOnly(['nombre', 'estado'])
+        && texto(request.resource.data.nombre, 120)
+        && request.resource.data.estado in ['visitante', 'asistente', 'miembro', 'inactivo'];
+      allow delete: if tieneRol(['secretaria', 'bienvenida']);
+    }
+
+    // Lista de chequeo de miembros por culto (listas/{cultoId}).
+    match /listas/{id} {
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido']);
+      allow create, update: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido'])
+        && request.resource.data.keys().hasOnly(['cultoId', 'fecha', 'tipo', 'presentes', 'cerrada', 'cerradaPor', 'alSeguimiento', 'actualizadoEn'])
+        && request.resource.data.cultoId == id
+        && (!('presentes' in request.resource.data) || (request.resource.data.presentes is list && request.resource.data.presentes.size() <= 1000));
+      allow delete: if esPastor();
+    }
+
     match /asistencias/{id} {
       allow read: if activo();
       allow write: if tieneRol(['bienvenida', 'secretaria']);
