@@ -37,7 +37,7 @@ function Cifra({ titulo, valor }: { titulo: string; valor: string | number }) {
 
 export default function Informes() {
   const { usuario } = useSesion()
-  const verPersonas = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'oracion')
+  const verPersonas = tieneRol(usuario, 'secretaria', 'bienvenida')
   const verTesoreria = tieneRol(usuario, 'tesoreria')
   const verSeguimientos = tieneRol(usuario, 'bienvenida')
   const meses = useMemo(() => ultimosMeses(12), [])

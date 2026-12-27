@@ -5,6 +5,7 @@ import { descargarCSV, leerCSV } from '../lib/csv'
 import { leerPesos, mesDe, nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
 import { useSesion } from '../lib/sesion'
+import { tieneRol } from '../lib/roles'
 import { emparejar, finDeMes, leerFecha, mesAnterior, saldosPorFondo, sumarPor, totalDe, type LineaExtracto } from '../lib/tesoreria'
 import { MEDIOS, NOMBRE_MEDIO, type Medio, type Movimiento } from '../lib/tipos'
 
@@ -22,7 +23,8 @@ export default function CierreMes() {
   const esPastor = usuario?.roles.includes('pastor') ?? false
   const config = useConfigTesoreria()
   const cierres = useCierres()
-  const personas = usePersonas()
+  // Los aportes nuevos no llevan nombre; los viejos lo muestran solo a quien puede ver personas.
+  const personas = usePersonas(tieneRol(usuario, 'secretaria', 'bienvenida'))
   const [mes, setMes] = useState(mesAnterior(mesDe(fechaLocal())))
   const movs = useMovimientos(`${mes}-01`, finDeMes(mes))
   const hastaFin = useMovimientosHasta(finDeMes(mes))

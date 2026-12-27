@@ -62,7 +62,7 @@ export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entra
 export default function PlanAnual() {
   const { usuario } = useSesion()
   const puedeEditar = tieneRol(usuario, 'secretaria')
-  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida', 'oracion')
+  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida')
   const hoy = fechaLocal()
   const [año, setAño] = useState(Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) === '12' ? 1 : 0))
   const [mesAbierto, setMesAbierto] = useState<number | null>(null)

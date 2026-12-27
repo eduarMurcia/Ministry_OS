@@ -75,6 +75,7 @@ export default function Usuarios() {
       <p className="nota">Quien crea su cuenta aparece aquí sin acceso. Active la cuenta y marque sus perfiles. Una misma cuenta puede tener varios (por ejemplo Iglesia y Secretaria), y los roles se pueden ajustar uno por uno.</p>
       <ul className="lista-perfiles">
         {PERFILES.map((p) => <li key={p.id}><strong>{p.nombre}:</strong> {p.ve}</li>)}
+        <li><strong>Rol Oración (se marca aparte):</strong> las peticiones de oración que la persona aceptó compartir.</li>
       </ul>
       <table className="tabla">
         <thead>
