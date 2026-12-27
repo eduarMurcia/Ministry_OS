@@ -281,3 +281,10 @@ button.mes-dia.elegido { outline: 2px solid var(--negro); outline-offset: 1px; }
 .logo-ingreso { display: block; width: 150px; height: auto; margin: 0 auto 0.4rem; }
 .tarjeta-form h1 { text-align: center; }
 @media (max-width: 600px) { .marca img { height: 24px; } .logo-ingreso { width: 120px; } }
+
+/* Personas: formación */
+fieldset.formacion { border: 1px solid var(--vidrio-borde); border-radius: 14px; padding: 0.6rem 0.9rem 0.9rem; background: rgba(255, 255, 255, 0.3); }
+fieldset.formacion legend { font-weight: 600; color: var(--texto-suave); padding: 0 0.4rem; }
+/* Usuarios: qué ve cada perfil */
+.lista-perfiles { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--texto-suave); font-size: 0.92rem; }
+.lista-perfiles li { margin: 0.2rem 0; }

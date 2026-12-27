@@ -31,6 +31,22 @@ export interface Usuario {
   activo: boolean
 }
 
+/** Etapas de formación de una persona en la iglesia. */
+export const FORMACIONES = ['discipulado', 'fundamentacion', 'liderazgo'] as const
+export type Formacion = (typeof FORMACIONES)[number]
+export const NOMBRE_FORMACION: Record<Formacion, string> = {
+  discipulado: 'Discipulado',
+  fundamentacion: 'Fundamentación',
+  liderazgo: 'Liderazgo'
+}
+export const ESTADOS_FORMACION = ['no', 'en-curso', 'completado'] as const
+export type EstadoFormacion = (typeof ESTADOS_FORMACION)[number]
+export const NOMBRE_ESTADO_FORMACION: Record<EstadoFormacion, string> = {
+  no: 'No ha empezado',
+  'en-curso': 'En curso',
+  completado: 'Completado'
+}
+
 export const ESTADOS_PERSONA = ['visitante', 'asistente', 'miembro', 'inactivo'] as const
 export type EstadoPersona = (typeof ESTADOS_PERSONA)[number]
 
@@ -48,6 +64,10 @@ export interface Persona {
   fechaBautismo: string | null
   /** Para el aniversario de bodas. Opcional: las fichas viejas no lo tienen. */
   fechaMatrimonio?: string | null
+  /** Cargo o servicio en la iglesia (diácono, maestra de escuela dominical…). Opcional: las fichas viejas no lo tienen. */
+  cargo?: string
+  /** Avance en cada etapa de formación. Opcional: lo que falte cuenta como "No ha empezado". */
+  formacion?: Partial<Record<Formacion, EstadoFormacion>>
   notas: string
   /** Autorización de tratamiento de datos (Ley 1581 de 2012). */
   autorizaDatos: boolean

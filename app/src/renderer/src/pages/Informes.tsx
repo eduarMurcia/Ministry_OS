@@ -4,7 +4,7 @@ import { mesDe, nombreMes, pesos } from '../lib/dinero'
 import { fechaLocal } from '../lib/plantillas'
 import { tieneRol } from '../lib/roles'
 import { useSesion } from '../lib/sesion'
-import { ESTADOS_PERSONA } from '../lib/tipos'
+import { ESTADOS_PERSONA, FORMACIONES, NOMBRE_FORMACION } from '../lib/tipos'
 
 /** Los últimos `n` meses (AAAA-MM), del más antiguo al actual. */
 function ultimosMeses(n: number): string[] {
@@ -117,6 +117,24 @@ export default function Informes() {
               <Cifra titulo={`Bautizados en ${año}`} valor={bautizados} />
             </div>
           )}
+        </section>
+      )}
+
+      {verPersonas && personas.some((p) => p.formacion) && (
+        <section>
+          <h2>Formación</h2>
+          <table className="tabla">
+            <thead><tr><th>Etapa</th><th className="derecha">Completado</th><th className="derecha">En curso</th></tr></thead>
+            <tbody>
+              {FORMACIONES.map((f) => (
+                <tr key={f} className="sin-hover">
+                  <td>{NOMBRE_FORMACION[f]}</td>
+                  <td className="derecha">{personas.filter((p) => p.formacion?.[f] === 'completado').length}</td>
+                  <td className="derecha">{personas.filter((p) => p.formacion?.[f] === 'en-curso').length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
 
