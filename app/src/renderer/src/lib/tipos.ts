@@ -61,6 +61,8 @@ export interface Persona {
   familiaId: string | null
   parentesco: string
   fechaNacimiento: string | null
+  /** Cumpleaños sin año, MM-DD. Opcional: si falta, se toma de la fecha de nacimiento. */
+  cumpleanos?: string | null
   fechaBautismo: string | null
   /** Para el aniversario de bodas. Opcional: las fichas viejas no lo tienen. */
   fechaMatrimonio?: string | null
@@ -292,6 +294,8 @@ export interface EntradaDirectorio {
   id: string
   nombre: string
   estado: EstadoPersona
+  /** Cumpleaños MM-DD (sin año), para el calendario. */
+  cumpleanos?: string
 }
 
 /** listas/{cultoId}: quiénes de la iglesia fueron a un culto (lista de chequeo de miembros). */

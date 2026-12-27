@@ -1,11 +1,14 @@
 // Actividades de un rango de fechas para los calendarios del Inicio y de la pantalla Calendario:
 // cultos, fechas del plan, eventos con inscripción y festivos de Colombia.
 import { useMemo } from 'react'
-import { useCultos, useEventos, usePlan } from './datos'
+import { useCultos, useDirectorio, useEventos, usePlan } from './datos'
+import { cumpleanosEnRango } from './fechasEspeciales'
+import { tieneRol } from './roles'
+import { useSesion } from './sesion'
 import { festivosColombia } from './festivos'
 import { fechaLocal } from './plantillas'
 
-export type TipoActividad = 'culto' | 'plan' | 'evento' | 'festivo'
+export type TipoActividad = 'culto' | 'plan' | 'evento' | 'festivo' | 'cumpleanos'
 
 export interface Actividad {
   clave: string
@@ -34,6 +37,9 @@ export function useActividades(desde: string, hasta: string): Actividad[] {
   const plan = usePlan()
   const eventos = useEventos()
   const cultos = useCultos()
+  // Los cumpleaños salen solos para quien puede ver el directorio de nombres.
+  const { usuario } = useSesion()
+  const directorio = useDirectorio(tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'sonido'))
   return useMemo(() => {
     const r: Actividad[] = []
     const entra = (a: string, b: string) => b >= desde && a <= hasta
@@ -59,6 +65,10 @@ export function useActividades(desde: string, hasta: string): Actividad[] {
         r.push({ clave: `f-${f.fecha}`, fecha: f.fecha, fechaFin: f.fecha, titulo: 'Festivo', tipo: 'festivo' })
       }
     }
+    const gente = directorio.filter((d) => d.cumpleanos && d.estado !== 'inactivo').map((d) => ({ item: d, md: d.cumpleanos! }))
+    for (const c of cumpleanosEnRango(gente, desde, hasta)) {
+      r.push({ clave: `b-${c.item.id}-${c.fecha}`, fecha: c.fecha, fechaFin: c.fecha, titulo: `Cumpleaños de ${c.item.nombre}`, tipo: 'cumpleanos' })
+    }
     return r.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.titulo.localeCompare(b.titulo))
-  }, [plan, eventos, cultos, desde, hasta])
+  }, [plan, eventos, cultos, directorio, desde, hasta])
 }

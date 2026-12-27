@@ -134,8 +134,9 @@ service cloud.firestore {
     match /directorio/{id} {
       allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido']);
       allow create, update: if tieneRol(['secretaria', 'bienvenida'])
-        && request.resource.data.keys().hasOnly(['nombre', 'estado'])
+        && request.resource.data.keys().hasOnly(['nombre', 'estado', 'cumpleanos'])
         && texto(request.resource.data.nombre, 120)
+        && (!('cumpleanos' in request.resource.data) || request.resource.data.cumpleanos.matches('^([0-9]{2}-[0-9]{2})?$'))
         && request.resource.data.estado in ['visitante', 'asistente', 'miembro', 'inactivo'];
       allow delete: if tieneRol(['secretaria', 'bienvenida']);
     }

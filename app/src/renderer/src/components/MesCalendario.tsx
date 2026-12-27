@@ -4,7 +4,7 @@ import { caeEn, fechaConDia, useActividades, type TipoActividad } from '../lib/a
 import { fechaLocal } from '../lib/plantillas'
 
 const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
-const NOMBRE_TIPO: Record<TipoActividad, string> = { culto: 'Culto', plan: 'Plan del año', evento: 'Evento', festivo: 'Festivo' }
+const NOMBRE_TIPO: Record<TipoActividad, string> = { culto: 'Culto', plan: 'Plan del año', evento: 'Evento', festivo: 'Festivo', cumpleanos: 'Cumpleaños' }
 
 /**
  * Calendario del mes con los días que tienen actividades marcados. Al tocar un día se ve qué hay.
@@ -63,12 +63,6 @@ export default function MesCalendario({ lateral }: { lateral?: ReactNode }) {
               </button>
             )
           })}
-        </div>
-        <div className="mes-leyenda">
-          <span><i className="marca-culto" /> Culto</span>
-          <span><i className="marca-plan" /> Plan del año</span>
-          <span><i className="marca-evento" /> Evento</span>
-          <span><b className="festivo-muestra">Número en rojo</b> = festivo</span>
         </div>
       </section>
       <aside className="calendario-lateral">

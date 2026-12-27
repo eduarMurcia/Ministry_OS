@@ -68,6 +68,8 @@ async function fase3() {
   await caso('tesorería lee el directorio', getDoc(doc(T, 'directorio/x')), true)
   await caso('tesorería no escribe el directorio', setDoc(doc(T, 'directorio/x'), { nombre: 'A', estado: 'miembro' }), false)
   await caso('secretaría escribe el directorio', setDoc(doc(S, 'directorio/x'), { nombre: 'A', estado: 'miembro' }), true)
+  await caso('el directorio lleva el cumpleaños', setDoc(doc(S, 'directorio/z'), { nombre: 'B', estado: 'miembro', cumpleanos: '03-14' }), true)
+  await caso('cumpleaños mal escrito rechazado', setDoc(doc(S, 'directorio/w'), { nombre: 'B', estado: 'miembro', cumpleanos: '14 de marzo' }), false)
   await caso('el directorio no lleva celular', setDoc(doc(S, 'directorio/y'), { nombre: 'A', estado: 'miembro', celular: '1' }), false)
   await caso('sonido marca la lista del culto', setDoc(doc(So, 'listas/c1'), { cultoId: 'c1', fecha: '2026-12-27', tipo: 'domingo', presentes: ['x'], actualizadoEn: 1 }), true)
   await caso('tesorería marca la lista del culto', setDoc(doc(T, 'listas/c1'), { cultoId: 'c1', fecha: '2026-12-27', tipo: 'domingo', presentes: ['x', 'y'], actualizadoEn: 2 }, { merge: true }), true)

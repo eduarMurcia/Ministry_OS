@@ -5,6 +5,7 @@ import {
   where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
+import { cumpleDe } from './fechasEspeciales'
 import { checklistModelo, fechaLocal, ordenModelo, proximasFechas } from './plantillas'
 import type {
   Acta, Bien, Cierre, ConfigTesoreria, DatosIglesia, DocumentoSecretaria, Evento, FechaPlan, Inscripcion, Movimiento,
@@ -206,8 +207,11 @@ export async function sincronizarDirectorio(personas: Persona[], directorio: Ent
   const lote = writeBatch(db)
   for (const p of personas) {
     const nombre = `${p.nombres} ${p.apellidos}`.trim().slice(0, 120)
+    const cumpleanos = cumpleDe(p) ?? ''
     const d = actual.get(p.id)
-    if (!d || d.nombre !== nombre || d.estado !== p.estado) cambios.push(() => lote.set(doc(db, 'directorio', p.id), { nombre, estado: p.estado }))
+    if (!d || d.nombre !== nombre || d.estado !== p.estado || (d.cumpleanos ?? '') !== cumpleanos) {
+      cambios.push(() => lote.set(doc(db, 'directorio', p.id), { nombre, estado: p.estado, cumpleanos }))
+    }
     actual.delete(p.id)
   }
   for (const id of actual.keys()) cambios.push(() => lote.delete(doc(db, 'directorio', id)))

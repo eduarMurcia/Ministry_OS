@@ -15,6 +15,24 @@ export interface FechaEspecial {
   dias: number
 }
 
+/** Cumpleaños MM-DD de una persona: el guardado sin año, o el de la fecha de nacimiento. */
+export function cumpleDe(p: Pick<Persona, 'cumpleanos' | 'fechaNacimiento'>): string | null {
+  if (p.cumpleanos && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p.cumpleanos)) return p.cumpleanos
+  return p.fechaNacimiento && /^\d{4}-\d{2}-\d{2}$/.test(p.fechaNacimiento) ? p.fechaNacimiento.slice(5, 10) : null
+}
+
+/** Fechas de cumpleaños de una lista de (nombre, MM-DD) dentro de un rango, AAAA-MM-DD (el 29 de febrero cae el 28 si no es bisiesto). */
+export function cumpleanosEnRango<T>(gente: { item: T; md: string }[], desde: string, hasta: string): { item: T; fecha: string }[] {
+  const r: { item: T; fecha: string }[] = []
+  for (let a = Number(desde.slice(0, 4)); a <= Number(hasta.slice(0, 4)); a++) {
+    for (const g of gente) {
+      const fecha = `${a}-${g.md === '02-29' && !bisiesto(a) ? '02-28' : g.md}`
+      if (fecha >= desde && fecha <= hasta) r.push({ item: g.item, fecha })
+    }
+  }
+  return r
+}
+
 const IGLESIA = 'la Primera Iglesia Bíblica Bautista de Montenegro'
 
 const bisiesto = (a: number) => (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0
@@ -33,7 +51,11 @@ export function fechasProximas(personas: Persona[], dias = 7, hoy = fechaLocal()
   const r: FechaEspecial[] = []
   for (const p of personas) {
     if (p.estado === 'inactivo') continue
-    const fuentes: [TipoFecha, string | null | undefined][] = [['cumpleanos', p.fechaNacimiento], ['bodas', p.fechaMatrimonio], ['bautismo', p.fechaBautismo]]
+    // Sin año de nacimiento, el cumpleaños va con año 0000: sale igual, sin decir cuántos años cumple.
+    const nacimiento = p.fechaNacimiento && /^\d{4}-\d{2}-\d{2}$/.test(p.fechaNacimiento) ? p.fechaNacimiento : null
+    const md = cumpleDe(p)
+    const cumple = md ? (nacimiento && nacimiento.slice(5) === md ? nacimiento : `0000-${md}`) : null
+    const fuentes: [TipoFecha, string | null | undefined][] = [['cumpleanos', cumple], ['bodas', p.fechaMatrimonio], ['bautismo', p.fechaBautismo]]
     for (const [tipo, original] of fuentes) {
       if (!original || !/^\d{4}-\d{2}-\d{2}$/.test(original)) continue
       const fecha = proximaFecha(original, hoy)

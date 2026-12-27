@@ -1,6 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { guardarPersona, importarPersonas, useFamilias, usePersonas, type PersonaNueva } from '../lib/datos'
 import { adivinarColumnas, leerCSV } from '../lib/csv'
+import { cumpleDe } from '../lib/fechasEspeciales'
+
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 import { ESTADOS_FORMACION, ESTADOS_PERSONA, FORMACIONES, NOMBRE_ESTADO_FORMACION, NOMBRE_FORMACION, type EstadoFormacion, type EstadoPersona, type Persona } from '../lib/tipos'
 
 const CARGOS = ['Pastor', 'Diácono', 'Tesorera', 'Secretaria', 'Maestro de escuela dominical', 'Maestra de escuela dominical', 'Líder de jóvenes', 'Líder de damas', 'Músico', 'Ujier', 'Proyección', 'Sonido']
@@ -40,12 +43,20 @@ export default function Personas() {
     }
     setError('')
     // Con la caché sin conexión, la escritura queda guardada aunque no haya internet.
-    void guardarPersona(editando)
+    // Un cumpleaños a medias (solo día o solo mes) no se guarda.
+    const cumpleanos = editando.cumpleanos && !editando.cumpleanos.includes('00') ? editando.cumpleanos : null
+    void guardarPersona({ ...editando, cumpleanos })
     setEditando(null)
   }
 
   const campo = <K extends keyof PersonaNueva>(k: K, v: PersonaNueva[K]) =>
     setEditando((p) => (p ? { ...p, [k]: v } : p))
+
+  // Cumpleaños: día y mes, sin exigir el año. Si no se ha puesto, sale el de la fecha de nacimiento.
+  const md = editando ? (editando.cumpleanos || cumpleDe(editando)) : null
+  const parte = (x: string | undefined) => (x && x !== '00' ? x : '')
+  const cumple = { dia: parte(md?.slice(3, 5)), mes: parte(md?.slice(0, 2)) }
+  const ponerCumple = (dia: string, mes: string) => campo('cumpleanos', dia && mes ? `${mes}-${dia}` : dia || mes ? `${mes || '00'}-${dia || '00'}` : null)
 
   async function elegirArchivo(archivo: File | undefined) {
     if (!archivo) return
@@ -136,7 +147,19 @@ export default function Personas() {
           <label>Parentesco<input value={editando.parentesco} onChange={(e) => campo('parentesco', e.target.value)} placeholder="Esposa, hijo…" /></label>
         </div>
         <div className="fila">
-          <label>Fecha de nacimiento<input type="date" value={editando.fechaNacimiento ?? ''} onChange={(e) => campo('fechaNacimiento', e.target.value || null)} /></label>
+          <label>Cumpleaños
+            <span className="fila cumple">
+              <select value={cumple.dia} onChange={(e) => ponerCumple(e.target.value, cumple.mes)}>
+                <option value="">Día</option>
+                {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
+              </select>
+              <select value={cumple.mes} onChange={(e) => ponerCumple(cumple.dia, e.target.value)}>
+                <option value="">Mes</option>
+                {MESES.map((m, i) => <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>)}
+              </select>
+            </span>
+          </label>
+          <label>Fecha de nacimiento (opcional, con año)<input type="date" value={editando.fechaNacimiento ?? ''} onChange={(e) => campo('fechaNacimiento', e.target.value || null)} /></label>
           <label>Fecha de bautismo<input type="date" value={editando.fechaBautismo ?? ''} onChange={(e) => campo('fechaBautismo', e.target.value || null)} /></label>
           <label>Fecha de matrimonio<input type="date" value={editando.fechaMatrimonio ?? ''} onChange={(e) => campo('fechaMatrimonio', e.target.value || null)} /></label>
         </div>

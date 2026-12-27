@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { borrar, guardar, useEventos, usePersonas, usePlan } from '../lib/datos'
-import { fechasProximas } from '../lib/fechasEspeciales'
+import { borrar, guardar, useDirectorio, useEventos, usePlan } from '../lib/datos'
+import { cumpleanosEnRango } from '../lib/fechasEspeciales'
 import { festivosColombia } from '../lib/festivos'
 import { fechaLocal } from '../lib/plantillas'
 import { tieneRol } from '../lib/roles'
@@ -32,7 +32,7 @@ type Borrador = Omit<FechaPlan, 'id'> & { id?: string }
 export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entrada[] {
   const plan = usePlan()
   const eventos = useEventos()
-  const personas = usePersonas(conCumpleanos)
+  const directorio = useDirectorio(conCumpleanos)
   return useMemo(() => {
     const desde = `${año}-01-01`, hasta = `${año}-12-31`
     const r: Entrada[] = []
@@ -51,18 +51,19 @@ export function usarEntradasDelAño(año: number, conCumpleanos: boolean): Entra
     }
     if (conCumpleanos) {
       // Cumpleaños de todo el año: se calculan desde el 1 de enero.
-      for (const c of fechasProximas(personas, 366, desde).filter((x) => x.tipo === 'cumpleanos' && x.fecha <= hasta)) {
-        r.push({ clave: `c-${c.persona.id}`, fecha: c.fecha, fechaFin: c.fecha, titulo: `${c.persona.nombres} ${c.persona.apellidos}`, tipo: 'cumpleanos', detalle: '' })
+      const gente = directorio.filter((d) => d.cumpleanos && d.estado !== 'inactivo').map((d) => ({ item: d, md: d.cumpleanos! }))
+      for (const c of cumpleanosEnRango(gente, desde, hasta)) {
+        r.push({ clave: `c-${c.item.id}`, fecha: c.fecha, fechaFin: c.fecha, titulo: c.item.nombre, tipo: 'cumpleanos', detalle: '' })
       }
     }
     return r.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.titulo.localeCompare(b.titulo))
-  }, [plan, eventos, personas, año, conCumpleanos])
+  }, [plan, eventos, directorio, año, conCumpleanos])
 }
 
 export default function PlanAnual() {
   const { usuario } = useSesion()
   const puedeEditar = tieneRol(usuario, 'secretaria')
-  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida')
+  const puedeVerCumpleanos = tieneRol(usuario, 'secretaria', 'bienvenida', 'tesoreria', 'sonido')
   const hoy = fechaLocal()
   const [año, setAño] = useState(Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) === '12' ? 1 : 0))
   const [mesAbierto, setMesAbierto] = useState<number | null>(null)
@@ -117,9 +118,6 @@ export default function PlanAnual() {
         <Link className="boton secundario" to="/grupo/calendario">Ver el mes</Link>
         <Link className="boton secundario" to={`/imprimir/plan/${año}`}>Imprimir</Link>
         {puedeEditar && <button onClick={() => setEditando(nueva(Number(hoy.slice(0, 4)) === año ? Number(hoy.slice(5, 7)) - 1 : 0))}>Agregar fecha</button>}
-      </div>
-      <div className="leyenda no-imprimir">
-        {(['culto', 'reunion', 'campana', 'celebracion', 'ministerio', 'evento', 'festivo', 'cristiana'] as const).map((t) => <span key={t} className={`plan-${t}`}>{NOMBRE_TIPO[t]}</span>)}
       </div>
       <div className="plan-año">
         {MESES.map((nombre, m) => (
