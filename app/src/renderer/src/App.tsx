@@ -40,6 +40,7 @@ const Impresion = lazy(() => import('./pages/Impresion'))
 const Imprimir = lazy(() => import('./pages/Imprimir'))
 const Secretaria = lazy(() => import('./pages/Secretaria'))
 const Proyeccion = lazy(() => import('./pages/Proyeccion'))
+const Videos = lazy(() => import('./pages/Videos'))
 const Pantalla = lazy(() => import('./pages/Pantalla'))
 const Pistas = lazy(() => import('./pages/Pistas'))
 const ControlRemoto = lazy(() => import('./pages/ControlRemoto'))
@@ -152,6 +153,7 @@ export default function App() {
         <Route path="/imprimir/:tipo/:id/:extra?" element={<Imprimir />} />
         <Route path="/secretaria" element={<Secretaria />} />
         <Route path="/proyeccion" element={<Proyeccion />} />
+        <Route path="/videos" element={<Videos />} />
         <Route path="/pistas" element={<Pistas />} />
         <Route path="/control-remoto" element={<ControlRemoto />} />
         <Route path="/eventos" element={<Eventos />} />

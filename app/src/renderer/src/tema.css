@@ -289,6 +289,22 @@ fieldset.formacion legend { font-weight: 600; color: var(--texto-suave); padding
 .lista-perfiles { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--texto-suave); font-size: 0.92rem; }
 .lista-perfiles li { margin: 0.2rem 0; }
 .perfiles-celda { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.88rem; white-space: nowrap; }
+/* Video de himno en el proyector */
+.pantalla.modo-video { background: #000; }
+.pantalla-video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+/* Videos de himnos */
+.videos-himnario { display: flex; flex-direction: column; gap: 1rem; }
+.ahora-video h2 { margin: 0.1rem 0 0.4rem; }
+.barra-video { width: 100%; accent-color: var(--acento); }
+.ahora-video .volumen { display: inline-flex; align-items: center; gap: 0.5rem; }
+.videos-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .videos-columnas { grid-template-columns: 1fr; } }
+.lista-videos { list-style: none; margin: 0.4rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; max-height: 52vh; overflow: auto; }
+ol.lista-videos { counter-reset: renglon; }
+.lista-videos li { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.5rem; border-radius: 10px; }
+ol.lista-videos li::before { counter-increment: renglon; content: counter(renglon) "."; color: var(--texto-suave); min-width: 1.4rem; }
+.lista-videos li.activo { background: rgba(122, 34, 50, 0.1); font-weight: 600; }
+button.chico { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 /* Usuarios y roles en el celular */
 .usuarios-tarjetas { display: flex; flex-direction: column; gap: 0.8rem; }
 .usuario-tarjeta { display: flex; flex-direction: column; gap: 0.5rem; }

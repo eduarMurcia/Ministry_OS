@@ -79,6 +79,51 @@ export async function crearFichaUsuario(uid: string, nombre: string): Promise<vo
 export const useCultos = () => useColeccion<Culto>('cultos', 'fecha')
 export const useCultosConEstado = () => useColeccionConEstado<Culto>('cultos', 'fecha')
 export const useHimnos = () => useColeccion<Himno>('himnos', 'titulo')
+
+/** Himno tal como viene en himnos.json (el archivo que se arma en el PC desde el Word del himnario). */
+export type HimnoImportado = Omit<Himno, 'id'>
+
+/** Revisa y limpia el contenido de himnos.json. Lanza un error que se puede mostrar si no sirve. */
+export function leerHimnosJSON(texto: string): HimnoImportado[] {
+  let datos: unknown
+  try { datos = JSON.parse(texto) } catch { throw new Error('El archivo no es un JSON válido.') }
+  const lista = Array.isArray(datos) ? datos : (datos as { himnos?: unknown })?.himnos
+  if (!Array.isArray(lista) || !lista.length) throw new Error('El archivo no trae una lista de himnos.')
+  const cadena = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+  return lista.map((h, i) => {
+    const x = h as Record<string, unknown>
+    const titulo = cadena(x.titulo, 200)
+    const estrofas = Array.isArray(x.estrofas) ? x.estrofas.map((e) => cadena(e, 3000)).filter(Boolean).slice(0, 30) : []
+    if (!titulo || !estrofas.length) throw new Error(`El himno ${i + 1} no tiene título o estrofas.`)
+    const numero = Number.isInteger(x.numero) && (x.numero as number) > 0 ? (x.numero as number) : null
+    return { numero, titulo, estrofas, coro: cadena(x.coro, 3000), tono: cadena(x.tono, 20), notas: cadena(x.notas, 500) }
+  })
+}
+
+/**
+ * Guarda los himnos importados: el que tiene el mismo número que uno existente lo reemplaza
+ * (conserva las notas si el archivo no trae); los demás se agregan. Devuelve cuántos de cada uno.
+ */
+export async function importarHimnos(nuevos: HimnoImportado[], existentes: Himno[]): Promise<{ actualizados: number; agregados: number }> {
+  const porNumero = new Map(existentes.filter((h) => h.numero !== null).map((h) => [h.numero, h]))
+  let actualizados = 0
+  let agregados = 0
+  for (let i = 0; i < nuevos.length; i += 400) {
+    const lote = writeBatch(db)
+    for (const h of nuevos.slice(i, i + 400)) {
+      const previo = h.numero !== null ? porNumero.get(h.numero) : undefined
+      if (previo) {
+        lote.set(doc(db, 'himnos', previo.id), { ...h, notas: h.notas || previo.notas || '', tono: h.tono || previo.tono || '' })
+        actualizados++
+      } else {
+        lote.set(doc(collection(db, 'himnos')), h)
+        agregados++
+      }
+    }
+    await lote.commit()
+  }
+  return { actualizados, agregados }
+}
 export const useSermones = () => useColeccion<Sermon>('sermones', 'titulo')
 export const useAvisos = () => useColeccion<Aviso>('avisos', 'desde')
 export const useArchivos = () => useColeccion<Archivo>('archivos', 'nombre')
