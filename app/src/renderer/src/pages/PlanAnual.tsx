@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { borrar, guardar, useDirectorio, useEventos, usePlan } from '../lib/datos'
+import { borrar, guardar, useDirectorio, useEventos, useGrupos, usePlan } from '../lib/datos'
 import { cumpleanosEnRango } from '../lib/fechasEspeciales'
 import { festivosColombia } from '../lib/festivos'
 import { fechaLocal } from '../lib/plantillas'
@@ -136,6 +136,7 @@ export default function PlanAnual() {
 
 function EditarFecha({ borrador, cerrar, puedeBorrar }: { borrador: Borrador; cerrar: () => void; puedeBorrar: boolean }) {
   const [b, setB] = useState(borrador)
+  const ministerios = useGrupos().filter((g) => g.tipo !== 'equipo')
   async function enviar(e: FormEvent) {
     e.preventDefault()
     await guardar('plan', { ...b, fechaFin: b.fechaFin && b.fechaFin >= b.fecha ? b.fechaFin : b.fecha, actualizadoEn: Date.now() })
@@ -154,6 +155,12 @@ function EditarFecha({ borrador, cerrar, puedeBorrar }: { borrador: Borrador; ce
           </select>
         </label>
       </div>
+      <label>Ministerio o grupo (opcional)
+        <select value={b.grupoId ?? ''} onChange={(e) => setB({ ...b, grupoId: e.target.value || null })}>
+          <option value="">De toda la iglesia</option>
+          {ministerios.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
+        </select>
+      </label>
       <label>A cargo de<input value={b.responsable} onChange={(e) => setB({ ...b, responsable: e.target.value })} maxLength={120} /></label>
       <label>Notas<textarea rows={3} value={b.notas} onChange={(e) => setB({ ...b, notas: e.target.value })} maxLength={1000} /></label>
       <p className="nota">Para un evento con inscripción (retiro, conferencia) use Eventos: sale aquí solo.</p>

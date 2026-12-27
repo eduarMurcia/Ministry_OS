@@ -16,7 +16,7 @@ export interface Modulo {
 
 /** Grupos del Inicio, en el orden en que se muestran. */
 export const GRUPOS = [
-  { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'peticiones', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
+  { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'peticiones', 'mi-ministerio', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
   { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'videos', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
   { id: 'calendario', nombre: 'Calendario', modulos: ['plan', 'eventos'] },
   { id: 'tesoreria', nombre: 'Tesorería', modulos: ['tesoreria', 'cierre'] },
@@ -97,6 +97,7 @@ export const MODULOS: Modulo[] = [
   { id: 'senales-atras', nombre: 'Señales desde atrás', descripcion: 'Se abre con el QR pegado atrás, en el wifi del templo', fase: 1, modos: ['celular'], roles: ['sonido'], ruta: '/senales-atras' },
   { id: 'qr', nombre: 'Bienvenida y oración por QR', descripcion: 'Personas nuevas del formulario y códigos QR', fase: 2, modos: ['celular', 'oficina'], roles: ['bienvenida'], ruta: '/bienvenida' },
   { id: 'seguimiento', nombre: 'Seguimiento y cuidado', descripcion: 'Seguimientos a visitantes y personas', fase: 2, modos: TODOS, roles: ['bienvenida'], ruta: '/seguimientos' },
+  { id: 'mi-ministerio', nombre: 'Mi ministerio', descripcion: 'Integrantes, asistencia, cumpleaños y fechas de su grupo', fase: 5, modos: TODOS, roles: ['lider'], ruta: '/mi-ministerio' },
   { id: 'peticiones', nombre: 'Peticiones de oración', descripcion: 'Los motivos de oración compartidos con el equipo', fase: 2, modos: TODOS, roles: ['oracion'], ruta: '/peticiones' },
   { id: 'control', nombre: 'Control remoto', descripcion: 'Pasar diapositivas y pistas desde el celular', fase: 4, modos: ['celular', 'salon'], roles: ['proyeccion', 'sonido'], ruta: '/control-remoto' }
 ]

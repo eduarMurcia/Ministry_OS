@@ -1,7 +1,7 @@
 // Lectura y escritura de las colecciones de la Fase 0.
 import { useEffect, useState } from 'react'
 import {
-  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, increment, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
+  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc,
   where, writeBatch, type DocumentData, type QueryConstraint
 } from 'firebase/firestore'
 import { db } from './firebase'
@@ -197,6 +197,20 @@ export const useGrupos = () => useColeccion<Grupo>('grupos', 'nombre')
 export const useAsistencias = () => useColeccion<Asistencia>('asistencias', 'fecha')
 
 // ---------- Lista de asistencia de miembros por culto ----------
+
+/** Las listas de los últimos cultos, de la más nueva a la más vieja. */
+export function useListasRecientes(cantidad: number, activo = true): ListaCulto[] {
+  const [listas, setListas] = useState<ListaCulto[]>([])
+  useEffect(() => {
+    if (!activo) return
+    return onSnapshot(
+      query(collection(db, 'listas'), orderBy('fecha', 'desc'), limit(cantidad)),
+      (s) => setListas(s.docs.map((d) => ({ id: d.id, ...d.data() }) as ListaCulto)),
+      () => setListas([])
+    )
+  }, [cantidad, activo])
+  return listas
+}
 
 export const useDirectorio = (activo = true) => useColeccion<EntradaDirectorio>('directorio', 'nombre', activo)
 
