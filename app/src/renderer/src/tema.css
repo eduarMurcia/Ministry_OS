@@ -314,3 +314,9 @@ button.chico { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 .marca-cumpleanos { background: #C2577F; }
 .fila.cumple { gap: 0.4rem; flex-wrap: nowrap; }
 .fila.cumple select { flex: 1; }
+/* Mi ministerio */
+.ministerio { display: flex; flex-direction: column; gap: 1rem; }
+.mosaico-ministerio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; align-items: start; }
+.tabla-scroll { overflow-x: auto; }
+.asistencia-grupo td.centro, .asistencia-grupo th { text-align: center; }
+.asistencia-grupo td:first-child, .asistencia-grupo th:first-child { text-align: left; white-space: nowrap; }

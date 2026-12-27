@@ -125,14 +125,23 @@ service cloud.firestore {
       allow delete: if esPastor();
     }
 
+    function esLiderDe(grupoId) {
+      return tieneRol(['lider']) && grupoId is string
+        && get(/databases/$(database)/documents/grupos/$(grupoId)).data.get('liderUid', '') == request.auth.uid;
+    }
+
     match /grupos/{id} {
       allow read: if activo();
       allow write: if tieneRol(['secretaria']);
+      // El líder de un ministerio solo agrega o quita integrantes de su propio grupo.
+      allow update: if tieneRol(['lider']) && resource.data.get('liderUid', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['miembros'])
+        && request.resource.data.miembros is list && request.resource.data.miembros.size() <= 500;
     }
 
     // Directorio: solo nombre y estado de cada persona, para la lista de asistencia de tesorería y sonido.
     match /directorio/{id} {
-      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido']);
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido', 'lider']);
       allow create, update: if tieneRol(['secretaria', 'bienvenida'])
         && request.resource.data.keys().hasOnly(['nombre', 'estado', 'cumpleanos'])
         && texto(request.resource.data.nombre, 120)
@@ -143,7 +152,7 @@ service cloud.firestore {
 
     // Lista de chequeo de miembros por culto (listas/{cultoId}).
     match /listas/{id} {
-      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido']);
+      allow read: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido', 'lider']);
       allow create, update: if tieneRol(['secretaria', 'bienvenida', 'tesoreria', 'sonido'])
         && request.resource.data.keys().hasOnly(['cultoId', 'fecha', 'tipo', 'presentes', 'cerrada', 'cerradaPor', 'alSeguimiento', 'actualizadoEn'])
         && request.resource.data.cultoId == id
@@ -272,11 +281,16 @@ service cloud.firestore {
 
     // Plan del año: lo ve todo el equipo (usuarios activos); lo llevan secretaría y el pastor.
     match /plan/{id} {
+      function fechaValida() {
+        return request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 120
+          && request.resource.data.fecha is string && request.resource.data.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      }
       allow read: if activo();
-      allow create, update: if tieneRol(['secretaria'])
-        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 120
-        && request.resource.data.fecha is string && request.resource.data.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
-      allow delete: if tieneRol(['secretaria']);
+      allow create, update: if tieneRol(['secretaria']) && fechaValida();
+      // El líder agrega y cambia solo las fechas de su ministerio.
+      allow create: if fechaValida() && esLiderDe(request.resource.data.get('grupoId', null));
+      allow update: if fechaValida() && esLiderDe(resource.data.get('grupoId', null)) && esLiderDe(request.resource.data.get('grupoId', null));
+      allow delete: if tieneRol(['secretaria']) || esLiderDe(resource.data.get('grupoId', null));
     }
   }
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { borrar, guardar, useGrupos, usePersonas } from '../lib/datos'
+import { borrar, guardar, useGrupos, usePersonas, useUsuarios } from '../lib/datos'
 import { useSesion } from '../lib/sesion'
 import { NOMBRE_TIPO_GRUPO, TIPOS_GRUPO, type Grupo, type TipoGrupo } from '../lib/tipos'
 
@@ -9,6 +9,8 @@ const VACIO: Borrador = { nombre: '', tipo: 'celula', lider: '', reunion: '', mi
 export default function Grupos() {
   const grupos = useGrupos()
   const personas = usePersonas()
+  const usuarios = useUsuarios()
+  const lideres = usuarios.filter((u) => u.activo && u.roles.includes('lider'))
   const { usuario } = useSesion()
   const puedeEditar = usuario?.roles.some((r) => r === 'pastor' || r === 'secretaria') ?? false
   const [editando, setEditando] = useState<Borrador | null>(null)
@@ -46,6 +48,15 @@ export default function Grupos() {
         </div>
         <div className="fila">
           <label>Líder<input value={editando.lider} onChange={(e) => setEditando({ ...editando, lider: e.target.value })} /></label>
+          <label>Cuenta del líder
+            <select value={editando.liderUid ?? ''} onChange={(e) => {
+              const u = lideres.find((x) => x.uid === e.target.value)
+              setEditando({ ...editando, liderUid: u?.uid ?? null, lider: editando.lider || u?.nombre || '' })
+            }}>
+              <option value="">Sin cuenta</option>
+              {lideres.map((u) => <option key={u.uid} value={u.uid}>{u.nombre}</option>)}
+            </select>
+          </label>
           <label>Cuándo se reúne<input value={editando.reunion} placeholder="Jueves 7 p. m." onChange={(e) => setEditando({ ...editando, reunion: e.target.value })} /></label>
         </div>
         <h2>Integrantes ({editando.miembros.length})</h2>
@@ -79,6 +90,7 @@ export default function Grupos() {
         <span className="espacio" />
         {puedeEditar && <button onClick={() => setEditando({ ...VACIO, miembros: [] })}>Nuevo grupo</button>}
       </div>
+      <p className="nota">Para que un líder lleve su ministerio desde su cuenta, dele el perfil Líder de ministerio en Usuarios y roles y elíjalo aquí en "Cuenta del líder".</p>
       <p className="nota">Los equipos de servicio (sonido, proyección, bienvenida, aseo) también son grupos; sus integrantes salen en Turnos.</p>
       {TIPOS_GRUPO.map((t) => {
         const delTipo = grupos.filter((g) => g.tipo === t)

@@ -9,7 +9,8 @@ export const ROLES = [
   'proyeccion',
   'sonido',
   'bienvenida',
-  'oracion'
+  'oracion',
+  'lider'
 ] as const
 export type Rol = (typeof ROLES)[number]
 
@@ -20,7 +21,8 @@ export const NOMBRE_ROL: Record<Rol, string> = {
   proyeccion: 'Proyección',
   sonido: 'Sonido',
   bienvenida: 'Bienvenida',
-  oracion: 'Oración'
+  oracion: 'Oración',
+  lider: 'Líder de ministerio'
 }
 
 /** usuarios/{uid}: quién puede entrar a la app y con qué roles. */
@@ -270,6 +272,8 @@ export interface Grupo {
   lider: string
   reunion: string
   miembros: string[] // ids de personas
+  /** Cuenta del líder en la app (rol Líder de ministerio): ve y lleva solo este grupo. */
+  liderUid?: string | null
 }
 
 /** asistencias/{id}: conteo de un culto o una reunión de grupo. */
@@ -484,4 +488,6 @@ export interface FechaPlan {
   notas: string
   creadoPor: string
   actualizadoEn: number
+  /** Ministerio o grupo al que pertenece la fecha, si es de uno. */
+  grupoId?: string | null
 }

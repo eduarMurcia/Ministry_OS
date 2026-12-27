@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { guardarPersona, importarPersonas, useFamilias, usePersonas, type PersonaNueva } from '../lib/datos'
+import { guardarPersona, importarPersonas, useFamilias, useGrupos, usePersonas, type PersonaNueva } from '../lib/datos'
 import { adivinarColumnas, leerCSV } from '../lib/csv'
 import { cumpleDe } from '../lib/fechasEspeciales'
 
@@ -19,6 +19,7 @@ const hoy = () => new Date().toISOString().slice(0, 10)
 export default function Personas() {
   const personas = usePersonas()
   const familias = useFamilias()
+  const grupos = useGrupos()
   const [buscar, setBuscar] = useState('')
   const [editando, setEditando] = useState<(PersonaNueva & { id?: string }) | null>(null)
   const [error, setError] = useState('')
@@ -169,6 +170,9 @@ export default function Personas() {
             <datalist id="lista-cargos">{CARGOS.map((c) => <option key={c} value={c} />)}</datalist>
           </label>
         </div>
+        {editando.id && (
+          <p className="nota">Ministerios y grupos: {grupos.filter((g) => g.miembros.includes(editando.id!)).map((g) => g.nombre).join(', ') || 'ninguno todavía (se agregan en Grupos y ministerios)'}</p>
+        )}
         <fieldset className="formacion">
           <legend>Formación</legend>
           <div className="fila">

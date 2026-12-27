@@ -41,6 +41,7 @@ const Imprimir = lazy(() => import('./pages/Imprimir'))
 const Secretaria = lazy(() => import('./pages/Secretaria'))
 const Proyeccion = lazy(() => import('./pages/Proyeccion'))
 const Videos = lazy(() => import('./pages/Videos'))
+const MiMinisterio = lazy(() => import('./pages/MiMinisterio'))
 const Pantalla = lazy(() => import('./pages/Pantalla'))
 const Pistas = lazy(() => import('./pages/Pistas'))
 const ControlRemoto = lazy(() => import('./pages/ControlRemoto'))
@@ -154,6 +155,7 @@ export default function App() {
         <Route path="/secretaria" element={<Secretaria />} />
         <Route path="/proyeccion" element={<Proyeccion />} />
         <Route path="/videos" element={<Videos />} />
+        <Route path="/mi-ministerio" element={<MiMinisterio />} />
         <Route path="/pistas" element={<Pistas />} />
         <Route path="/control-remoto" element={<ControlRemoto />} />
         <Route path="/eventos" element={<Eventos />} />
