@@ -289,3 +289,9 @@ fieldset.formacion legend { font-weight: 600; color: var(--texto-suave); padding
 .lista-perfiles { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--texto-suave); font-size: 0.92rem; }
 .lista-perfiles li { margin: 0.2rem 0; }
 .perfiles-celda { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.88rem; white-space: nowrap; }
+/* Usuarios y roles en el celular */
+.usuarios-tarjetas { display: flex; flex-direction: column; gap: 0.8rem; }
+.usuario-tarjeta { display: flex; flex-direction: column; gap: 0.5rem; }
+.usuario-tarjeta.pendiente { border-left: 4px solid var(--acento); }
+.usuario-tarjeta details summary { cursor: pointer; color: var(--texto-suave); font-size: 0.9rem; }
+.usuario-tarjeta .perfiles-celda { white-space: normal; }
