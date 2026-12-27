@@ -17,7 +17,7 @@ export interface Modulo {
 /** Grupos del Inicio, en el orden en que se muestran. */
 export const GRUPOS = [
   { id: 'cuidado', nombre: 'Cuidado de personas', modulos: ['personas', 'familias', 'seguimiento', 'qr', 'cumpleanos', 'grupos', 'asistencia', 'voluntarios'] },
-  { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
+  { id: 'culto', nombre: 'Culto', modulos: ['cultos', 'checklist', 'modo-culto', 'videos', 'proyeccion', 'pistas', 'senales', 'control', 'senales-atras', 'himnario', 'sermones', 'avisos'] },
   { id: 'calendario', nombre: 'Calendario', modulos: ['plan', 'eventos'] },
   { id: 'tesoreria', nombre: 'Tesorería', modulos: ['tesoreria', 'cierre'] },
   { id: 'oficina', nombre: 'Secretaría y oficina', modulos: ['secretaria', 'plantillas', 'impresion', 'bandeja', 'archivos', 'inventario', 'informes'] },
@@ -87,6 +87,7 @@ export const MODULOS: Modulo[] = [
   { id: 'modo-culto', nombre: 'Modo culto', descripcion: 'El culto paso a paso', fase: 1, modos: ['salon'], roles: ['proyeccion', 'sonido'], ruta: '/modo-culto' },
   { id: 'senales', nombre: 'Señales de sonido', descripcion: 'Lo que pide la persona de atrás', fase: 1, modos: ['salon'], roles: ['sonido'], ruta: '/senales' },
   { id: 'asistencia', nombre: 'Asistencia', descripcion: 'Conteo por culto y lista por grupo', fase: 2, modos: TODOS, roles: ['bienvenida', 'secretaria'], ruta: '/asistencia' },
+  { id: 'videos', nombre: 'Videos de himnos', descripcion: 'Los himnos en video, con su audio, en el proyector', fase: 4, modos: ['salon'], roles: ['proyeccion'], ruta: '/videos' },
   { id: 'proyeccion', nombre: 'Proyección', descripcion: 'Himnos, textos y avisos en el proyector, o con FreeShow', fase: 4, modos: ['salon'], roles: ['proyeccion'], ruta: '/proyeccion' },
   { id: 'pistas', nombre: 'Pistas', descripcion: 'Reproductor de pistas del culto', fase: 4, modos: ['salon'], roles: ['sonido', 'proyeccion'], ruta: '/pistas' },
   // Celular

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { borrar, guardar, useHimnos } from '../lib/datos'
+import { borrar, guardar, importarHimnos, leerHimnosJSON, useHimnos } from '../lib/datos'
 import { useSesion } from '../lib/sesion'
 import type { Himno } from '../lib/tipos'
 
@@ -19,6 +19,25 @@ export default function Himnario() {
   const [buscar, setBuscar] = useState('')
   const [viendo, setViendo] = useState<Himno | null>(null)
   const [editando, setEditando] = useState<Borrador | null>(null)
+  const [aviso, setAviso] = useState('')
+  const [importando, setImportando] = useState(false)
+
+  async function importar(archivo: File | undefined) {
+    if (!archivo) return
+    setAviso('')
+    try {
+      const nuevos = leerHimnosJSON(await archivo.text())
+      const conNumero = nuevos.filter((h) => h.numero !== null && himnos.some((x) => x.numero === h.numero)).length
+      if (!confirm(`El archivo trae ${nuevos.length} himnos. ${conNumero} reemplazan a himnos con el mismo número y ${nuevos.length - conNumero} se agregan. ¿Importar?`)) return
+      setImportando(true)
+      const r = await importarHimnos(nuevos, himnos)
+      setAviso(`Listo: ${r.actualizados} himnos actualizados y ${r.agregados} agregados.`)
+    } catch (e) {
+      setAviso(`No se pudo importar: ${(e as Error).message}`)
+    } finally {
+      setImportando(false)
+    }
+  }
 
   const lista = useMemo(() => {
     const t = buscar.trim().toLowerCase()
@@ -96,8 +115,16 @@ export default function Himnario() {
       <div className="fila">
         <h1>Himnario</h1>
         <span className="espacio" />
+        {puedeEditar && (
+          <label className={`boton secundario ${importando ? 'deshabilitado' : ''}`}>
+            {importando ? 'Importando…' : 'Importar himnario'}
+            <input type="file" accept=".json,application/json" hidden disabled={importando}
+              onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+        )}
         {puedeEditar && <button onClick={() => setEditando({ ...VACIO })}>Nuevo himno</button>}
       </div>
+      {aviso && <p className={aviso.startsWith('Listo') ? 'nota' : 'error'}>{aviso}</p>}
       <input className="buscador" placeholder="Buscar por número, título o letra" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       <p className="nota">{lista.length} de {himnos.length} himnos</p>
       <table className="tabla">

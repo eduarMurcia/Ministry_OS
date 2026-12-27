@@ -1,5 +1,5 @@
 // Proceso principal de Electron: abre la ventana y guarda la configuración local de este PC.
-import { app, BrowserWindow, ipcMain, protocol, screen, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, protocol, screen, shell } from 'electron'
 import { randomBytes } from 'node:crypto'
 import { createReadStream, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { Readable } from 'node:stream'
@@ -13,6 +13,7 @@ import {
 import * as proyeccion from './proyeccion'
 import { enviarFreeShow, probarFreeShow, ACCIONES_FREESHOW, type AccionFreeShow } from './freeshow'
 import { carpetaPistas, listarPistas, rutaPista, tipoAudio, type EstadoPistas } from './pistas'
+import { carpetaVideos, listarVideos, ordenValida, rutaVideo, tipoVideo, type EstadoVideo } from './videos'
 
 export type Modo = 'oficina' | 'salon'
 
@@ -35,6 +36,8 @@ export interface ConfigLocal {
   motorProyeccion: 'propia' | 'freeshow'
   freeshowPuerto: number
   freeshowClave: string
+  /** Carpeta de los videos de himnos (MP4 con su audio). Vacía = Documentos\\PIBB\\Himnos en video. */
+  carpetaVideos: string
 }
 
 const CONFIG_INICIAL: ConfigLocal = {
@@ -47,7 +50,8 @@ const CONFIG_INICIAL: ConfigLocal = {
   claveControl: '',
   motorProyeccion: 'propia',
   freeshowPuerto: 5506,
-  freeshowClave: ''
+  freeshowClave: '',
+  carpetaVideos: ''
 }
 const aqui = dirname(fileURLToPath(import.meta.url))
 const rutaConfig = (): string => join(app.getPath('userData'), 'config.json')
@@ -81,6 +85,7 @@ function guardarConfig(cambios: Partial<ConfigLocal>): ConfigLocal {
     throw new Error('Puerto de FreeShow no válido')
   }
   if (typeof nueva.freeshowClave !== 'string' || nueva.freeshowClave.length > 200) throw new Error('Clave de FreeShow no válida')
+  if (typeof nueva.carpetaVideos !== 'string' || nueva.carpetaVideos.length > 500) throw new Error('Carpeta de videos no válida')
   mkdirSync(dirname(rutaConfig()), { recursive: true })
   writeFileSync(rutaConfig(), JSON.stringify(nueva, null, 2))
   app.setLoginItemSettings({ openAtLogin: nueva.iniciarConWindows })
@@ -116,6 +121,7 @@ function aplicarSenales(c: ConfigLocal): void {
 
 let ventanaPrincipal: BrowserWindow | null = null
 let ventanaPantalla: BrowserWindow | null = null
+let estadoVideo: EstadoVideo = { archivo: null, sonando: false, posicion: 0, duracion: 0, volumen: 1, terminado: false }
 let estadoPistas: EstadoPistas = { nombre: null, sonando: false, posicion: 0, duracion: 0, volumen: 1 }
 let pasoCulto = ''
 
@@ -274,17 +280,51 @@ ipcMain.handle('pistas:estado', (_e, e: EstadoPistas) => {
     avisarControl()
   }
 })
+ipcMain.handle('videos:carpeta', () => carpetaVideos(leerConfig().carpetaVideos))
+ipcMain.handle('videos:listar', () => listarVideos(carpetaVideos(leerConfig().carpetaVideos)))
+ipcMain.handle('videos:abrirCarpeta', () => shell.openPath(carpetaVideos(leerConfig().carpetaVideos)))
+ipcMain.handle('videos:elegirCarpeta', async () => {
+  const dueño = ventanaPrincipal ?? undefined
+  const opciones = { title: 'Carpeta de los videos de himnos', properties: ['openDirectory'] as Array<'openDirectory'> }
+  const r = dueño ? await dialog.showOpenDialog(dueño, opciones) : await dialog.showOpenDialog(opciones)
+  if (r.canceled || !r.filePaths[0]) return null
+  guardarConfig({ carpetaVideos: r.filePaths[0] })
+  return r.filePaths[0]
+})
+ipcMain.handle('videos:reproducir', (_e, archivo: string, titulo: string) => {
+  const nombre = String(archivo ?? '')
+  if (!rutaVideo(carpetaVideos(leerConfig().carpetaVideos), nombre)) throw new Error('Video no válido')
+  if (!ventanaPantalla || ventanaPantalla.isDestroyed()) abrirPantalla()
+  estadoVideo = { ...estadoVideo, archivo: nombre, sonando: false, posicion: 0, duracion: 0, terminado: false }
+  aTodas('videos:estado', estadoVideo)
+  return proyeccion.ponerVideo(nombre, titulo)
+})
+ipcMain.handle('videos:orden', (_e, orden: unknown) => {
+  const o = ordenValida(orden)
+  if (o && ventanaPantalla && !ventanaPantalla.isDestroyed()) ventanaPantalla.webContents.send('videos:orden', o)
+})
+ipcMain.handle('videos:estado', () => estadoVideo)
+ipcMain.handle('videos:informar', (_e, v: Partial<EstadoVideo>) => {
+  estadoVideo = {
+    archivo: typeof v?.archivo === 'string' ? v.archivo.slice(0, 300) : null,
+    sonando: !!v?.sonando, posicion: Number(v?.posicion) || 0, duracion: Number(v?.duracion) || 0,
+    volumen: Math.min(1, Math.max(0, Number(v?.volumen ?? 1))), terminado: !!v?.terminado
+  }
+  aTodas('videos:estado', estadoVideo)
+})
 ipcMain.handle('control:paso', (_e, texto: string) => {
   pasoCulto = typeof texto === 'string' ? texto.slice(0, 200) : ''
   avisarControl()
 })
 
-// pista://archivo/NOMBRE entrega un audio de la carpeta de pistas, con soporte de saltos (Range).
-protocol.registerSchemesAsPrivileged([{ scheme: 'pista', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }])
+// pista://archivo/NOMBRE entrega un audio de la carpeta de pistas y video://archivo/NOMBRE un video
+// de la carpeta de videos, con soporte de saltos (Range) para poder adelantar.
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'pista', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } },
+  { scheme: 'video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }
+])
 
-function servirPista(req: Request): Response {
-  const nombre = decodeURIComponent(new URL(req.url).pathname.replace(/^\//, ''))
-  const ruta = rutaPista(nombre)
+function servirArchivo(req: Request, ruta: string | null, tipo: string): Response {
   if (!ruta) return new Response('No permitido', { status: 403 })
   let tamano: number
   try {
@@ -293,7 +333,6 @@ function servirPista(req: Request): Response {
     return new Response('No encontrado', { status: 404 })
   }
   const rango = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') ?? '')
-  const tipo = tipoAudio(nombre)
   if (rango) {
     const inicio = rango[1] ? Number(rango[1]) : 0
     const fin = rango[2] ? Math.min(Number(rango[2]), tamano - 1) : tamano - 1
@@ -308,8 +347,21 @@ function servirPista(req: Request): Response {
   return new Response(cuerpo, { status: 200, headers: { 'Content-Type': tipo, 'Content-Length': String(tamano), 'Accept-Ranges': 'bytes' } })
 }
 
+const nombreDe = (req: Request) => decodeURIComponent(new URL(req.url).pathname.replace(/^\//, ''))
+
+function servirPista(req: Request): Response {
+  const nombre = nombreDe(req)
+  return servirArchivo(req, rutaPista(nombre), tipoAudio(nombre))
+}
+
+function servirVideo(req: Request): Response {
+  const nombre = nombreDe(req)
+  return servirArchivo(req, rutaVideo(carpetaVideos(leerConfig().carpetaVideos), nombre), tipoVideo(nombre))
+}
+
 app.whenReady().then(() => {
   protocol.handle('pista', servirPista)
+  protocol.handle('video', servirVideo)
   crearVentana()
   iniciarActualizaciones((e) => aTodas('actualizacion:estado', e))
   aplicarSenales(leerConfig())

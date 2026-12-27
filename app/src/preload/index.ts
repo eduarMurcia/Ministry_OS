@@ -9,6 +9,7 @@ import type { EstadoSenales, OrdenControl, Senal } from '../main/senales'
 import type { Diapositiva, EstadoProyeccion, ModoPantalla } from '../main/proyeccion'
 import type { RespuestaFreeShow } from '../main/freeshow'
 import type { EstadoPistas, Pista } from '../main/pistas'
+import type { EstadoVideo, OrdenVideo, VideoHimno } from '../main/videos'
 
 function escuchar<T>(canal: string, fn: (dato: T) => void): () => void {
   const manejador = (_e: IpcRendererEvent, dato: T) => fn(dato)
@@ -74,6 +75,19 @@ const pibb = {
     carpeta: (): Promise<string> => ipcRenderer.invoke('pistas:carpeta'),
     abrirCarpeta: (): Promise<string> => ipcRenderer.invoke('pistas:abrirCarpeta'),
     informar: (e: EstadoPistas): Promise<void> => ipcRenderer.invoke('pistas:estado', e)
+  },
+
+  videos: {
+    listar: (): Promise<VideoHimno[]> => ipcRenderer.invoke('videos:listar'),
+    carpeta: (): Promise<string> => ipcRenderer.invoke('videos:carpeta'),
+    abrirCarpeta: (): Promise<string> => ipcRenderer.invoke('videos:abrirCarpeta'),
+    elegirCarpeta: (): Promise<string | null> => ipcRenderer.invoke('videos:elegirCarpeta'),
+    reproducir: (archivo: string, titulo: string): Promise<EstadoProyeccion> => ipcRenderer.invoke('videos:reproducir', archivo, titulo),
+    orden: (o: OrdenVideo): Promise<void> => ipcRenderer.invoke('videos:orden', o),
+    estado: (): Promise<EstadoVideo> => ipcRenderer.invoke('videos:estado'),
+    informar: (e: EstadoVideo): Promise<void> => ipcRenderer.invoke('videos:informar', e),
+    alCambiar: (fn: (e: EstadoVideo) => void) => escuchar('videos:estado', fn),
+    alOrden: (fn: (o: OrdenVideo) => void) => escuchar('videos:orden', fn)
   },
 
   control: {

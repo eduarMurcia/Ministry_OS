@@ -125,6 +125,7 @@ export default function Proyeccion() {
             {e?.modo === 'negro' && <span className="nota">Pantalla en negro</span>}
             {e?.modo === 'logo' && <strong>{e.logo || 'Logo'}</strong>}
             {e?.modo === 'diapositiva' && actual && <div>{actual.texto}</div>}
+            {e?.modo === 'video' && <span className="nota">Video: {e.video?.titulo}</span>}
           </div>
           <div className="fila controles">
             <button className="secundario grande" onClick={() => void puente.proyeccion.anterior()}>← Anterior</button>
@@ -159,7 +160,7 @@ export default function Proyeccion() {
               {mensajeFS && <p className="nota">{mensajeFS}</p>}
             </div>
           )}
-          <p className="nota"><Link to="/configuracion">Configuración</Link> cambia entre la pantalla propia y FreeShow. <Link to="/control-remoto">Control remoto desde el celular</Link>.</p>
+          <p className="nota"><Link to="/configuracion">Configuración</Link> cambia entre la pantalla propia y FreeShow. <Link to="/control-remoto">Control remoto desde el celular</Link>. <Link to="/videos">Videos de himnos</Link>.</p>
         </section>
       </div>
     </div>

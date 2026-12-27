@@ -80,6 +80,7 @@ export default function Inicio({ modo }: { modo: Modo }) {
               tamano === 'grande'
                 ? [
                     { id: 'checklist', texto: 'Abrir checklist' },
+                    { id: 'videos', texto: 'Videos de himnos' },
                     { id: 'proyeccion', texto: 'Proyección y FreeShow' }
                   ]
                     .map((a) => ({ ruta: g.modulos.find((m) => m.id === a.id)?.ruta, texto: a.texto }))

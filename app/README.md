@@ -141,6 +141,27 @@ Los recibos y constancias de aportes son internos; no son certificados tributari
 - **Pistas:** copie los audios en `Documentos\PIBB\Pistas`. Para que un paso del culto tenga su pista, escriba en el paso el nombre del archivo.
 - **Control remoto:** abra Control remoto en el PC del salón y escanee el QR con el celular de quien maneja proyección y pistas, conectado al mismo wifi. No lo pegue en la pared: ese QR mueve la pantalla. El QR de señales no sirve para esto.
 
+## Videos de himnos (PC del salón)
+
+**Videos de himnos** (grupo Culto, PC del salón) reproduce los himnos en video, con su audio, en la pantalla del proyector. El sonido sale por la salida de audio del PC hacia la consola.
+
+- Los videos van en una carpeta del PC (por defecto `Documentos\PIBB\Himnos en video`; se cambia con **Cambiar carpeta**). Cada archivo lleva el número del himno al comienzo: `012 Santo, santo, santo.mp4`. Sirven MP4, M4V, WEBM y MOV; los MP4 que exporta PowerPoint funcionan.
+- **Usar los himnos del culto** arma la lista con los himnos del orden del próximo culto, buscando el video por número (o por título). Un himno sin video proyecta su letra del Himnario.
+- Controles: pausa y seguir (espacio), desde el inicio, adelantar con la barra, siguiente de la lista (N), detener al logo (L), negro (B) y volumen. Al terminar un himno la pantalla vuelve al logo.
+- Los videos no salen del PC: no van al repositorio ni a Firebase.
+
+## Importar el himnario (letras)
+
+En **Himnario**, **Importar himnario** lee un archivo `himnos.json` y guarda las letras en Firebase: el himno con el mismo número se reemplaza y los demás se agregan. El archivo se arma en el PC desde el Word del himnario y **no se sube al repositorio** (es público). Formato:
+
+```json
+[
+  { "numero": 1, "titulo": "Santo, santo, santo", "tono": "Re", "estrofas": ["Primera estrofa…", "Segunda estrofa…"], "coro": "" }
+]
+```
+
+`numero`, `titulo` y `estrofas` son los importantes; `tono`, `coro` y `notas` son opcionales.
+
 ## Eventos
 
 En Eventos, "Nuevo evento" con fechas, cupo (en personas, contando acompañantes) y valor. Cada evento tiene su QR y su enlace (`https://ibbm-1610e.web.app/#/formulario/evento/ID`) para compartir por WhatsApp. El formulario no necesita cuenta. Las reglas solo aceptan una inscripción si el contador del evento sube con ella, así que el cupo no se pasa aunque dos personas se inscriban a la vez. Para dejar de recibir inscripciones: "Cerrar inscripciones".
