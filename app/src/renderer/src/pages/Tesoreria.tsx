@@ -50,7 +50,9 @@ export default function Tesoreria() {
   if (vista === 'config') return <ConfigurarTesoreria volver={() => setVista('lista')} />
 
   if (editando) {
-    const categorias = editando.tipo === 'ingreso' ? config.categoriasIngreso : config.categoriasEgreso
+    const lista = editando.tipo === 'ingreso' ? config.categoriasIngreso : config.categoriasEgreso
+    // Una categoría que no está en la lista (como Protemplo, que pone Ofrendas del culto) se conserva al editar.
+    const categorias = lista.includes(editando.categoria) ? lista : [editando.categoria, ...lista]
     return (
       <form className="formulario" onSubmit={guardar}>
         <h1>{editando.id ? 'Editar' : 'Nuevo'} {editando.tipo}</h1>
@@ -162,7 +164,21 @@ export default function Tesoreria() {
   )
 }
 
-/** Registro rápido de lo recibido en un culto: ofrendas y diezmos, en efectivo y por Nequi. Solo valores, sin nombres. */
+/** Fondo de la lista que coincide con el nombre (sin tildes ni mayúsculas), o el primero. */
+function fondoParecido(fondos: string[], ...pistas: RegExp[]): string {
+  for (const p of pistas) {
+    const f = fondos.find((x) => p.test(x.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))
+    if (f) return f
+  }
+  return fondos[0] ?? 'General'
+}
+
+interface Gasto { valor: string; responsable: string; concepto: string; fondo: string }
+
+/**
+ * Registro rápido de un culto: ofrenda, diezmo y protemplo, en efectivo y por Nequi, cada uno a su fondo,
+ * y hasta cuatro gastos con su valor, responsable y fondo. Solo valores, sin nombres de quien aporta.
+ */
 function OfrendasCulto({ volver }: { volver: () => void }) {
   const { usuario } = useSesion()
   const config = useConfigTesoreria()
@@ -171,63 +187,116 @@ function OfrendasCulto({ volver }: { volver: () => void }) {
   const hoy = fechaLocal()
   const recientes = cultos.filter((c) => c.fecha <= hoy).slice(-4).reverse()
   const [cultoId, setCultoId] = useState(recientes[0]?.id ?? '')
-  const [efectivo, setEfectivo] = useState('')
-  const [nequi, setNequi] = useState('')
-  const [diezmoEfectivo, setDiezmoEfectivo] = useState('')
-  const [diezmoNequi, setDiezmoNequi] = useState('')
-  const [fondo, setFondo] = useState(config.fondos[0] ?? 'General')
+  const general = fondoParecido(config.fondos, /general/i)
+  const templo = fondoParecido(config.fondos, /protemplo/i, /templo/i, /construcci/i)
+  const [valores, setValores] = useState<Record<string, string>>({})
+  const [fondos, setFondos] = useState<{ ofrenda?: string; diezmo?: string; protemplo?: string }>({})
+  const [gastos, setGastos] = useState<Gasto[]>(() => Array.from({ length: 4 }, () => ({ valor: '', responsable: '', concepto: '', fondo: '' })))
+  const [error, setError] = useState('')
   const culto = cultos.find((c) => c.id === cultoId)
+
+  const RENGLONES = [
+    { clave: 'ofrenda', nombre: 'Ofrenda', categoria: 'Ofrenda', fondo: fondos.ofrenda ?? general },
+    { clave: 'diezmo', nombre: 'Diezmo', categoria: 'Diezmo', fondo: fondos.diezmo ?? general },
+    { clave: 'protemplo', nombre: 'Protemplo', categoria: 'Protemplo', fondo: fondos.protemplo ?? templo }
+  ] as const
 
   const lineas = (): Omit<Movimiento, 'id'>[] => {
     if (!culto) return []
     const base = {
-      fecha: culto.fecha, fondo, personaId: null, tercero: '', soporte: '', conciliado: false, cultoId: culto.id,
-      creadoPor: usuario?.nombre ?? '', creadoEn: Date.now(), tipo: 'ingreso' as const
+      fecha: culto.fecha, personaId: null, tercero: '', soporte: '', conciliado: false, cultoId: culto.id,
+      creadoPor: usuario?.nombre ?? '', creadoEn: Date.now()
     }
     const etiqueta = `Culto ${culto.tipo === 'domingo' ? 'del domingo' : 'del miércoles'}`
     const r: Omit<Movimiento, 'id'>[] = []
-    if (leerPesos(efectivo) > 0) r.push({ ...base, categoria: 'Ofrenda', medio: 'efectivo', monto: leerPesos(efectivo), descripcion: `${etiqueta}, efectivo` })
-    if (leerPesos(nequi) > 0) r.push({ ...base, categoria: 'Ofrenda', medio: 'nequi', monto: leerPesos(nequi), descripcion: `${etiqueta}, Nequi` })
-    if (leerPesos(diezmoEfectivo) > 0) r.push({ ...base, categoria: 'Diezmo', medio: 'efectivo', monto: leerPesos(diezmoEfectivo), descripcion: `${etiqueta}, efectivo` })
-    if (leerPesos(diezmoNequi) > 0) r.push({ ...base, categoria: 'Diezmo', medio: 'nequi', monto: leerPesos(diezmoNequi), descripcion: `${etiqueta}, Nequi` })
+    for (const g of RENGLONES) {
+      for (const medio of ['efectivo', 'nequi'] as const) {
+        const monto = leerPesos(valores[`${g.clave}-${medio}`] ?? '')
+        if (monto > 0) r.push({ ...base, tipo: 'ingreso', categoria: g.categoria, fondo: g.fondo, medio, monto, descripcion: `${etiqueta}, ${g.nombre.toLowerCase()}, ${medio === 'nequi' ? 'Nequi' : 'efectivo'}` })
+      }
+    }
+    const categoriaGasto = config.categoriasEgreso.find((c) => /otro/i.test(c)) ?? config.categoriasEgreso[0] ?? 'Otro egreso'
+    for (const g of gastos) {
+      const monto = leerPesos(g.valor)
+      if (monto <= 0) continue
+      const responsable = g.responsable.trim().slice(0, 120)
+      r.push({
+        ...base, tipo: 'egreso', categoria: categoriaGasto, fondo: g.fondo || general, medio: 'efectivo', monto, tercero: responsable,
+        descripcion: [`Gasto del ${etiqueta.toLowerCase()}`, g.concepto.trim(), responsable && `responsable: ${responsable}`].filter(Boolean).join(' · ').slice(0, 500)
+      })
+    }
     return r
   }
-  const total = lineas().reduce((s, m) => s + m.monto, 0)
+  const todas = lineas()
+  const ingresos = todas.filter((m) => m.tipo === 'ingreso').reduce((s, m) => s + m.monto, 0)
+  const egresos = todas.filter((m) => m.tipo === 'egreso').reduce((s, m) => s + m.monto, 0)
+  const gastoSinResponsable = gastos.some((g) => leerPesos(g.valor) > 0 && !g.responsable.trim())
 
   async function guardar() {
     if (!culto) return
     if (cierres.some((c) => c.id === mesDe(culto.fecha))) return alert('Ese mes ya está cerrado.')
-    await guardarMovimientos(lineas())
+    if (gastoSinResponsable) return setError('Cada gasto necesita su responsable.')
+    setError('')
+    await guardarMovimientos(todas)
     volver()
   }
 
+  const campo = (clave: string) => (
+    <input inputMode="numeric" value={valores[clave] ?? ''} placeholder="0" onChange={(e) => setValores({ ...valores, [clave]: e.target.value })} />
+  )
+  const selectorFondo = (valor: string, cambiar: (f: string) => void) => (
+    <select value={valor} onChange={(e) => cambiar(e.target.value)}>
+      {config.fondos.map((f) => <option key={f} value={f}>{f}</option>)}
+    </select>
+  )
+
   return (
-    <div className="formulario">
+    <div className="formulario ofrendas-culto">
       <h1>Ofrendas del culto</h1>
-      <div className="fila">
-        <label>Culto
-          <select value={cultoId} onChange={(e) => setCultoId(e.target.value)}>
-            {recientes.map((c) => <option key={c.id} value={c.id}>{c.tipo === 'domingo' ? 'Domingo' : 'Miércoles'} {c.fecha}</option>)}
-          </select>
-        </label>
-        <label>Fondo
-          <select value={fondo} onChange={(e) => setFondo(e.target.value)}>
-            {config.fondos.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="fila">
-        <label>Ofrenda en efectivo<input inputMode="numeric" value={efectivo} placeholder="0" onChange={(e) => setEfectivo(e.target.value)} /></label>
-        <label>Ofrenda por Nequi<input inputMode="numeric" value={nequi} placeholder="0" onChange={(e) => setNequi(e.target.value)} /></label>
-      </div>
-      <div className="fila">
-        <label>Diezmos en efectivo<input inputMode="numeric" value={diezmoEfectivo} placeholder="0" onChange={(e) => setDiezmoEfectivo(e.target.value)} /></label>
-        <label>Diezmos por Nequi<input inputMode="numeric" value={diezmoNequi} placeholder="0" onChange={(e) => setDiezmoNequi(e.target.value)} /></label>
-      </div>
-      <p>Total del culto: <strong>{pesos(total)}</strong> en {lineas().length} movimientos</p>
+      <label>Culto
+        <select value={cultoId} onChange={(e) => setCultoId(e.target.value)}>
+          {recientes.map((c) => <option key={c.id} value={c.id}>{c.tipo === 'domingo' ? 'Domingo' : 'Miércoles'} {c.fecha}</option>)}
+        </select>
+      </label>
+
+      <table className="tabla tabla-ofrendas">
+        <thead><tr><th /><th>Efectivo</th><th>Nequi</th><th>Fondo</th></tr></thead>
+        <tbody>
+          {RENGLONES.map((g) => (
+            <tr key={g.clave} className="sin-hover">
+              <th scope="row">{g.nombre}</th>
+              <td>{campo(`${g.clave}-efectivo`)}</td>
+              <td>{campo(`${g.clave}-nequi`)}</td>
+              <td>{selectorFondo(g.fondo, (f) => setFondos({ ...fondos, [g.clave]: f }))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Gastos</h2>
+      <table className="tabla tabla-ofrendas">
+        <thead><tr><th>Valor</th><th>Responsable</th><th>En qué (opcional)</th><th>Fondo</th></tr></thead>
+        <tbody>
+          {gastos.map((g, i) => {
+            const cambiar = (c: Partial<Gasto>) => setGastos(gastos.map((x, k) => (k === i ? { ...x, ...c } : x)))
+            return (
+              <tr key={i} className="sin-hover">
+                <td><input inputMode="numeric" value={g.valor} placeholder="0" onChange={(e) => cambiar({ valor: e.target.value })} /></td>
+                <td><input value={g.responsable} maxLength={120} placeholder="Quién gastó" onChange={(e) => cambiar({ responsable: e.target.value })} /></td>
+                <td><input value={g.concepto} maxLength={200} placeholder="Aseo, refrigerio…" onChange={(e) => cambiar({ concepto: e.target.value })} /></td>
+                <td>{selectorFondo(g.fondo || general, (f) => cambiar({ fondo: f }))}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="nota">Los gastos salen del efectivo del culto.</p>
+
+      <p>Ingresos: <strong>{pesos(ingresos)}</strong> · Gastos: <strong>{pesos(egresos)}</strong> · Queda: <strong>{pesos(ingresos - egresos)}</strong> · {todas.length} movimientos</p>
       {recientes.length === 0 && <p className="error">No hay cultos pasados. Créelos en Cultos.</p>}
+      {error && <p className="error">{error}</p>}
       <div className="fila">
-        <button disabled={!culto || total === 0} onClick={() => void guardar()}>Guardar</button>
+        <button disabled={!culto || todas.length === 0} onClick={() => void guardar()}>Guardar</button>
         <button className="secundario" onClick={volver}>Cancelar</button>
       </div>
     </div>
