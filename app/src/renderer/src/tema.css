@@ -320,3 +320,9 @@ button.chico { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 .tabla-scroll { overflow-x: auto; }
 .asistencia-grupo td.centro, .asistencia-grupo th { text-align: center; }
 .asistencia-grupo td:first-child, .asistencia-grupo th:first-child { text-align: left; white-space: nowrap; }
+/* Ofrendas del culto */
+.tabla-ofrendas { width: 100%; }
+.tabla-ofrendas th[scope="row"] { text-align: left; white-space: nowrap; }
+.tabla-ofrendas td { padding: 0.3rem 0.4rem; }
+.tabla-ofrendas input, .tabla-ofrendas select { width: 100%; min-width: 6rem; }
+@media (max-width: 700px) { .tabla-ofrendas { display: block; overflow-x: auto; } }
